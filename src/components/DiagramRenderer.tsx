@@ -37,6 +37,7 @@ const sessionIgnoredUppercase = new Set<string>();
 
 export interface DiagramRendererProps {
   doc: StruktogrammDocument;
+  zoom?: number;
   onContextMenuNode?: (e: React.MouseEvent, diagramId: string, nodeId: string) => void;
 }
 
@@ -150,6 +151,7 @@ function getNodeEditorRect(ln: LayoutNode): {
 
 export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
   doc,
+  zoom = 1,
   onContextMenuNode,
 }) => {
   const globalStyle = useEditorStore(
@@ -783,16 +785,17 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
     );
   };
 
+  const editHeightPx = editTarget ? editTarget.rect.height * zoom : 0;
   const pickerBelowOffset = !popupPlacement.pickerAbove ? 40 : 0;
-  const autocompleteTopOffset = editTarget ? editTarget.rect.height + 6 + pickerBelowOffset : 0;
+  const autocompleteTopOffset = editTarget ? editHeightPx + 6 + pickerBelowOffset : 0;
   const pickerBottomOffset = popupPlacement.pickerAbove ? 40 : 0;
-  const autocompleteBottomOffset = editTarget ? editTarget.rect.height + 6 + pickerBottomOffset : 0;
+  const autocompleteBottomOffset = editTarget ? editHeightPx + 6 + pickerBottomOffset : 0;
 
   return (
     <div className="relative inline-block select-none">
       <svg
-        width={layout.width}
-        height={layout.height}
+        width={Math.round(layout.width * zoom)}
+        height={Math.round(layout.height * zoom)}
         viewBox={`0 0 ${layout.width} ${layout.height}`}
         className="block overflow-visible"
       >
@@ -949,10 +952,10 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
         <div
           style={{
             position: 'absolute',
-            left: editTarget.rect.x,
-            top: editTarget.rect.y,
-            width: editTarget.rect.width,
-            height: editTarget.rect.height,
+            left: editTarget.rect.x * zoom,
+            top: editTarget.rect.y * zoom,
+            width: editTarget.rect.width * zoom,
+            height: editHeightPx,
             zIndex: 50,
           }}
           onMouseDown={(e) => e.stopPropagation()}
@@ -965,8 +968,8 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
                 position: 'absolute',
                 left: 0,
                 ...(popupPlacement.pickerAbove
-                  ? { bottom: editTarget.rect.height + 6 }
-                  : { top: editTarget.rect.height + 6 }),
+                  ? { bottom: editHeightPx + 6 }
+                  : { top: editHeightPx + 6 }),
                 zIndex: 60,
               }}
             >
@@ -1075,7 +1078,7 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
             style={{
               width: '100%',
               height: '100%',
-              fontSize: editTarget.fontSize,
+              fontSize: editTarget.fontSize * zoom,
               fontFamily: editTarget.fontFamily,
               fontWeight: editTarget.kind === 'diagramTitle' ? 700 : undefined,
               textAlign: editTarget.align,
@@ -1196,7 +1199,7 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
                 top:
                   suggestions.length > 0 && !popupPlacement.autocompleteAbove
                     ? autocompleteTopOffset + Math.min(suggestions.length * 32 + 12, 268)
-                    : editTarget.rect.height + 6 + pickerBelowOffset,
+                    : editHeightPx + 6 + pickerBelowOffset,
                 zIndex: 65,
               }}
               className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-slate-800 text-[11px] text-slate-700 dark:text-slate-200 shadow-sm whitespace-nowrap"

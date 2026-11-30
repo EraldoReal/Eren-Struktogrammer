@@ -1,6 +1,6 @@
 {
-  "version": "2.0.1",
+  "version": "2.0.2",
   "macUrl": "https://strukto.best-tools.app/downloads/Eren-Struktogrammer-macOS.dmg",
   "winUrl": "https://strukto.best-tools.app/downloads/Eren-Struktogrammer-Windows.exe",
-  "notes": "Release v2.0.1: Gestochen scharfe Retina-Darstellung auf macOS/WKWebView & Safari sowie deutlich größeres rotes „PRÜFUNG“-Zeichen oben rechts."
+  "notes": "Release v2.0.2: Gestochen scharfes echtes Vektor-Zooming auf jedem Zoomlevel (50 %–250 %) ohne CSS-Transform-Unschärfe."
 }

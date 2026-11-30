@@ -2,6 +2,13 @@
 
 Alle Änderungen an **Eren Struktogrammer** (Deutsch & English).
 
+## [2.0.2] - 2026-11-30
+### Deutsch
+- **Vektor-Zoom-Schärfe:** Ersetzt `transform: scale(...)` durch natives SVG-Vektor-Scaling (`width * zoom` auf `viewBox`) und skalierte Fensterkoordinaten — Texte und Linien bleiben jetzt auf jedem Zoomlevel (50 %–250 %) auch auf macOS Retina / Safari / WKWebView gestochen scharf.
+
+### English
+- **Vector Zoom Sharpness:** Replaced `transform: scale(...)` with native SVG vector sizing and scaled layout metrics so text and borders remain razor-sharp at every zoom level (50%–250%) across macOS Retina, Safari, and WebKit.
+
 ## [2.0.1] - 2026-11-30
 ### Deutsch
 - **Retina-Schärfe-Fix (macOS / Safari / WKWebView):** Bei 100 % Zoom positioniert die Arbeitsfläche ohne CSS-`transform` auf dem 3600×2400-Raster, und die Struktogramm-Ebene liegt separat — Diagramme und Texte bleiben auch nach dem Verschieben gestochen scharf.

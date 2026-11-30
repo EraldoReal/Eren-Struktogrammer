@@ -9,6 +9,18 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '2.0.2',
+    date: '2026-11-30',
+    titleDe: 'Echtes Vektor-Zooming (gestochen scharf bei jedem Zoomlevel)',
+    titleEn: 'Crisp Native Vector Zoom at All Zoom Levels',
+    changesDe: [
+      'Zoom-Schärfe vollständig behoben: Statt CSS transform: scale() skalieren nun SVG viewBox, Schriftgrößen und Fenster-Layout nativ — Diagramme, Texte und Rahmen bleiben bei jedem Zoom (50 % – 250 %) in Chrome, Safari und Desktop-Apps gestochen scharf.',
+    ],
+    changesEn: [
+      'Fixed zoomed rendering sharpness: replaced CSS transform: scale() with native SVG vector sizing and zoomed layout coordinates so diagrams and text remain razor-sharp from 50% to 250% across Chrome, Safari, and desktop apps.',
+    ],
+  },
+  {
     version: '2.0.1',
     date: '2026-11-30',
     titleDe: 'Retina-Schärfe-Fix & großes Prüfungs-Banner oben rechts',

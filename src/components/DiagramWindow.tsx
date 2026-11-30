@@ -253,14 +253,17 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
       ? { ...doc, width: resizeWidth }
       : doc;
 
+  const headerIconSize = Math.max(10, Math.round(14 * zoom));
+  const dotSize = Math.max(5, Math.round(8 * zoom));
+
   return (
     <div
       style={{
         position: 'absolute',
-        left: displayX,
-        top: displayY,
+        left: Math.round(displayX * zoom),
+        top: Math.round(displayY * zoom),
         zIndex: doc.zIndex,
-        minWidth: doc.minimized ? 260 : undefined,
+        minWidth: doc.minimized ? Math.round(260 * zoom) : undefined,
       }}
       onPointerDown={handleWindowPointerDown}
       onContextMenu={(e) => e.stopPropagation()}
@@ -273,7 +276,10 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
       {/* Window Chrome Header */}
       <div
         onPointerDown={handleHeaderPointerDown}
-        className={`flex items-center justify-between gap-2 px-3 py-2 select-none touch-none cursor-grab active:cursor-grabbing border-b ${
+        style={{
+          padding: `${Math.max(4, Math.round(8 * zoom))}px ${Math.max(6, Math.round(12 * zoom))}px`,
+        }}
+        className={`flex items-center justify-between gap-2 select-none touch-none cursor-grab active:cursor-grabbing border-b ${
           doc.minimized ? 'rounded-xl border-b-0' : 'rounded-t-xl'
         } ${
           isActive
@@ -290,7 +296,8 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
           }}
         >
           <span
-            className={`w-2 h-2 rounded-full shrink-0 ${
+            style={{ width: dotSize, height: dotSize }}
+            className={`rounded-full shrink-0 ${
               isActive ? 'bg-blue-500' : 'bg-slate-400 dark:bg-slate-500'
             }`}
           />
@@ -311,25 +318,31 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
                   setIsRenaming(false);
                 }
               }}
-              className="w-full min-w-[120px] px-1.5 py-0.5 text-xs font-semibold rounded border border-blue-500 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none"
+              style={{ fontSize: Math.max(9, Math.round(12 * zoom)) }}
+              className="w-full min-w-[120px] px-1.5 py-0.5 font-semibold rounded border border-blue-500 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none"
             />
           ) : (
             <div className="flex items-baseline gap-1 min-w-0 truncate">
               <span
                 title={doc.name}
-                className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate"
+                style={{ fontSize: Math.max(9, Math.round(12 * zoom)) }}
+                className="font-semibold text-slate-800 dark:text-slate-100 truncate"
               >
                 {doc.name}
               </span>
               {doc.parameterList?.trim() && (
-                <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
+                <span
+                  style={{ fontSize: Math.max(8, Math.round(11 * zoom)) }}
+                  className="font-mono text-slate-500 dark:text-slate-400 truncate"
+                >
                   ({doc.parameterList.trim()})
                 </span>
               )}
               {doc.dirty && (
                 <span
                   title={t.status.unsaved}
-                  className="text-amber-500 text-xs font-bold leading-none shrink-0"
+                  style={{ fontSize: Math.max(9, Math.round(12 * zoom)) }}
+                  className="text-amber-500 font-bold leading-none shrink-0"
                 >
                   •
                 </span>
@@ -346,7 +359,7 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
             title={t.menu.exportSvg}
             className="p-1 rounded text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-700/70 transition-colors cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download style={{ width: headerIconSize, height: headerIconSize }} />
           </button>
           <button
             type="button"
@@ -354,7 +367,7 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
             title={t.menu.exportPng}
             className="p-1 rounded text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-700/70 transition-colors cursor-pointer"
           >
-            <ImageIcon className="w-3.5 h-3.5" />
+            <ImageIcon style={{ width: headerIconSize, height: headerIconSize }} />
           </button>
           <button
             type="button"
@@ -366,9 +379,9 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
             className="p-1 rounded text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-700/70 transition-colors cursor-pointer"
           >
             {doc.minimized ? (
-              <Maximize2 className="w-3.5 h-3.5" />
+              <Maximize2 style={{ width: headerIconSize, height: headerIconSize }} />
             ) : (
-              <Minus className="w-3.5 h-3.5" />
+              <Minus style={{ width: headerIconSize, height: headerIconSize }} />
             )}
           </button>
           <button
@@ -380,15 +393,18 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
             title={t.menu.removeDiagram}
             className="p-1 rounded text-slate-500 hover:text-red-600 hover:bg-red-50 dark:text-slate-400 dark:hover:text-red-400 dark:hover:bg-red-900/30 transition-colors cursor-pointer"
           >
-            <X className="w-3.5 h-3.5" />
+            <X style={{ width: headerIconSize, height: headerIconSize }} />
           </button>
         </div>
       </div>
 
       {/* Window Body */}
       {!doc.minimized && (
-        <div className="relative p-3 bg-white dark:bg-slate-950/60 rounded-b-xl">
-          <DiagramRenderer doc={previewDoc} onContextMenuNode={onContextMenuNode} />
+        <div
+          style={{ padding: Math.max(6, Math.round(12 * zoom)) }}
+          className="relative bg-white dark:bg-slate-950/60 rounded-b-xl"
+        >
+          <DiagramRenderer doc={previewDoc} zoom={zoom} onContextMenuNode={onContextMenuNode} />
 
           {/* Right-edge horizontal resize handle */}
           <div
