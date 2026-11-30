@@ -448,7 +448,7 @@ export const SeoSubPage: React.FC<SeoPageProps> = ({
               rel="noopener noreferrer"
               className="hover:text-slate-900 underline underline-offset-4"
             >
-              Open Source (GitHub)
+              Quellcode (GitHub)
             </a>
             <button
               type="button"

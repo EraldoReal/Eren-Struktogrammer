@@ -34,4 +34,6 @@ npm run tauri dev
 
 ## Lizenz
 
-MIT License — siehe [LICENSE](LICENSE).
+PolyForm Noncommercial License 1.0.0 — siehe [LICENSE](LICENSE).
+
+Der Quellcode ist öffentlich einsehbar und darf für private, schulische und sonstige nicht-kommerzielle Zwecke kostenlos genutzt, angepasst und weitergegeben werden. Eine kommerzielle Nutzung oder Vermarktung durch Dritte ist ausgeschlossen.

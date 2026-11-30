@@ -365,7 +365,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 rel="noopener noreferrer"
                 className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors"
               >
-                Open Source (MIT)
+                PolyForm Noncommercial
               </a>
             </div>
 
@@ -1016,7 +1016,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               rel="noopener noreferrer"
               className="hover:text-slate-900 underline underline-offset-4"
             >
-              Open Source (GitHub)
+              {isDe ? 'Quellcode (GitHub)' : 'Source Code (GitHub)'}
             </a>
             <button
               type="button"

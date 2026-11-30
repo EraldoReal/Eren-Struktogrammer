@@ -406,7 +406,7 @@ export const BLOG_POSTS_PART_1: BlogPost[] = [
             ['Dateikompatibilität', 'Meist nur eigenes JSON', '.stgp, .stgr, Structorizer (.nsd), XML & JSON'],
             ['Offline-Nutzung', 'Nur im Browser', 'Native Desktop-Apps für Windows, macOS (Universal) & Linux'],
             ['Teilen im Unterricht', 'Export → Mail/Chat', 'Ende-zu-Ende-verschlüsselter 24h-Link direkt unter Datei'],
-            ['Datenschutz & Kosten', 'Werbung / Tracker / Limits', '100 % kostenlos, Open Source, ohne Konto, ohne Cookies'],
+            ['Datenschutz & Kosten', 'Werbung / Tracker / Limits', '100 % kostenlos, Quellcode einsehbar (Non-Commercial), ohne Konto, ohne Cookies'],
           ],
         },
       },

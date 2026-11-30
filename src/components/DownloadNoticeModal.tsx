@@ -76,13 +76,13 @@ export const DownloadNoticeModal: React.FC<DownloadNoticeModalProps> = ({
             <div className="space-y-1">
               <p className="font-semibold text-emerald-900 dark:text-emerald-100">
                 {isDe
-                  ? '100 % Open Source & frei von Schadstoffen'
-                  : '100% Open Source & Malware-Free'}
+                  ? '100 % Quellcode einsehbar & frei von Schadstoffen'
+                  : '100% Source-Available & Malware-Free'}
               </p>
               <p className="text-xs text-emerald-800/90 dark:text-emerald-200/90 leading-relaxed">
                 {isDe
-                  ? 'Der gesamte Quellcode ist öffentlich unter MIT-Lizenz auf GitHub einsehbar. Es gibt keine Tracker, keine Werbung und keine versteckten Hintergrunddienste.'
-                  : 'The entire source code is publicly auditable under the MIT license on GitHub. No trackers, no ads, no hidden background services.'}
+                  ? 'Der gesamte Quellcode ist öffentlich unter der PolyForm Noncommercial License 1.0.0 (nicht-kommerzielle Nutzung) auf GitHub einsehbar. Es gibt keine Tracker, keine Werbung und keine versteckten Hintergrunddienste.'
+                  : 'The entire source code is publicly auditable under the PolyForm Noncommercial License 1.0.0 on GitHub. No trackers, no ads, no hidden background services.'}
               </p>
               <a
                 href={GITHUB_REPO_URL}
@@ -101,19 +101,19 @@ export const DownloadNoticeModal: React.FC<DownloadNoticeModalProps> = ({
             <p className="font-semibold text-amber-900 dark:text-amber-200 text-xs">
               {isDe
                 ? 'Hinweis beim ersten Start (ohne teures Developer-Zertifikat):'
-                : 'First-launch notice (unsigned open-source build):'}
+                : 'First-launch notice (unsigned build):'}
             </p>
             {isMac ? (
               <p className="text-xs text-amber-900/85 dark:text-amber-200/85 leading-relaxed">
                 {isDe
                   ? 'Da die App nicht kostenpflichtig bei Apple notarisiert ist, öffne sie nach dem Ziehen in „Programme“ beim ersten Mal per Rechtsklick → Öffnen (oder unter Systemeinstellungen → Datenschutz & Sicherheit → „Dennoch öffnen“).'
-                  : 'Because this open-source build is not notarized with a paid Apple Developer account, right-click the app in Applications and select Open on first launch.'}
+                  : 'Because this free build is not notarized with a paid Apple Developer account, right-click the app in Applications and select Open on first launch.'}
               </p>
             ) : (
               <p className="text-xs text-amber-900/85 dark:text-amber-200/85 leading-relaxed">
                 {isDe
-                  ? 'Da der kostenlose Open-Source-Installer kein bezahltes EV-Zertifikat besitzt, zeigt Windows ggf. SmartScreen. Klicke einfach auf „Weitere Informationen“ → „Trotzdem ausführen“.'
-                  : 'Because this free open-source installer does not use a paid EV certificate, Windows SmartScreen may appear. Click "More info" → "Run anyway".'}
+                  ? 'Da der kostenlose Installer kein bezahltes EV-Zertifikat besitzt, zeigt Windows ggf. SmartScreen. Klicke einfach auf „Weitere Informationen“ → „Trotzdem ausführen“.'
+                  : 'Because this free installer does not use a paid EV certificate, Windows SmartScreen may appear. Click "More info" → "Run anyway".'}
               </p>
             )}
           </div>
