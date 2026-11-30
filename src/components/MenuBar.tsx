@@ -768,22 +768,6 @@ export const MenuBar: React.FC<MenuBarProps> = ({
           </div>
         );
       })}
-
-      <div className="flex-1" />
-
-      {appSettings.examMode && (
-        <div
-          title={
-            isDe
-              ? 'Prüfungsmodus aktiv – alle v2-Hilfen sind deaktiviert'
-              : 'Exam Mode active – all v2 assistant features are disabled'
-          }
-          className="inline-flex items-center gap-1.5 px-3 py-0.5 mr-1 rounded-full bg-amber-500 text-white font-bold text-[11px] uppercase tracking-wider shadow-xs"
-        >
-          <span className="w-1.5 h-1.5 rounded-full bg-white" />
-          <span>{isDe ? 'Prüfung' : 'Exam'}</span>
-        </div>
-      )}
     </div>
   );
 };

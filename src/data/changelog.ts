@@ -9,6 +9,20 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '2.0.1',
+    date: '2026-11-30',
+    titleDe: 'Retina-Schärfe-Fix & großes Prüfungs-Banner oben rechts',
+    titleEn: 'Retina Sharpness Fix & Large Top-Right Exam Badge',
+    changesDe: [
+      'Retina-Schärfe auf macOS / Safari: Bei 100 % Zoom entfällt das CSS-Transform auf dem 3600×2400-Raster und die Diagramm-Ebene wird separat gerendert — gestochen scharfe Diagramme auch nach dem Verschieben.',
+      'Prüfungsmodus-Anzeige: Oben rechts über Menü- & Tab-Leiste erscheint nun ein großes, rotes „! PRÜFUNG“-Feld (bzw. „! EXAM“), sodass Lehrkräfte es auch auf kleinen Kachel-Ansichten sofort erkennen.',
+    ],
+    changesEn: [
+      'Retina sharpness on macOS & Safari: Omitted CSS transform on the 3600×2400 backdrop at 100% zoom and isolated the diagram layer so charts stay razor-sharp after panning.',
+      'Exam Mode indicator: Displays a large, high-contrast red "! EXAM" banner at the top right across the menu and tab bars for instant visibility in classroom tile views.',
+    ],
+  },
+  {
     version: '2.0.0',
     date: '2026-11-30',
     titleDe: 'Major Release v2.0: Intelligente Autovervollständigung, Variablen-Check & Prüfungsmodus',

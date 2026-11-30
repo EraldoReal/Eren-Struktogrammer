@@ -176,6 +176,11 @@ export const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
     Math.abs(project.panY) > 20 ||
     Math.abs(project.zoom - 1) > 0.05;
 
+  const isDefaultZoom = Math.abs(project.zoom - 1) < 0.001;
+  const renderPanX = Math.round(project.panX);
+  const renderPanY = Math.round(project.panY);
+  const scaleTransform = isDefaultZoom ? undefined : `scale(${project.zoom})`;
+
   return (
     <div
       ref={containerRef}
@@ -183,18 +188,34 @@ export const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
       onContextMenu={handleContextMenu}
       className={`relative w-full h-full overflow-hidden touch-none bg-slate-200 dark:bg-slate-950 select-none ${cursorClass}`}
     >
+      {/* Backdrop board: omit CSS transform at 100% zoom so WebKit/WKWebView never downsamples a 3600x2400 texture */}
       <div
         ref={worldRef}
         style={{
+          left: renderPanX,
+          top: renderPanY,
           width: `${BOARD_WIDTH}px`,
           height: `${BOARD_HEIGHT}px`,
-          transform: `translate(${project.panX}px, ${project.panY}px) scale(${project.zoom})`,
+          transform: scaleTransform,
           transformOrigin: '0 0',
           backgroundImage:
             'radial-gradient(circle, rgba(148, 163, 184, 0.4) 1px, transparent 1px)',
           backgroundSize: '24px 24px',
         }}
-        className="absolute top-0 left-0 bg-slate-50 dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 rounded-lg shadow-xl"
+        className="absolute bg-slate-50 dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 rounded-lg shadow-xl"
+      />
+
+      {/* Diagrams layer separated from the 3600x2400 backdrop so SVG text stays 2x Retina sharp */}
+      <div
+        style={{
+          left: renderPanX,
+          top: renderPanY,
+          width: 0,
+          height: 0,
+          transform: scaleTransform,
+          transformOrigin: '0 0',
+        }}
+        className="absolute pointer-events-none"
       >
         {project.diagrams.map((doc) => (
           <DiagramWindow

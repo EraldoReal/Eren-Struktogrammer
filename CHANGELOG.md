@@ -2,6 +2,15 @@
 
 Alle Änderungen an **Eren Struktogrammer** (Deutsch & English).
 
+## [2.0.1] - 2026-11-30
+### Deutsch
+- **Retina-Schärfe-Fix (macOS / Safari / WKWebView):** Bei 100 % Zoom positioniert die Arbeitsfläche ohne CSS-`transform` auf dem 3600×2400-Raster, und die Struktogramm-Ebene liegt separat — Diagramme und Texte bleiben auch nach dem Verschieben gestochen scharf.
+- **Großes Prüfungs-Zeichen oben rechts:** Im Prüfungsmodus erscheint oben rechts über Menü- und Tab-Leiste ein unübersehbares rotes **`! PRÜFUNG`**-Feld für die Klassenraum-Übersicht.
+
+### English
+- **Retina Sharpness Fix (macOS / Safari / WKWebView):** Removed CSS `transform` from the 3600×2400 backdrop at 100% zoom with integer pixel panning and a separated diagram layer for razor-sharp Retina rendering.
+- **Large Top-Right Exam Badge:** Added a prominent red **`! EXAM`** banner spanning the top-right menu and tab bars for easy classroom monitoring.
+
 ## [2.0.0] - 2026-11-30
 ### Deutsch
 - **VS-Code-Autovervollständigung (DE):** Kontextsensitive Vorschläge für Operatoren (`Deklaration:`, `Zuweisung:`, `Aufruf:`, `Deklaration und Initialisierung und Aufruf:`, …), Datentypen, Parameter aus Funktionsköpfen, Scope-Variablen und aufrufbare Projekt-Struktogramme mit farblich getrennten Badges, `Ctrl+Leertaste` und einstellbarer Tab-/Enter-Übernahme.

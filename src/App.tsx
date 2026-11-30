@@ -102,6 +102,8 @@ export const App: React.FC = () => {
   const loadAppSettings = useEditorStore((s) => s.loadAppSettings);
   const themeSetting = useEditorStore((s) => s.appSettings.theme);
   const uiScale = useEditorStore((s) => s.appSettings.uiScale ?? 1);
+  const examMode = useEditorStore((s) => s.appSettings.examMode ?? false);
+  const appLanguage = useEditorStore((s) => s.appSettings.language);
   const lastError = useEditorStore((s) => s.lastError);
   const clearError = useEditorStore((s) => s.clearError);
 
@@ -693,7 +695,7 @@ export const App: React.FC = () => {
       }`}
     >
       {/* Top Application Chrome */}
-      <div className="no-print shrink-0">
+      <div className="no-print shrink-0 relative">
         <MenuBar
           onOpenSettings={() => setSettingsOpen(true)}
           onOpenPrint={() => setPrintOpen(true)}
@@ -706,6 +708,23 @@ export const App: React.FC = () => {
           onOpenShareLink={() => setShareModalMode('open')}
         />
         <ProjectTabs />
+        {examMode && (
+          <div
+            title={
+              appLanguage === 'de'
+                ? 'Prüfungsmodus aktiv – alle v2-Hilfen sind deaktiviert'
+                : 'Exam Mode active – all v2 assistant features are disabled'
+            }
+            className="pointer-events-none select-none absolute top-1 right-1.5 z-50 h-[60px] min-w-[190px] sm:min-w-[230px] px-5 rounded-xl bg-red-600 text-white border-2 border-red-800 shadow-lg flex items-center justify-center gap-3"
+          >
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white text-red-600 font-black text-2xl leading-none shrink-0 shadow-xs">
+              !
+            </span>
+            <span className="text-xl sm:text-2xl font-black uppercase tracking-wider leading-none">
+              {appLanguage === 'de' ? 'Prüfung' : 'Exam'}
+            </span>
+          </div>
+        )}
         <Toolbar
           onOpenSettings={() => setSettingsOpen(true)}
           onOpenPrint={() => setPrintOpen(true)}

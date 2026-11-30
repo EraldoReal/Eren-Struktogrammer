@@ -1,6 +1,6 @@
 {
-  "version": "2.0.0",
+  "version": "2.0.1",
   "macUrl": "https://strukto.best-tools.app/downloads/Eren-Struktogrammer-macOS.dmg",
   "winUrl": "https://strukto.best-tools.app/downloads/Eren-Struktogrammer-Windows.exe",
-  "notes": "Release v2.0.0: VS-Code-Autovervollständigung, scope-genaues Variablen-Tracking, Word-Style Smart-Lowercase, Struktogramm-Check, Prüfungsmodus („Prüfung“), Direkt-Titel-Edit, iPad-Touch & feste Kamera."
+  "notes": "Release v2.0.1: Gestochen scharfe Retina-Darstellung auf macOS/WKWebView & Safari sowie deutlich größeres rotes „PRÜFUNG“-Zeichen oben rechts."
 }
