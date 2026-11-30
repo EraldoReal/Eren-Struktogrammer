@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   Apple,
   ArrowRight,
   BookOpen,
@@ -8,10 +9,14 @@ import {
   Code2,
   Download,
   FileCode2,
+  Lock,
   Monitor,
   Printer,
   ShieldCheck,
   Sparkles,
+  TabletSmartphone,
+  Wand2,
+  Zap,
 } from 'lucide-react';
 import { CHANGELOG_RELEASES } from '../data/changelog';
 import { renderDiagramToSvgString } from '../engine/svgExport';
@@ -144,6 +149,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onOpenImprint,
 }) => {
   const [downloadModal, setDownloadModal] = useState<DownloadPlatform | null>(null);
+  const [v2DemoTab, setV2DemoTab] = useState<'intellisense' | 'check' | 'exam'>('intellisense');
   const language = useEditorStore((s) => s.appSettings.language);
   const updateAppSettings = useEditorStore((s) => s.updateAppSettings);
   const isDe = language === 'de';
@@ -604,150 +610,409 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </section>
 
-        {/* Version 2.0 Showcase Banner directly under Download */}
+        {/* Version 2.0 Next-Gen Showcase */}
         <section
           aria-labelledby="v2-heading"
-          className="relative overflow-hidden rounded-xl border-2 border-blue-300 bg-gradient-to-br from-blue-50 via-white to-indigo-50 p-5 sm:p-7 shadow-sm space-y-5"
+          className="relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 text-slate-100 p-6 sm:p-8 lg:p-10 shadow-2xl space-y-8"
         >
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="space-y-2 max-w-3xl">
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-blue-600 text-white text-[11px] font-bold tracking-wide uppercase shadow-xs">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>{isDe ? 'Endlich Version 2.0 · Jetzt live' : 'Version 2.0 is Finally Here'}</span>
+          {/* Ambient radial glow + subtle grid */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-600/20 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-28 -right-20 w-[28rem] h-[28rem] rounded-full bg-indigo-500/20 blur-3xl"
+          />
+
+          {/* Top Split: Pitch + Interactive Next-Gen Preview */}
+          <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+            <div className="lg:col-span-6 space-y-5">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-[11px] font-mono font-semibold tracking-wider uppercase">
+                <Sparkles className="w-3.5 h-3.5 text-blue-400" />
+                <span>
+                  {isDe ? 'NEXT-GEN UPDATE · VERSION 2.0 LIVE' : 'NEXT-GEN UPDATE · VERSION 2.0 LIVE'}
+                </span>
               </div>
-              <h2 id="v2-heading" className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+
+              <h2
+                id="v2-heading"
+                className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-[1.15] bg-gradient-to-r from-white via-blue-100 to-indigo-300 bg-clip-text text-transparent"
+              >
                 {isDe
-                  ? 'Wir sind in Version 2.0: Intelligente Kontext-Erkennung, Live-Check & Prüfungsmodus'
-                  : 'Welcome to Version 2.0: Smart Context Awareness, Live Checks & Exam Mode'}
+                  ? 'Vom Zeichenbrett zur intelligenten Struktogramm-IDE.'
+                  : 'From Drawing Canvas to Smart Structogram IDE.'}
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xl">
                 {isDe
-                  ? 'Das bisher größte Update für Strukto Online: VS-Code-ähnliche Autovervollständigung für BW-Operatoren, Parameter und Variablen, automatische Variablen-Formatierung, Live-Fehlerprüfung sowie ein eigener Prüfungsmodus für Klassenarbeiten und Abitur.'
-                  : 'Our biggest update yet: VS Code-style auto-completion for operators, parameters and scoped variables, Word-style smart lowercase formatting, live undeclared variable warnings, full iPad touch support, and a dedicated Exam Mode.'}
+                  ? 'Version 2.0 denkt in Echtzeit mit: phasen- und scope-genaue Autovervollständigung für Operatoren, Parameter & Projektfunktionen, Smart-Lowercase, Live-Variablen-Check, echtes Retina-Vektor-Zooming (50 %–250 %) und der neue Prüfungsmodus für Klassenarbeiten.'
+                  : 'Version 2.0 understands your algorithm live: context-aware auto-completion, parameter & scope tracking, Word-style smart lowercase, live undeclared-variable warnings, crisp native vector zoom (50%–250%), and Exam Mode.'}
               </p>
+
+              {/* Key Specs Bar */}
+              <div className="grid grid-cols-3 gap-3 pt-1 max-w-md">
+                <div className="rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-2.5">
+                  <div className="text-base sm:text-lg font-extrabold text-white font-mono">6×</div>
+                  <div className="text-[11px] text-slate-400">
+                    {isDe ? 'v2 Smart-Engines' : 'v2 Smart Engines'}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-2.5">
+                  <div className="text-base sm:text-lg font-extrabold text-blue-400 font-mono">250%</div>
+                  <div className="text-[11px] text-slate-400">
+                    {isDe ? 'Vektor-Zoom' : 'Vector Zoom'}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-2.5">
+                  <div className="text-base sm:text-lg font-extrabold text-emerald-400 font-mono">100%</div>
+                  <div className="text-[11px] text-slate-400">
+                    {isDe ? 'Lokal & Offline' : 'Local & Offline'}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={onLaunchEditor}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/25 transition-all cursor-pointer"
+                >
+                  <Zap className="w-4 h-4" />
+                  <span>{isDe ? 'v2.0 jetzt starten' : 'Launch v2.0 Now'}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+                <a
+                  href={isDe ? '/blog/struktogrammer-v2-neuheiten-ueberblick' : '/en/blog/struktogrammer-v2-neuheiten-ueberblick'}
+                  onClick={(e) => {
+                    if (onNavigate) {
+                      e.preventDefault();
+                      onNavigate(
+                        isDe
+                          ? '/blog/struktogrammer-v2-neuheiten-ueberblick'
+                          : '/en/blog/struktogrammer-v2-neuheiten-ueberblick',
+                      );
+                    }
+                  }}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition-colors"
+                >
+                  <BookOpen className="w-4 h-4 text-blue-400" />
+                  <span>{isDe ? 'Alle v2.0-Guides' : 'Read v2.0 Guides'}</span>
+                </a>
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              <button
-                type="button"
-                onClick={onLaunchEditor}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-md text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-colors cursor-pointer"
-              >
-                <span>{isDe ? 'v2.0 jetzt ausprobieren' : 'Try v2.0 Now'}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-              <a
-                href={isDe ? '/blog/struktogrammer-v2-neuheiten-ueberblick' : '/en/blog/struktogrammer-v2-neuheiten-ueberblick'}
-                onClick={(e) => {
-                  if (onNavigate) {
-                    e.preventDefault();
-                    onNavigate(
-                      isDe
-                        ? '/blog/struktogrammer-v2-neuheiten-ueberblick'
-                        : '/en/blog/struktogrammer-v2-neuheiten-ueberblick',
-                    );
-                  }
-                }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-md text-xs font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition-colors"
-              >
-                <BookOpen className="w-3.5 h-3.5 text-blue-600" />
-                <span>{isDe ? 'Alle v2.0-Guides lesen' : 'Read v2.0 Guides'}</span>
-              </a>
+            {/* Right Interactive Preview Stage */}
+            <div className="lg:col-span-6">
+              <div className="rounded-xl border border-slate-700/80 bg-slate-900/90 shadow-2xl overflow-hidden">
+                {/* Window Chrome + Interactive Mode Switcher */}
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-slate-900 border-b border-slate-800">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
+                    <span className="ml-2 text-[11px] font-mono text-slate-400">
+                      abo_berechnen(p_monate, p_preis)
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1 bg-slate-950/90 p-0.5 rounded-lg border border-slate-800 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => setV2DemoTab('intellisense')}
+                      className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                        v2DemoTab === 'intellisense'
+                          ? 'bg-blue-600 text-white'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      IntelliSense
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setV2DemoTab('check')}
+                      className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                        v2DemoTab === 'check'
+                          ? 'bg-amber-500 text-slate-950 font-semibold'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {isDe ? 'Live-Check' : 'Live Check'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setV2DemoTab('exam')}
+                      className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                        v2DemoTab === 'exam'
+                          ? 'bg-red-600 text-white font-semibold'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {isDe ? 'Prüfung' : 'Exam'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Preview Body */}
+                <div className="relative p-4 sm:p-5 min-h-[270px] bg-slate-950/70">
+                  {v2DemoTab === 'intellisense' && (
+                    <div className="space-y-3">
+                      {/* Mock Diagram Box */}
+                      <div className="rounded border border-slate-700 bg-white text-slate-900 text-xs font-mono overflow-hidden shadow-md">
+                        <div className="px-3 py-1.5 font-bold bg-slate-100 border-b border-slate-300">
+                          abo_berechnen(p_monate, p_preis)
+                        </div>
+                        <div className="px-3 py-2 border-b border-slate-300 flex items-center justify-between gap-2">
+                          <span>Deklaration und Initialisierung: kosten als Dezimalzahl = p_monate * p_preis</span>
+                        </div>
+                        <div className="px-3 py-2 border-2 border-blue-500 bg-blue-50/40 flex items-center justify-between">
+                          <span>
+                            Rückgabe: <span className="font-semibold text-blue-700">p_</span>
+                            <span className="inline-block w-0.5 h-3.5 bg-blue-600 align-middle animate-pulse" />
+                          </span>
+                          <span className="text-[10px] font-sans text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">
+                            Ctrl+Space
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* VS-Code-style Color-Coded Popup + Smart Lowercase Pill */}
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="w-full sm:w-auto min-w-[270px] rounded-lg border border-slate-700 bg-slate-900 shadow-2xl py-1 text-xs">
+                          <div className="flex items-center justify-between gap-3 px-2.5 py-1.5 bg-blue-500/15 ring-1 ring-inset ring-blue-500 text-white">
+                            <span className="flex items-center gap-2 font-mono">
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-orange-500/20 text-orange-300 border border-orange-500/40">
+                                Param
+                              </span>
+                              <span className="font-semibold">p_monate</span>
+                            </span>
+                            <span className="text-[10px] font-mono text-blue-300 bg-blue-500/20 px-1.5 py-0.5 rounded">
+                              Tab ↹
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2 px-2.5 py-1.5 text-slate-300 font-mono">
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-orange-500/20 text-orange-300 border border-orange-500/40">
+                              Param
+                            </span>
+                            <span>p_preis</span>
+                          </div>
+                          <div className="flex items-center gap-2 px-2.5 py-1.5 text-slate-300 font-mono">
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                              Var
+                            </span>
+                            <span>kosten</span>
+                            <span className="text-[10px] text-slate-500">Dezimalzahl</span>
+                          </div>
+                          <div className="flex items-center gap-2 px-2.5 py-1.5 text-slate-300 font-mono">
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40">
+                              Func
+                            </span>
+                            <span>abo_berechnen()</span>
+                          </div>
+                        </div>
+
+                        <div className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-blue-500/40 bg-blue-950/70 text-[11px] text-slate-200">
+                          <span className="font-mono">
+                            <span className="underline decoration-blue-400 decoration-dashed font-semibold">
+                              kosten
+                            </span>{' '}
+                            ← <span className="text-slate-400">Kosten</span>
+                          </span>
+                          <span className="text-blue-400 font-semibold">
+                            {isDe ? 'Groß behalten' : 'Keep uppercase'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {v2DemoTab === 'check' && (
+                    <div className="space-y-4">
+                      <div className="rounded border border-slate-700 bg-white text-slate-900 text-xs font-mono overflow-hidden shadow-md">
+                        <div className="px-3 py-1.5 font-bold bg-slate-100 border-b border-slate-300">
+                          Hauptprogramm
+                        </div>
+                        <div className="px-3 py-2 border-b border-slate-300">
+                          Deklaration und Initialisierung: monatspreis als Dezimalzahl = 12.50
+                        </div>
+                        <div className="px-3 py-2 border-b border-slate-300 flex items-center justify-between gap-2 bg-amber-50">
+                          <span>
+                            Ausgabe: &quot;Preis: &quot; + <span className="underline decoration-amber-500 decoration-wavy font-bold">monatspreiss</span>
+                          </span>
+                          <span
+                            title="Unbekannte Variable: monatspreiss"
+                            className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500 text-white font-sans font-bold text-[11px] shrink-0"
+                          >
+                            !
+                          </span>
+                        </div>
+                        <div className="px-3 py-2 flex items-center justify-between gap-2 border-2 border-blue-500">
+                          <span>Rückgabe: koosten</span>
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-100 border border-amber-400 text-amber-900 text-[10px] font-semibold">
+                            ⚠ koosten
+                          </span>
+                        </div>
+                      </div>
+                      <p className="text-xs text-slate-400 leading-relaxed">
+                        {isDe
+                          ? 'Erkennt Tippfehler und nicht deklarierte Variablen in Echtzeit — ohne falsche Warnungen bei Strings, Platzhaltern oder freiem Text.'
+                          : 'Spots typos and undeclared identifiers live in expressions while ignoring quoted strings and plain prose.'}
+                      </p>
+                    </div>
+                  )}
+
+                  {v2DemoTab === 'exam' && (
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2.5">
+                        <div className="text-xs text-slate-300 font-medium">
+                          Eren Struktogrammer · {isDe ? 'Klassenarbeit' : 'Exam Workspace'}
+                        </div>
+                        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-lg bg-red-600 text-white border border-red-400/50 shadow-md">
+                          <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white text-red-600 font-black text-sm leading-none">
+                            !
+                          </span>
+                          <span className="text-sm font-black tracking-wider uppercase">
+                            {isDe ? 'Prüfung' : 'Exam'}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+                        <div className="rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-2 flex items-center justify-between text-slate-400">
+                          <span>Suggestions</span>
+                          <Lock className="w-3.5 h-3.5 text-red-400" />
+                        </div>
+                        <div className="rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-2 flex items-center justify-between text-slate-400">
+                          <span>Smart-Lowercase</span>
+                          <Lock className="w-3.5 h-3.5 text-red-400" />
+                        </div>
+                        <div className="rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-2 flex items-center justify-between text-slate-400">
+                          <span>{isDe ? 'Live-Check' : 'Live Check'}</span>
+                          <Lock className="w-3.5 h-3.5 text-red-400" />
+                        </div>
+                      </div>
+                      <p className="text-xs text-slate-400 leading-relaxed">
+                        {isDe
+                          ? 'In den Programmeinstellungen per Klick aktivierbar: schaltet alle v2-Hilfen ab und zeigt oben rechts deutlich „PRÜFUNG“ an — sofort erkennbar auch auf kleinen Lehrer-Kacheln.'
+                          : 'One click in Settings locks out all v2 helpers and renders a large red EXAM badge top-right for classroom tile monitoring.'}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          {/* 6 Bento Feature Cards */}
+          <div className="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {(isDe
               ? [
                   {
+                    icon: Sparkles,
                     badge: 'IntelliSense',
-                    badgeCls: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+                    badgeCls: 'bg-indigo-500/15 text-indigo-300 border-indigo-400/30',
                     title: 'VS-Code-Autovervollständigung (DE)',
-                    desc: 'Schlägt kontextsensitiv Operatoren (Deklaration, Zuweisung, Aufruf…), Datentypen, Parameter, Variablen und Projekt-Funktionen farblich markiert per Tab oder Enter vor.',
+                    desc: 'Phasen-genaue Vorschläge für Operatoren, Typen, Parameter, Variablen & Projekt-Funktionen mit Tab oder optional Enter.',
                   },
                   {
+                    icon: Code2,
                     badge: 'Variablen-Scope',
-                    badgeCls: 'bg-orange-100 text-orange-800 border-orange-200',
+                    badgeCls: 'bg-orange-500/15 text-orange-300 border-orange-400/30',
                     title: 'Scope- & Funktions-Erkennung',
-                    desc: 'Erkennt Funktionsparameter direkt aus dem Kopf sowie Variablen aus Deklarationen, Schleifen und Zweigen – inkl. automatischer Aufruf-Vorschläge.',
+                    desc: 'Liest Parameter direkt aus dem Tabellenkopf sowie Variablen aus Zweigen und Schleifen automatisch aus.',
                   },
                   {
+                    icon: Wand2,
                     badge: 'Smart-Format',
-                    badgeCls: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                    badgeCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
                     title: 'Word-Style Smart-Lowercase',
-                    desc: 'Korrigiert großgeschriebene Variablen automatisch beim Tippen, schützt Strings & Konstanten und lässt sich mit „Groß behalten“ jederzeit überstimmen.',
+                    desc: 'Schreibt Variablen automatisch klein, schützt Strings & Konstanten und bietet 1-Klick-„Groß behalten“.',
                   },
                   {
+                    icon: AlertTriangle,
                     badge: 'Live-Check',
-                    badgeCls: 'bg-amber-100 text-amber-800 border-amber-200',
+                    badgeCls: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
                     title: 'Struktogramm-Check (!)',
-                    desc: 'Warnt optional am Element und während der Eingabe, wenn eine Variable vor ihrer Deklaration oder mit Tippfehler genutzt wird.',
+                    desc: 'Markiert unbekannte oder falsch getippte Variablen dezent direkt am Element — jederzeit abwählbar.',
                   },
                   {
+                    icon: Lock,
                     badge: 'Klausuren',
-                    badgeCls: 'bg-rose-100 text-rose-800 border-rose-200',
+                    badgeCls: 'bg-rose-500/15 text-rose-300 border-rose-400/30',
                     title: 'Prüfungsmodus („PRÜFUNG“)',
-                    desc: 'Schaltet alle v2-Hilfen mit einem Klick in den Einstellungen aus und zeigt für Lehrkräfte klar sichtbar „PRÜFUNG“ oben rechts.',
+                    desc: 'Deaktiviert alle v2-Hilfen für Klausuren und zeigt oben rechts unübersehbar „PRÜFUNG“ an.',
                   },
                   {
-                    badge: 'UX & iPad',
-                    badgeCls: 'bg-cyan-100 text-cyan-800 border-cyan-200',
-                    title: 'Direkt-Titel-Edit & iPad-Touch',
-                    desc: 'Tabellen-Kopfzeile („Hauptprogramm“) direkt per Doppelklick bearbeiten, ruhige Kamera beim Hinzufügen und volle Pointer-Touch-Gesten für iPad & Tablets.',
+                    icon: TabletSmartphone,
+                    badge: 'Retina & iPad',
+                    badgeCls: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30',
+                    title: 'Vektor-Zoom, Titel-Edit & Touch',
+                    desc: 'Gestochen scharf bis 250 % Zoom, Tabellen-Kopfzeile per Doppelklick änderbar und volle iPad-Touch-Gesten.',
                   },
                 ]
               : [
                   {
+                    icon: Sparkles,
                     badge: 'IntelliSense',
-                    badgeCls: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+                    badgeCls: 'bg-indigo-500/15 text-indigo-300 border-indigo-400/30',
                     title: 'VS Code-Style Auto-Completion',
-                    desc: 'Context-aware suggestions for German DIN/school operators, data types, function parameters, scoped variables, and callable project structograms via Tab or Enter.',
+                    desc: 'Context-aware suggestions for operators, data types, parameters, scoped variables, and callable functions.',
                   },
                   {
+                    icon: Code2,
                     badge: 'Variable Scope',
-                    badgeCls: 'bg-orange-100 text-orange-800 border-orange-200',
+                    badgeCls: 'bg-orange-500/15 text-orange-300 border-orange-400/30',
                     title: 'Scope & Parameter Tracking',
-                    desc: 'Automatically parses parameters from function headers as well as variables from declarations, assignments, branches, and loop headers.',
+                    desc: 'Tracks function parameters from headers alongside variables from declarations, branches, and loops.',
                   },
                   {
+                    icon: Wand2,
                     badge: 'Smart Format',
-                    badgeCls: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                    badgeCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
                     title: 'Word-Style Smart Lowercase',
-                    desc: 'Normalizes accidentally capitalized identifiers while protecting strings, constants, and types — overridable with 1 click.',
+                    desc: 'Automatically lowercases variable identifiers while protecting strings and constants, with 1-click override.',
                   },
                   {
+                    icon: AlertTriangle,
                     badge: 'Live Check',
-                    badgeCls: 'bg-amber-100 text-amber-800 border-amber-200',
+                    badgeCls: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
                     title: 'Structogram Variable Check',
-                    desc: 'Optional live warning badge when undeclared variables or typos appear inside expressions, outputs, or assignments.',
+                    desc: 'Flags undeclared variables and typos live directly on nodes without cluttering exports.',
                   },
                   {
+                    icon: Lock,
                     badge: 'Exams',
-                    badgeCls: 'bg-rose-100 text-rose-800 border-rose-200',
+                    badgeCls: 'bg-rose-500/15 text-rose-300 border-rose-400/30',
                     title: 'Exam Mode ("EXAM" Badge)',
-                    desc: 'Locks off all v2 assistant helpers in Settings and displays a prominent "EXAM" indicator at the top right for proctored tests.',
+                    desc: 'Locks off all v2 helpers for exams and shows a bold red EXAM banner at the top right.',
                   },
                   {
-                    badge: 'UX & iPad',
-                    badgeCls: 'bg-cyan-100 text-cyan-800 border-cyan-200',
-                    title: 'Inline Title Edit & iPad Touch',
-                    desc: 'Double-click the structogram table header directly to rename or add parameters, keep steady camera positions, and drag/pan smoothly on iPad.',
+                    icon: TabletSmartphone,
+                    badge: 'Retina & iPad',
+                    badgeCls: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30',
+                    title: 'Vector Zoom, Title Edit & Touch',
+                    desc: 'Razor-sharp native vector zoom up to 250%, inline table header editing, and full iPad touch support.',
                   },
                 ]
-            ).map((feat) => (
-              <div
-                key={feat.title}
-                className="rounded-lg border border-slate-200 bg-white/90 p-4 space-y-1.5 shadow-2xs"
-              >
-                <span
-                  className={`inline-block px-2 py-0.5 rounded border text-[10px] font-mono font-semibold ${feat.badgeCls}`}
+            ).map((feat) => {
+              const Icon = feat.icon;
+              return (
+                <div
+                  key={feat.title}
+                  className="rounded-xl border border-slate-800 bg-slate-900/75 hover:border-slate-700 hover:bg-slate-900 p-4 space-y-2 transition-colors"
                 >
-                  {feat.badge}
-                </span>
-                <h3 className="text-sm font-bold text-slate-900">{feat.title}</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">{feat.desc}</p>
-              </div>
-            ))}
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`inline-block px-2 py-0.5 rounded border text-[10px] font-mono font-semibold ${feat.badgeCls}`}
+                    >
+                      {feat.badge}
+                    </span>
+                    <Icon className="w-4 h-4 text-slate-400" />
+                  </div>
+                  <h3 className="text-sm font-bold text-white">{feat.title}</h3>
+                  <p className="text-xs text-slate-400 leading-relaxed">{feat.desc}</p>
+                </div>
+              );
+            })}
           </div>
         </section>
 
