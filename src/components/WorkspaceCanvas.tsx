@@ -104,7 +104,7 @@ export const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
     return () => container.removeEventListener('wheel', handleWheel);
   }, [setZoom, setPan]);
 
-  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const isMiddleButton = e.button === 1;
     const isBackgroundTarget =
       e.target === containerRef.current || e.target === worldRef.current;
@@ -117,13 +117,15 @@ export const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
     e.preventDefault();
     setIsPanning(true);
 
+    const pointerId = e.pointerId;
     const startX = e.clientX;
     const startY = e.clientY;
     const origPanX = project.panX;
     const origPanY = project.panY;
     let moved = false;
 
-    const handleMouseMove = (ev: MouseEvent) => {
+    const handlePointerMove = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
       const dx = ev.clientX - startX;
       const dy = ev.clientY - startY;
       if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
@@ -132,9 +134,11 @@ export const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
       setPan(origPanX + dx, origPanY + dy);
     };
 
-    const handleMouseUp = () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
+    const handlePointerUp = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
       setIsPanning(false);
       if (!moved && isBackgroundTarget && e.button === 0) {
         selectNode(null);
@@ -142,8 +146,9 @@ export const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
       }
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
   };
 
   const handleContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -174,9 +179,9 @@ export const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
   return (
     <div
       ref={containerRef}
-      onMouseDown={handleMouseDown}
+      onPointerDown={handlePointerDown}
       onContextMenu={handleContextMenu}
-      className={`relative w-full h-full overflow-hidden bg-slate-200 dark:bg-slate-950 select-none ${cursorClass}`}
+      className={`relative w-full h-full overflow-hidden touch-none bg-slate-200 dark:bg-slate-950 select-none ${cursorClass}`}
     >
       <div
         ref={worldRef}

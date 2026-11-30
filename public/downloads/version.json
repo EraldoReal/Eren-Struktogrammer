@@ -1,6 +1,6 @@
 {
-  "version": "1.2.4",
+  "version": "2.0.0",
   "macUrl": "https://strukto.best-tools.app/downloads/Eren-Struktogrammer-macOS.dmg",
   "winUrl": "https://strukto.best-tools.app/downloads/Eren-Struktogrammer-Windows.exe",
-  "notes": "Release v1.2.4: Switch-Case Kopfbereich ohne Überlappung, Undo für Switch-Labels, keine lokalen Dateipfade in Share-Links, native Bestätigungsdialoge."
+  "notes": "Release v2.0.0: VS-Code-Autovervollständigung, scope-genaues Variablen-Tracking, Word-Style Smart-Lowercase, Struktogramm-Check, Prüfungsmodus („Prüfung“), Direkt-Titel-Edit, iPad-Touch & feste Kamera."
 }

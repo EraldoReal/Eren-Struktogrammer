@@ -9,6 +9,28 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '2.0.0',
+    date: '2026-11-30',
+    titleDe: 'Major Release v2.0: Intelligente Autovervollständigung, Variablen-Check & Prüfungsmodus',
+    titleEn: 'Major Release v2.0: Smart Auto-Completion, Variable Check & Exam Mode',
+    changesDe: [
+      'VS-Code-ähnliche Autovervollständigung (DE): Erkennt scope-genau Parameter, deklarierte Variablen, Schleifenzähler, Datentypen, Operatoren (inkl. Ketten wie „Deklaration und Initialisierung und Aufruf:“) und andere Struktogramm-Funktionen im Projekt — mit farblich getrennten Badges, Ctrl+Leertaste und wahlweise Tab- oder Enter-Übernahme.',
+      'Word-Style Smart-Lowercase: Formatiert versehentlich großgeschriebene Variablennamen beim Tippen automatisch klein (schützt Strings, Operatoren, Datentypen & Konstanten) und bietet 1-Klick-„Groß behalten“.',
+      'Struktogramm-Check (Live-Warnung): Markiert unbekannte bzw. noch nicht deklarierte Variablen dezent am Element mit „!“ und während des Tippens.',
+      'Prüfungsmodus („Prüfung“): Ein Klick in den Programmeinstellungen schaltet alle v2-Assistenten (Suggestions, Smart-Lowercase, Variablen-Check) ab und zeigt für Lehrkräfte klar sichtbar „PRÜFUNG“ oben rechts an.',
+      'Tabellen-Kopfzeile (z. B. „Hauptprogramm“) direkt per Doppelklick inklusive Parameterliste editierbar.',
+      'Ruhige Kamera beim Anlegen neuer Struktogramme + volle iPad-/Touch-Unterstützung zum Verschieben, Skalieren und Pannen sowie schlaue Popup-Positionierung.',
+    ],
+    changesEn: [
+      'VS Code-style context-aware auto-completion (German mode): Tracks parameters, declared variables, loop counters, data types, operators, and callable project structograms with color-coded badges, Ctrl+Space trigger, and configurable Tab vs. Enter acceptance.',
+      'Word-style Smart Lowercase: Automatically lowercases accidentally capitalized variable names while protecting strings, types, operators, and constants, with 1-click "Keep uppercase".',
+      'Structogram Check (live warnings): Subtly highlights unknown or undeclared variables directly on nodes and while typing.',
+      'Exam Mode ("Exam"): Single checkbox disables all v2 assistant features for classroom exams and displays a clear "EXAM" badge at the top right.',
+      'Diagram table header (e.g. "Hauptprogramm" and parameter signature) is now directly editable via double-click.',
+      'Fixed camera jump when adding new diagrams, improved popup placement, and added full iPad/tablet pointer-event touch support.',
+    ],
+  },
+  {
     version: '1.2.4',
     date: '2026-11-27',
     titleDe: 'Fallunterscheidungs-Layout, Undo & Datenschutz bei Share-Links',

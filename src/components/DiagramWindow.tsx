@@ -61,12 +61,12 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
     }
   }, [isRenaming]);
 
-  const handleWindowMouseDown = (e: React.MouseEvent) => {
+  const handleWindowPointerDown = (e: React.PointerEvent) => {
     e.stopPropagation();
     focusDiagram(doc.id);
   };
 
-  const handleHeaderMouseDown = (e: React.MouseEvent) => {
+  const handleHeaderPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0 || isRenaming) return;
     if ((e.target as HTMLElement).closest('button, input')) return;
 
@@ -74,6 +74,7 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
     e.stopPropagation();
     focusDiagram(doc.id);
 
+    const pointerId = e.pointerId;
     const startClientX = e.clientX;
     const startClientY = e.clientY;
     const origX = doc.x;
@@ -81,7 +82,8 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
     let latestX = origX;
     let latestY = origY;
 
-    const handleMouseMove = (ev: MouseEvent) => {
+    const handlePointerMove = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
       const dx = (ev.clientX - startClientX) / zoom;
       const dy = (ev.clientY - startClientY) / zoom;
       latestX = Math.round(origX + dx);
@@ -89,38 +91,45 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
       setDragPos({ x: latestX, y: latestY });
     };
 
-    const handleMouseUp = () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
+    const handlePointerUp = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
       setDragPos(null);
       if (latestX !== origX || latestY !== origY) {
         moveDiagram(doc.id, latestX, latestY);
       }
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
   };
 
-  const handleResizeMouseDown = (e: React.MouseEvent) => {
+  const handleResizePointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
     focusDiagram(doc.id);
 
+    const pointerId = e.pointerId;
     const startClientX = e.clientX;
     const origWidth = doc.width ?? DEFAULT_DIAGRAM_WIDTH;
     let latestWidth = origWidth;
 
-    const handleMouseMove = (ev: MouseEvent) => {
+    const handlePointerMove = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
       const dx = (ev.clientX - startClientX) / zoom;
       latestWidth = Math.max(220, Math.min(2400, Math.round(origWidth + dx)));
       setResizeWidth(latestWidth);
     };
 
-    const handleMouseUp = () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
+    const handlePointerUp = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
       setResizeWidth(null);
       // Compare with the width at drag start: a plain click must not create a history entry.
       if (latestWidth !== origWidth) {
@@ -128,16 +137,18 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
       }
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
   };
 
-  const handleScaleMouseDown = (e: React.MouseEvent, mode: 'vertical' | 'corner') => {
+  const handleScalePointerDown = (e: React.PointerEvent, mode: 'vertical' | 'corner') => {
     if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
     focusDiagram(doc.id);
 
+    const pointerId = e.pointerId;
     const startClientX = e.clientX;
     const startClientY = e.clientY;
     const currentLayout = layoutDiagram(doc, globalStyle);
@@ -154,7 +165,8 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
       paddingY: origPaddingY,
     };
 
-    const handleMouseMove = (ev: MouseEvent) => {
+    const handlePointerMove = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
       const dx = (ev.clientX - startClientX) / zoom;
       const dy = (ev.clientY - startClientY) / zoom;
       const factorY = Math.max(0.6, Math.min(2.8, (origHeight + dy) / origHeight));
@@ -174,9 +186,11 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
       setScalePreview(latest);
     };
 
-    const handleMouseUp = () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
+    const handlePointerUp = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return;
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
       setScalePreview(null);
       scaleDiagram(
         doc.id,
@@ -187,8 +201,9 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
       );
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
   };
 
   const commitRename = () => {
@@ -247,7 +262,7 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
         zIndex: doc.zIndex,
         minWidth: doc.minimized ? 260 : undefined,
       }}
-      onMouseDown={handleWindowMouseDown}
+      onPointerDown={handleWindowPointerDown}
       onContextMenu={(e) => e.stopPropagation()}
       className={`pointer-events-auto rounded-xl border bg-white dark:bg-slate-900 shadow-lg transition-shadow ${
         isActive
@@ -257,8 +272,8 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
     >
       {/* Window Chrome Header */}
       <div
-        onMouseDown={handleHeaderMouseDown}
-        className={`flex items-center justify-between gap-2 px-3 py-2 select-none cursor-grab active:cursor-grabbing border-b ${
+        onPointerDown={handleHeaderPointerDown}
+        className={`flex items-center justify-between gap-2 px-3 py-2 select-none touch-none cursor-grab active:cursor-grabbing border-b ${
           doc.minimized ? 'rounded-xl border-b-0' : 'rounded-t-xl'
         } ${
           isActive
@@ -377,27 +392,27 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
 
           {/* Right-edge horizontal resize handle */}
           <div
-            onMouseDown={handleResizeMouseDown}
+            onPointerDown={handleResizePointerDown}
             title="Breite anpassen"
-            className="absolute top-0 right-0 bottom-3 w-2 cursor-ew-resize group flex items-center justify-center"
+            className="absolute top-0 right-0 bottom-3 w-2 cursor-ew-resize touch-none group flex items-center justify-center"
           >
             <div className="w-0.5 h-8 rounded-full bg-transparent group-hover:bg-blue-400 transition-colors" />
           </div>
 
           {/* Bottom-edge vertical scale handle (scales height & font size) */}
           <div
-            onMouseDown={(e) => handleScaleMouseDown(e, 'vertical')}
+            onPointerDown={(e) => handleScalePointerDown(e, 'vertical')}
             title="Größe & Textgröße nach unten anpassen"
-            className="absolute left-0 right-3 bottom-0 h-2 cursor-ns-resize group flex items-center justify-center"
+            className="absolute left-0 right-3 bottom-0 h-2 cursor-ns-resize touch-none group flex items-center justify-center"
           >
             <div className="h-0.5 w-8 rounded-full bg-transparent group-hover:bg-blue-400 transition-colors" />
           </div>
 
           {/* Bottom-right corner proportional scale handle */}
           <div
-            onMouseDown={(e) => handleScaleMouseDown(e, 'corner')}
+            onPointerDown={(e) => handleScalePointerDown(e, 'corner')}
             title="Größe & Textgröße proportional anpassen"
-            className="absolute right-0 bottom-0 w-3.5 h-3.5 cursor-nwse-resize group flex items-end justify-end p-0.5"
+            className="absolute right-0 bottom-0 w-3.5 h-3.5 cursor-nwse-resize touch-none group flex items-end justify-end p-0.5"
           >
             <div className="w-2 h-2 border-r-2 border-b-2 border-slate-400/60 group-hover:border-blue-500 rounded-br-sm transition-colors" />
           </div>

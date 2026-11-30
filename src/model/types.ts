@@ -143,6 +143,10 @@ export interface AppSettings {
   defaultSwitchCases: number;
   defaultStyle: DiagramStyle;
   showInsertionHints: boolean;
+  enableSuggestions: boolean;
+  acceptSuggestionsWithEnter: boolean;
+  enableVariableCheck: boolean;
+  examMode: boolean;
   recentFiles: string[];
   customOperators?: CustomOperatorEntry[];
 }

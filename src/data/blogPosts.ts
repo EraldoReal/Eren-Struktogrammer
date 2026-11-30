@@ -1,6 +1,7 @@
 import type { StruktogrammDocument } from '../model/types';
 import { BLOG_POSTS_PART_2 } from './blogPostsPart2';
 import { BLOG_POSTS_PART_3 } from './blogPostsPart3';
+import { BLOG_POSTS_PART_4 } from './blogPostsPart4';
 
 export interface BlogSection {
   heading: string;
@@ -1057,6 +1058,7 @@ export const BLOG_POSTS: BlogPost[] = [
   ...BLOG_POSTS_PART_1,
   ...BLOG_POSTS_PART_2,
   ...BLOG_POSTS_PART_3,
+  ...BLOG_POSTS_PART_4,
 ];
 
 export function getBlogPostBySlug(slug: string): BlogPost | undefined {

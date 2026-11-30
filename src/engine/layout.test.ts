@@ -217,10 +217,10 @@ describe('layoutDiagram', () => {
     expect(dwNode.footerRect!.y).toBe(dwNode.y + dwNode.bodyRect!.height);
     expect(dwNode.branches[0].isEmpty).toBe(true);
 
-    // for: distinct bold header text & top accent line
+    // for: distinct bold header text, no extra accent line (would look like a double border)
     expect(fNode.lFramePath).toBeTruthy();
     expect(fNode.textBlocks[0].fontWeight).toBe('bold');
-    expect(fNode.lines.length).toBeGreaterThanOrEqual(1);
+    expect(fNode.lines).toHaveLength(0);
   });
 
   it('computes all insertion zones and flatNodes for nested structures', () => {

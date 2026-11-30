@@ -11,6 +11,7 @@ import {
   Monitor,
   Printer,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import { CHANGELOG_RELEASES } from '../data/changelog';
 import { renderDiagramToSvgString } from '../engine/svgExport';
@@ -233,7 +234,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               Eren Struktogrammer
             </span>
             <span className="hidden sm:inline-block px-1.5 py-0.5 rounded text-[11px] font-mono bg-slate-100 text-slate-600 border border-slate-300">
-              DIN 66261 · v1.2.0
+              DIN 66261 · v{__APP_VERSION__}
             </span>
           </div>
 
@@ -559,8 +560,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <ShieldCheck className="w-4 h-4" />
               <span>
                 {isDe
-                  ? 'v1.2.0 · Desktop-Apps mit automatischem In-App-Update'
-                  : 'v1.2.0 · Desktop apps with built-in self-updater'}
+                  ? `v${__APP_VERSION__} · Desktop-Apps mit automatischem In-App-Update`
+                  : `v${__APP_VERSION__} · Desktop apps with built-in self-updater`}
               </span>
             </div>
             <h2 className="text-lg font-bold text-slate-900">
@@ -600,6 +601,153 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <Check className="w-3.5 h-3.5" />
               {isDe ? 'Jetzt im Browser öffnen' : 'Open in Browser Now'}
             </button>
+          </div>
+        </section>
+
+        {/* Version 2.0 Showcase Banner directly under Download */}
+        <section
+          aria-labelledby="v2-heading"
+          className="relative overflow-hidden rounded-xl border-2 border-blue-300 bg-gradient-to-br from-blue-50 via-white to-indigo-50 p-5 sm:p-7 shadow-sm space-y-5"
+        >
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="space-y-2 max-w-3xl">
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-blue-600 text-white text-[11px] font-bold tracking-wide uppercase shadow-xs">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{isDe ? 'Endlich Version 2.0 · Jetzt live' : 'Version 2.0 is Finally Here'}</span>
+              </div>
+              <h2 id="v2-heading" className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                {isDe
+                  ? 'Wir sind in Version 2.0: Intelligente Kontext-Erkennung, Live-Check & Prüfungsmodus'
+                  : 'Welcome to Version 2.0: Smart Context Awareness, Live Checks & Exam Mode'}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                {isDe
+                  ? 'Das bisher größte Update für Strukto Online: VS-Code-ähnliche Autovervollständigung für BW-Operatoren, Parameter und Variablen, automatische Variablen-Formatierung, Live-Fehlerprüfung sowie ein eigener Prüfungsmodus für Klassenarbeiten und Abitur.'
+                  : 'Our biggest update yet: VS Code-style auto-completion for operators, parameters and scoped variables, Word-style smart lowercase formatting, live undeclared variable warnings, full iPad touch support, and a dedicated Exam Mode.'}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={onLaunchEditor}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-md text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-colors cursor-pointer"
+              >
+                <span>{isDe ? 'v2.0 jetzt ausprobieren' : 'Try v2.0 Now'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+              <a
+                href={isDe ? '/blog/struktogrammer-v2-neuheiten-ueberblick' : '/en/blog/struktogrammer-v2-neuheiten-ueberblick'}
+                onClick={(e) => {
+                  if (onNavigate) {
+                    e.preventDefault();
+                    onNavigate(
+                      isDe
+                        ? '/blog/struktogrammer-v2-neuheiten-ueberblick'
+                        : '/en/blog/struktogrammer-v2-neuheiten-ueberblick',
+                    );
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-md text-xs font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition-colors"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-blue-600" />
+                <span>{isDe ? 'Alle v2.0-Guides lesen' : 'Read v2.0 Guides'}</span>
+              </a>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {(isDe
+              ? [
+                  {
+                    badge: 'IntelliSense',
+                    badgeCls: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+                    title: 'VS-Code-Autovervollständigung (DE)',
+                    desc: 'Schlägt kontextsensitiv Operatoren (Deklaration, Zuweisung, Aufruf…), Datentypen, Parameter, Variablen und Projekt-Funktionen farblich markiert per Tab oder Enter vor.',
+                  },
+                  {
+                    badge: 'Variablen-Scope',
+                    badgeCls: 'bg-orange-100 text-orange-800 border-orange-200',
+                    title: 'Scope- & Funktions-Erkennung',
+                    desc: 'Erkennt Funktionsparameter direkt aus dem Kopf sowie Variablen aus Deklarationen, Schleifen und Zweigen – inkl. automatischer Aufruf-Vorschläge.',
+                  },
+                  {
+                    badge: 'Smart-Format',
+                    badgeCls: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                    title: 'Word-Style Smart-Lowercase',
+                    desc: 'Korrigiert großgeschriebene Variablen automatisch beim Tippen, schützt Strings & Konstanten und lässt sich mit „Groß behalten“ jederzeit überstimmen.',
+                  },
+                  {
+                    badge: 'Live-Check',
+                    badgeCls: 'bg-amber-100 text-amber-800 border-amber-200',
+                    title: 'Struktogramm-Check (!)',
+                    desc: 'Warnt optional am Element und während der Eingabe, wenn eine Variable vor ihrer Deklaration oder mit Tippfehler genutzt wird.',
+                  },
+                  {
+                    badge: 'Klausuren',
+                    badgeCls: 'bg-rose-100 text-rose-800 border-rose-200',
+                    title: 'Prüfungsmodus („PRÜFUNG“)',
+                    desc: 'Schaltet alle v2-Hilfen mit einem Klick in den Einstellungen aus und zeigt für Lehrkräfte klar sichtbar „PRÜFUNG“ oben rechts.',
+                  },
+                  {
+                    badge: 'UX & iPad',
+                    badgeCls: 'bg-cyan-100 text-cyan-800 border-cyan-200',
+                    title: 'Direkt-Titel-Edit & iPad-Touch',
+                    desc: 'Tabellen-Kopfzeile („Hauptprogramm“) direkt per Doppelklick bearbeiten, ruhige Kamera beim Hinzufügen und volle Pointer-Touch-Gesten für iPad & Tablets.',
+                  },
+                ]
+              : [
+                  {
+                    badge: 'IntelliSense',
+                    badgeCls: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+                    title: 'VS Code-Style Auto-Completion',
+                    desc: 'Context-aware suggestions for German DIN/school operators, data types, function parameters, scoped variables, and callable project structograms via Tab or Enter.',
+                  },
+                  {
+                    badge: 'Variable Scope',
+                    badgeCls: 'bg-orange-100 text-orange-800 border-orange-200',
+                    title: 'Scope & Parameter Tracking',
+                    desc: 'Automatically parses parameters from function headers as well as variables from declarations, assignments, branches, and loop headers.',
+                  },
+                  {
+                    badge: 'Smart Format',
+                    badgeCls: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                    title: 'Word-Style Smart Lowercase',
+                    desc: 'Normalizes accidentally capitalized identifiers while protecting strings, constants, and types — overridable with 1 click.',
+                  },
+                  {
+                    badge: 'Live Check',
+                    badgeCls: 'bg-amber-100 text-amber-800 border-amber-200',
+                    title: 'Structogram Variable Check',
+                    desc: 'Optional live warning badge when undeclared variables or typos appear inside expressions, outputs, or assignments.',
+                  },
+                  {
+                    badge: 'Exams',
+                    badgeCls: 'bg-rose-100 text-rose-800 border-rose-200',
+                    title: 'Exam Mode ("EXAM" Badge)',
+                    desc: 'Locks off all v2 assistant helpers in Settings and displays a prominent "EXAM" indicator at the top right for proctored tests.',
+                  },
+                  {
+                    badge: 'UX & iPad',
+                    badgeCls: 'bg-cyan-100 text-cyan-800 border-cyan-200',
+                    title: 'Inline Title Edit & iPad Touch',
+                    desc: 'Double-click the structogram table header directly to rename or add parameters, keep steady camera positions, and drag/pan smoothly on iPad.',
+                  },
+                ]
+            ).map((feat) => (
+              <div
+                key={feat.title}
+                className="rounded-lg border border-slate-200 bg-white/90 p-4 space-y-1.5 shadow-2xs"
+              >
+                <span
+                  className={`inline-block px-2 py-0.5 rounded border text-[10px] font-mono font-semibold ${feat.badgeCls}`}
+                >
+                  {feat.badge}
+                </span>
+                <h3 className="text-sm font-bold text-slate-900">{feat.title}</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">{feat.desc}</p>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -704,7 +852,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               {isDe ? 'Changelog & Versionshistorie' : 'Changelog & Release History'}
             </h2>
             <span className="text-[11px] font-mono text-slate-500">
-              {isDe ? 'Aktuell: v1.2.0' : 'Latest: v1.2.0'}
+              {isDe ? `Aktuell: v${__APP_VERSION__}` : `Latest: v${__APP_VERSION__}`}
             </span>
           </div>
 

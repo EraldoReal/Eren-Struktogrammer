@@ -2,6 +2,23 @@
 
 Alle Änderungen an **Eren Struktogrammer** (Deutsch & English).
 
+## [2.0.0] - 2026-11-30
+### Deutsch
+- **VS-Code-Autovervollständigung (DE):** Kontextsensitive Vorschläge für Operatoren (`Deklaration:`, `Zuweisung:`, `Aufruf:`, `Deklaration und Initialisierung und Aufruf:`, …), Datentypen, Parameter aus Funktionsköpfen, Scope-Variablen und aufrufbare Projekt-Struktogramme mit farblich getrennten Badges, `Ctrl+Leertaste` und einstellbarer Tab-/Enter-Übernahme.
+- **Word-Style Smart-Lowercase:** Automatische Kleinschreibung von Variablennamen unter Schutz von Strings, Konstanten, Operatoren und Datentypen samt 1-Klick-„Groß behalten“-Schaltfläche.
+- **Struktogramm-Check:** Live-Warnung (`!`-Badge + Eingabe-Hinweis) bei Verwendung unbekannter bzw. nicht deklarierter Variablen (in den Programmeinstellungen schaltbar).
+- **Prüfungsmodus:** Schaltet alle v2-Hilfen (Suggestions, Smart-Lowercase, Variablen-Check) für Klausuren aus und zeigt oben rechts deutlich `PRÜFUNG` an.
+- **Direkt-Edit der Kopfzeile:** Tabellen-Header (`Hauptprogramm` / `funktion(param)`) lässt sich direkt per Doppelklick umbenennen.
+- **iPad-Touch, Kamera & UI-Polish:** Pointer-Events für Touch-Drag/-Pan/-Resize auf iPad & Tablets, feste Kameraposition beim Hinzufügen neuer Struktogramme und optimierte Popup-Positionierung ohne Verdecken durch die Toolbar.
+
+### English
+- **VS Code-Style Auto-Completion (DE mode):** Context-aware suggestions for operators, data types, parameters, scoped variables, and callable project structograms with color-coded badges, `Ctrl+Space`, and configurable Tab/Enter acceptance.
+- **Word-Style Smart Lowercase:** Automatically normalizes capitalized variable names while preserving strings, types, operators, and constants, with a 1-click "Keep uppercase" toggle.
+- **Structogram Check:** Optional live warning badges when unknown or undeclared variables are referenced.
+- **Exam Mode:** Disables all v2 assistant features in Settings and displays a prominent `EXAM` badge in the top-right corner for supervised exams.
+- **Inline Table Header Editing:** Double-clicking the structogram table header edits the diagram title and parameter list directly.
+- **iPad Touch, Camera & UI Polish:** Full pointer-event touch support for iPad/tablets, preserved camera view when adding diagrams, and viewport-aware popup positioning.
+
 ## [1.2.4] - 2026-11-27
 ### Deutsch
 - Fallunterscheidung (Switch-Case): Kopfbereich wächst dynamisch mit, damit Fall-Beschriftungen nicht mehr mit der Diagonale überlappen.

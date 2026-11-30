@@ -126,6 +126,13 @@ export interface Translations {
     defaultFalseLabel: string;
     defaultSwitchCasesLabel: string;
     showInsertionHintsLabel: string;
+    enableSuggestionsLabel: string;
+    enableSuggestionsEnNote: string;
+    acceptSuggestionsWithEnterLabel: string;
+    enableVariableCheckLabel: string;
+    enableVariableCheckHint: string;
+    examModeLabel: string;
+    examModeHint: string;
     backgroundColor: string;
     textColor: string;
     borderColor: string;
@@ -326,6 +333,13 @@ const de: Translations = {
     defaultFalseLabel: 'Standard-Beschriftung (Falsch)',
     defaultSwitchCasesLabel: 'Standard-Anzahl Fälle',
     showInsertionHintsLabel: 'Einfügezonen beim Überfahren hervorheben',
+    enableSuggestionsLabel: 'Auto-Vervollständigung & Variablen-Vorschläge (Suggestions) aktivieren',
+    enableSuggestionsEnNote: 'Vorschläge sind nur bei deutscher Programmsprache verfügbar.',
+    acceptSuggestionsWithEnterLabel: 'Vorschläge auch mit Enter übernehmen (sonst nur mit Tab)',
+    enableVariableCheckLabel: 'Struktogramm-Check: Warnung bei unbekannten Variablen',
+    enableVariableCheckHint: 'Warnt direkt am Element, wenn eine Variable vor ihrer Deklaration verwendet wird (nur auf Deutsch).',
+    examModeLabel: 'Prüfungsmodus aktivieren',
+    examModeHint: 'Schaltet alle v2-Hilfen (Suggestions, Smart-Lowercase, Variablen-Check) für Klausuren aus und zeigt oben rechts deutlich „PRÜFUNG“ an.',
     backgroundColor: 'Hintergrundfarbe',
     textColor: 'Textfarbe',
     borderColor: 'Rahmenfarbe',
@@ -528,6 +542,13 @@ const en: Translations = {
     defaultFalseLabel: 'Default False Label',
     defaultSwitchCasesLabel: 'Default Switch Cases',
     showInsertionHintsLabel: 'Highlight insertion zones on hover',
+    enableSuggestionsLabel: 'Enable auto-completion & variable suggestions',
+    enableSuggestionsEnNote: 'Suggestions are disabled while the language is set to English.',
+    acceptSuggestionsWithEnterLabel: 'Accept suggestions with Enter as well (otherwise Tab only)',
+    enableVariableCheckLabel: 'Structogram Check: Warn on unknown variables',
+    enableVariableCheckHint: 'Shows a warning badge when a variable is used before declaration (German mode only).',
+    examModeLabel: 'Enable Exam Mode',
+    examModeHint: 'Disables all v2 assistant features (suggestions, smart lowercase, variable checks) for exams and displays "EXAM" at the top right.',
     backgroundColor: 'Background Color',
     textColor: 'Text Color',
     borderColor: 'Border Color',

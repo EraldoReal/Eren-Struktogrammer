@@ -1068,15 +1068,9 @@ function layoutForNode(
     'Z',
   ].join(' ');
 
-  // Distinct FOR loop styling: bold header text + subtle top accent line 3px below top border
-  const lines: LayoutLine[] = [
-    {
-      x1: x,
-      y1: y + 3,
-      x2: x + width,
-      y2: y + 3,
-    },
-  ];
+  // FOR loop is set apart by its bold header text only; no extra accent line
+  // (a second line under the top border looked like a rendering glitch and is not DIN).
+  const lines: LayoutLine[] = [];
 
   return {
     id: node.id,

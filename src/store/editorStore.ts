@@ -758,8 +758,19 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       const doc = createStruktogramm(name);
       const project = get().getActiveProject();
       const count = project.diagrams.length;
-      const posX = Math.max(24, Math.min(BOARD_WIDTH - 460, x ?? 40 + (count % 5) * 60));
-      const posY = Math.max(24, Math.min(BOARD_HEIGHT - 200, y ?? 40 + (count % 5) * 48));
+      // Without an explicit position, place the diagram at the top-left of what is
+      // currently visible (world coordinates), so it never appears off-screen after
+      // the user panned or zoomed, and the view does not jump.
+      const viewLeft = -project.panX / project.zoom;
+      const viewTop = -project.panY / project.zoom;
+      const posX = Math.max(
+        24,
+        Math.min(BOARD_WIDTH - 460, x ?? viewLeft + 40 + (count % 5) * 60),
+      );
+      const posY = Math.max(
+        24,
+        Math.min(BOARD_HEIGHT - 200, y ?? viewTop + 40 + (count % 5) * 48),
+      );
       const nextDoc: StruktogrammDocument = {
         ...doc,
         x: posX,
@@ -772,9 +783,6 @@ export const useEditorStore = create<EditorState>()((set, get) => {
         ...proj,
         diagrams: [...proj.diagrams, nextDoc],
         activeDiagramId: nextDoc.id,
-        // Pan viewport so the newly created diagram is immediately visible
-        panX: Math.min(0, -(posX - 48) * proj.zoom),
-        panY: Math.min(0, -(posY - 48) * proj.zoom),
         dirty: true,
       }));
 

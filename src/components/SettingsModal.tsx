@@ -288,8 +288,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                 </div>
               </div>
 
-              {/* Default Switch Cases & Insertion Hints */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+              {/* Default Switch Cases, Insertion Hints & Suggestions */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                 <div>
                   <label className="block text-xs font-medium mb-1.5">
                     {t.dialogs.defaultSwitchCasesLabel}
@@ -307,20 +307,125 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                   />
                 </div>
 
-                <label className="flex items-center gap-2.5 pt-5 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={draftApp.showInsertionHints}
-                    onChange={(e) =>
-                      setDraftApp((prev) => ({
-                        ...prev,
-                        showInsertionHints: e.target.checked,
-                      }))
-                    }
-                    className="w-4 h-4 rounded accent-blue-600"
-                  />
-                  <span className="text-sm">{t.dialogs.showInsertionHintsLabel}</span>
-                </label>
+                <div className="space-y-2 pt-3 sm:pt-5">
+                  <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={draftApp.showInsertionHints}
+                      onChange={(e) =>
+                        setDraftApp((prev) => ({
+                          ...prev,
+                          showInsertionHints: e.target.checked,
+                        }))
+                      }
+                      className="w-4 h-4 rounded accent-blue-600"
+                    />
+                    <span className="text-sm">{t.dialogs.showInsertionHintsLabel}</span>
+                  </label>
+
+                  <div>
+                    <label
+                      className={`flex items-center gap-2.5 select-none ${
+                        draftApp.examMode ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        disabled={draftApp.examMode}
+                        checked={draftApp.examMode ? false : (draftApp.enableSuggestions ?? true)}
+                        onChange={(e) =>
+                          setDraftApp((prev) => ({
+                            ...prev,
+                            enableSuggestions: e.target.checked,
+                          }))
+                        }
+                        className="w-4 h-4 rounded accent-blue-600"
+                      />
+                      <span className="text-sm">{t.dialogs.enableSuggestionsLabel}</span>
+                    </label>
+                    <label
+                      className={`flex items-center gap-2.5 mt-2 pl-6 select-none ${
+                        !draftApp.examMode && (draftApp.enableSuggestions ?? true)
+                          ? 'cursor-pointer'
+                          : 'opacity-50 cursor-not-allowed'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        disabled={draftApp.examMode || !(draftApp.enableSuggestions ?? true)}
+                        checked={
+                          draftApp.examMode ? false : (draftApp.acceptSuggestionsWithEnter ?? false)
+                        }
+                        onChange={(e) =>
+                          setDraftApp((prev) => ({
+                            ...prev,
+                            acceptSuggestionsWithEnter: e.target.checked,
+                          }))
+                        }
+                        className="w-4 h-4 rounded accent-blue-600"
+                      />
+                      <span className="text-xs">{t.dialogs.acceptSuggestionsWithEnterLabel}</span>
+                    </label>
+                    {draftApp.language === 'en' && !draftApp.examMode && (
+                      <p className={`text-xs mt-1 pl-6 ${mutedText}`}>
+                        {t.dialogs.enableSuggestionsEnNote}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label
+                      className={`flex items-center gap-2.5 select-none ${
+                        draftApp.examMode ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        disabled={draftApp.examMode}
+                        checked={draftApp.examMode ? false : (draftApp.enableVariableCheck ?? true)}
+                        onChange={(e) =>
+                          setDraftApp((prev) => ({
+                            ...prev,
+                            enableVariableCheck: e.target.checked,
+                          }))
+                        }
+                        className="w-4 h-4 rounded accent-blue-600"
+                      />
+                      <span className="text-sm">{t.dialogs.enableVariableCheckLabel}</span>
+                    </label>
+                    <p className={`text-xs mt-1 pl-6 ${mutedText}`}>
+                      {t.dialogs.enableVariableCheckHint}
+                    </p>
+                  </div>
+
+                  <div
+                    className={`rounded-lg border p-3 ${
+                      draftApp.examMode
+                        ? 'border-amber-400 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/40'
+                        : isDark
+                          ? 'border-slate-700 bg-slate-800/50'
+                          : 'border-slate-200 bg-slate-50'
+                    }`}
+                  >
+                    <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={draftApp.examMode ?? false}
+                        onChange={(e) =>
+                          setDraftApp((prev) => ({
+                            ...prev,
+                            examMode: e.target.checked,
+                          }))
+                        }
+                        className="w-4 h-4 rounded accent-amber-600"
+                      />
+                      <span className="text-sm font-semibold">{t.dialogs.examModeLabel}</span>
+                    </label>
+                    <p className={`text-xs mt-1 pl-6 ${mutedText}`}>
+                      {t.dialogs.examModeHint}
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           ) : (

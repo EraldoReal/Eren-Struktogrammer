@@ -65,6 +65,10 @@ export function createDefaultAppSettings(): AppSettings {
     defaultSwitchCases: 2,
     defaultStyle: createDefaultStyle(),
     showInsertionHints: true,
+    enableSuggestions: true,
+    acceptSuggestionsWithEnter: false,
+    enableVariableCheck: true,
+    examMode: false,
     recentFiles: [],
     customOperators: [],
   };

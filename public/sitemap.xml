@@ -14,26 +14,10 @@
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
-  <url>
-    <loc>https://strukto.best-tools.app/din-66261</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://strukto.best-tools.app/operatorenliste-abitur</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://strukto.best-tools.app/hus-struktogrammer-alternative</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://strukto.best-tools.app/faq</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
+  <url><loc>https://strukto.best-tools.app/din-66261</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://strukto.best-tools.app/operatorenliste-abitur</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://strukto.best-tools.app/hus-struktogrammer-alternative</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://strukto.best-tools.app/faq</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url>
     <loc>https://strukto.best-tools.app/blog</loc>
     <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog" />
@@ -609,8 +593,214 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/app</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://strukto.best-tools.app/blog/struktogrammer-v2-neuheiten-ueberblick</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogrammer-v2-neuheiten-ueberblick" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogrammer-v2-neuheiten-ueberblick" />
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://strukto.best-tools.app/en/blog/struktogrammer-v2-neuheiten-ueberblick</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogrammer-v2-neuheiten-ueberblick" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogrammer-v2-neuheiten-ueberblick" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/blog/vs-code-autovervollstaendigung-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/vs-code-autovervollstaendigung-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/vs-code-autovervollstaendigung-struktogramm" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/en/blog/vs-code-autovervollstaendigung-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/vs-code-autovervollstaendigung-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/vs-code-autovervollstaendigung-struktogramm" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/blog/variablen-tracking-und-gueltigkeitsbereich</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/variablen-tracking-und-gueltigkeitsbereich" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/variablen-tracking-und-gueltigkeitsbereich" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/en/blog/variablen-tracking-und-gueltigkeitsbereich</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/variablen-tracking-und-gueltigkeitsbereich" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/variablen-tracking-und-gueltigkeitsbereich" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/blog/smart-lowercase-variablennamen-formatieren</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/smart-lowercase-variablennamen-formatieren" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/smart-lowercase-variablennamen-formatieren" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/en/blog/smart-lowercase-variablennamen-formatieren</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/smart-lowercase-variablennamen-formatieren" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/smart-lowercase-variablennamen-formatieren" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/blog/struktogramm-check-unbekannte-variablen-erkennen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-check-unbekannte-variablen-erkennen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-check-unbekannte-variablen-erkennen" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/en/blog/struktogramm-check-unbekannte-variablen-erkennen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-check-unbekannte-variablen-erkennen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-check-unbekannte-variablen-erkennen" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/blog/pruefungsmodus-schule-abitur-klausuren</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/pruefungsmodus-schule-abitur-klausuren" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/pruefungsmodus-schule-abitur-klausuren" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/en/blog/pruefungsmodus-schule-abitur-klausuren</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/pruefungsmodus-schule-abitur-klausuren" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/pruefungsmodus-schule-abitur-klausuren" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/blog/unterprogramme-und-funktionen-mit-parametern</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/unterprogramme-und-funktionen-mit-parametern" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/unterprogramme-und-funktionen-mit-parametern" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/en/blog/unterprogramme-und-funktionen-mit-parametern</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/unterprogramme-und-funktionen-mit-parametern" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/unterprogramme-und-funktionen-mit-parametern" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/blog/struktogramm-auf-dem-ipad-und-tablet</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-auf-dem-ipad-und-tablet" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-auf-dem-ipad-und-tablet" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/en/blog/struktogramm-auf-dem-ipad-und-tablet</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-auf-dem-ipad-und-tablet" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-auf-dem-ipad-und-tablet" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/blog/tabellenkopf-und-parameter-direkt-bearbeiten</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/tabellenkopf-und-parameter-direkt-bearbeiten" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/tabellenkopf-und-parameter-direkt-bearbeiten" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/en/blog/tabellenkopf-und-parameter-direkt-bearbeiten</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/tabellenkopf-und-parameter-direkt-bearbeiten" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/tabellenkopf-und-parameter-direkt-bearbeiten" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/blog/deklaration-initialisierung-und-aufruf-ketten</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/deklaration-initialisierung-und-aufruf-ketten" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/deklaration-initialisierung-und-aufruf-ketten" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/en/blog/deklaration-initialisierung-und-aufruf-ketten</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/deklaration-initialisierung-und-aufruf-ketten" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/deklaration-initialisierung-und-aufruf-ketten" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/blog/daten-austausch-24h-share-links-schule</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/daten-austausch-24h-share-links-schule" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/daten-austausch-24h-share-links-schule" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/en/blog/daten-austausch-24h-share-links-schule</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/daten-austausch-24h-share-links-schule" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/daten-austausch-24h-share-links-schule" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/blog/rekursion-im-struktogramm-beispiel</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/rekursion-im-struktogramm-beispiel" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/rekursion-im-struktogramm-beispiel" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/en/blog/rekursion-im-struktogramm-beispiel</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/rekursion-im-struktogramm-beispiel" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/rekursion-im-struktogramm-beispiel" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/blog/arrays-und-listen-im-struktogramm-durchlaufen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/arrays-und-listen-im-struktogramm-durchlaufen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/arrays-und-listen-im-struktogramm-durchlaufen" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/en/blog/arrays-und-listen-im-struktogramm-durchlaufen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/arrays-und-listen-im-struktogramm-durchlaufen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/arrays-und-listen-im-struktogramm-durchlaufen" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/blog/klassenarbeit-vorbereitung-struktogramme-pruefen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/klassenarbeit-vorbereitung-struktogramme-pruefen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/klassenarbeit-vorbereitung-struktogramme-pruefen" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/en/blog/klassenarbeit-vorbereitung-struktogramme-pruefen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/klassenarbeit-vorbereitung-struktogramme-pruefen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/klassenarbeit-vorbereitung-struktogramme-pruefen" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/blog/eigene-operatoren-und-schulstandards-anpassen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/eigene-operatoren-und-schulstandards-anpassen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/eigene-operatoren-und-schulstandards-anpassen" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://strukto.best-tools.app/en/blog/eigene-operatoren-und-schulstandards-anpassen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/eigene-operatoren-und-schulstandards-anpassen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/eigene-operatoren-und-schulstandards-anpassen" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url><loc>https://strukto.best-tools.app/app</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>

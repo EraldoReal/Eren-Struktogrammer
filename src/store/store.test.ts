@@ -341,6 +341,21 @@ describe('editorStore - canvas view & settings', () => {
     useEditorStore.getState().updateAppSettings({ language: 'en', theme: 'dark' });
     expect(useEditorStore.getState().appSettings.language).toBe('en');
     expect(useEditorStore.getState().appSettings.theme).toBe('dark');
+    expect(useEditorStore.getState().appSettings.enableSuggestions).toBe(true);
+    expect(useEditorStore.getState().appSettings.acceptSuggestionsWithEnter).toBe(false);
+    expect(useEditorStore.getState().appSettings.enableVariableCheck).toBe(true);
+    expect(useEditorStore.getState().appSettings.examMode).toBe(false);
+
+    useEditorStore.getState().updateAppSettings({
+      enableSuggestions: false,
+      acceptSuggestionsWithEnter: true,
+      enableVariableCheck: false,
+      examMode: true,
+    });
+    expect(useEditorStore.getState().appSettings.enableSuggestions).toBe(false);
+    expect(useEditorStore.getState().appSettings.acceptSuggestionsWithEnter).toBe(true);
+    expect(useEditorStore.getState().appSettings.enableVariableCheck).toBe(false);
+    expect(useEditorStore.getState().appSettings.examMode).toBe(true);
 
     useEditorStore.getState().updateProjectStyle({ fontSize: 16 });
     expect(useEditorStore.getState().getActiveProject().globalStyle.fontSize).toBe(16);
