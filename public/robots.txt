@@ -1,4 +1,8 @@
+# Eren Struktogrammer – https://strukto.best-tools.app
 User-agent: *
 Allow: /
+# Technische Endpunkte (Analytics-Proxy & APIs) – kein Inhalt, nur Crawl-Budget-Verschwendung
+Disallow: /stats/
+Disallow: /api/
 
 Sitemap: https://strukto.best-tools.app/sitemap.xml

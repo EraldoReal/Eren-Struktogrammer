@@ -7,8 +7,9 @@ Aktueller Stand: **v2.0.2** · Lizenz: **PolyForm Noncommercial License 1.0.0** 
 
 ```bash
 npm run dev          # Lokaler Vite Dev-Server (Port 1420)
-npm run test         # Vitest Unit-Tests (aktuell 8 Testdateien, 84 Tests)
+npm run test         # Vitest Unit-Tests (aktuell 9 Testdateien, 89 Tests)
 npm run build        # TypeScript Check (tsc -b) + Production Web-Build (dist/)
+npm run build:web    # Build + Prerendering der SEO-/Blog-Seiten (für den Web-Deploy verwenden!)
 cargo check --manifest-path src-tauri/Cargo.toml   # Rust/Tauri Check
 npm run tauri dev    # Desktop-App lokal starten
 ```

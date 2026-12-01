@@ -11,7 +11,7 @@ Die Produktiv-Webseite `https://strukto.best-tools.app` läuft über:
 ```bash
 # 1. Tests, TypeScript-Check & Production-Build lokal prüfen
 npm run test
-npm run build
+npm run build:web   # Build + Prerendering der SEO-/Blog-Seiten (für den Web-Deploy!)
 cargo check --manifest-path src-tauri/Cargo.toml
 
 # 2. Auf den Webserver synchronisieren (WICHTIG: downloads/ exkludieren!)
@@ -79,3 +79,11 @@ ssh server "docker exec public_feedback_api node --experimental-sqlite /app/list
 scp server/feedback-api/server.mjs server/feedback-api/list.mjs server:/home/eren/server/public-net/feedback-api/
 ssh server "docker restart public_feedback_api"
 ```
+
+## 7. Prerendering (SEO) & robots.txt
+`npm run build:web` führt nach dem normalen Build `scripts/prerender.mjs` aus. Für jede URL aus `public/sitemap.xml` (außer `/` und `/app`) entsteht `dist/<route>/index.html` mit dem echten React-Markup der Seite sowie eigenem `<title>`, Description, Canonical, hreflang, Open Graph und (bei Blogposts) `BlogPosting`-JSON-LD. So sehen auch Crawler ohne JavaScript (GPTBot, ClaudeBot, PerplexityBot, Bing) den Inhalt.
+
+- **Keine Logik-Änderung:** `dist/index.html` bleibt byte-identisch (Editor `/app` und Desktop-App laden weiterhin genau diese Datei; das Skript bricht ab, falls sie sich ändert). Im Browser ersetzt `createRoot()` das vorgerenderte Markup wie bisher.
+- **Desktop-Builds** (`beforeBuildCommand: npm run build`) enthalten kein Prerendering.
+- **Neue Seiten:** URL in `public/sitemap.xml` eintragen – das Skript bricht ab, wenn es für eine Sitemap-URL keine Seite rendern kann. Neue SEO-Unterseiten zusätzlich in `scripts/prerender-entry.tsx` (`SEO_META`, Kopie von `PAGE_META` aus `SeoPages.tsx`) ergänzen.
+- **robots.txt:** `/stats/` (Umami-Proxy) und `/api/` sind für Crawler gesperrt, damit sie ihr Crawl-Budget für echte Inhalte nutzen.
