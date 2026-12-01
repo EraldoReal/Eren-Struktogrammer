@@ -7,7 +7,7 @@ Aktueller Stand: **v2.0.2** · Lizenz: **PolyForm Noncommercial License 1.0.0** 
 
 ```bash
 npm run dev          # Lokaler Vite Dev-Server (Port 1420)
-npm run test         # Vitest Unit-Tests (aktuell 9 Testdateien, 89 Tests)
+npm run test         # Vitest Unit-Tests (aktuell 12 Testdateien, 166 Tests – inkl. Python-Stresstests, brauchen python3 ≥ 3.10, sonst übersprungen)
 npm run build        # TypeScript Check (tsc -b) + Production Web-Build (dist/)
 npm run build:web    # Build + Prerendering der SEO-/Blog-Seiten (für den Web-Deploy verwenden!)
 cargo check --manifest-path src-tauri/Cargo.toml   # Rust/Tauri Check
@@ -18,7 +18,7 @@ npm run tauri dev    # Desktop-App lokal starten
 
 1. **Kein CSS `transform: scale(...)` auf Diagrammen:** In `WorkspaceCanvas.tsx`, `DiagramWindow.tsx` und `DiagramRenderer.tsx` wird natives Vektor-Zooming (`svg width={width * zoom}` auf `viewBox` + skalierte Koordinaten/Schriftgrößen) genutzt. Niemals `transform: scale(...)` wieder einführen, sonst rasterisiert macOS WebKit/WKWebView bei >100 % Zoom oder beim Pannen unscharfe Texturen.
 2. **Pointer Events für iPad & Touch:** Alle Drag-, Resize-, Scale- und Pan-Interaktionen nutzen `onPointerDown` + `pointermove`/`pointerup`/`pointercancel` mit `touch-none`.
-3. **Prüfungsmodus (`examMode`):** Ist `appSettings.examMode === true`, müssen sämtliche v2-Assistenten (Suggestions, Smart-Lowercase, Struktogramm-Check) strikt deaktiviert und in `SettingsModal.tsx` gesperrt sein, während `App.tsx` oben rechts das rote `! PRÜFUNG` / `! EXAM`-Banner einblendet.
+3. **Prüfungsmodus (`examMode`):** Ist `appSettings.examMode === true`, müssen sämtliche v2-Assistenten (Suggestions, Smart-Lowercase, Struktogramm-Check) sowie der Python-Export (Menüpunkt + Dialog) strikt deaktiviert und in `SettingsModal.tsx` gesperrt sein, während `App.tsx` oben rechts das rote `! PRÜFUNG` / `! EXAM`-Banner einblendet.
 4. **Suggestions nur auf Deutsch (`language === 'de'`):** Operatoren, Datentypen und Smart-Lowercase basieren auf deutscher / BW-Abitur-Syntax und werden bei `language === 'en'` vollständig unterdrückt.
 5. **Deploy-Schutz für `/downloads/`:** Beim Web-Deploy nach `dist/` muss `downloads/` auf dem Server zwingend exkludiert bleiben (`--exclude 'downloads/'`), damit die Desktop-Installer (`.dmg`, `.exe`) und `version.json` nicht gelöscht werden.
 6. **Versionierung:** Bei jedem Release müssen `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, `public/downloads/version.json`, `CHANGELOG.md` und `src/data/changelog.ts` synchron gehalten werden.

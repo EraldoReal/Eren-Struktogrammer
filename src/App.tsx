@@ -10,6 +10,7 @@ import { NodeStyleModal } from './components/NodeStyleModal';
 import { OperatorsSidebar } from './components/OperatorsSidebar';
 import { PrintModal } from './components/PrintModal';
 import { ProjectTabs } from './components/ProjectTabs';
+import { PythonExportModal } from './components/PythonExportModal';
 import { SeoSubPage, type SeoPageRoute } from './components/SeoPages';
 import { SettingsModal } from './components/SettingsModal';
 import { ShareModal } from './components/ShareModal';
@@ -111,6 +112,7 @@ export const App: React.FC = () => {
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
+  const [pythonExportOpen, setPythonExportOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [helpTab, setHelpTab] = useState<HelpTab>('elements');
   const [updateOpen, setUpdateOpen] = useState(false);
@@ -404,6 +406,7 @@ export const App: React.FC = () => {
         if (contextMenu) setContextMenu(null);
         if (settingsOpen) setSettingsOpen(false);
         if (printOpen) setPrintOpen(false);
+        if (pythonExportOpen) setPythonExportOpen(false);
         if (helpOpen) setHelpOpen(false);
         if (nodeStyleTarget) setNodeStyleTarget(null);
         if (state.activeInsertTool !== null) state.setActiveInsertTool(null);
@@ -417,7 +420,7 @@ export const App: React.FC = () => {
       }
 
       // Skip canvas/editor shortcuts when a modal is open
-      if (settingsOpen || printOpen || helpOpen || nodeStyleTarget !== null) {
+      if (settingsOpen || printOpen || pythonExportOpen || helpOpen || nodeStyleTarget !== null) {
         return;
       }
 
@@ -583,7 +586,7 @@ export const App: React.FC = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [contextMenu, settingsOpen, printOpen, helpOpen, nodeStyleTarget]);
+  }, [contextMenu, settingsOpen, printOpen, pythonExportOpen, helpOpen, nodeStyleTarget]);
 
   const handleContextMenuNode = useCallback(
     (e: React.MouseEvent, diagramId: string, nodeId: string) => {
@@ -732,6 +735,7 @@ export const App: React.FC = () => {
         <MenuBar
           onOpenSettings={() => setSettingsOpen(true)}
           onOpenPrint={() => setPrintOpen(true)}
+          onOpenPythonExport={() => setPythonExportOpen(true)}
           onOpenHelp={(tab = 'elements') => {
             setHelpTab(tab);
             setHelpOpen(true);
@@ -821,6 +825,10 @@ export const App: React.FC = () => {
       {/* Modals */}
       <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <PrintModal isOpen={printOpen} onClose={() => setPrintOpen(false)} />
+      <PythonExportModal
+        isOpen={pythonExportOpen && !examMode}
+        onClose={() => setPythonExportOpen(false)}
+      />
       <HelpModal
         isOpen={helpOpen}
         onClose={() => setHelpOpen(false)}

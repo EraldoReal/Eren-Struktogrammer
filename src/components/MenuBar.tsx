@@ -15,6 +15,7 @@ import type { HelpTab } from './HelpModal';
 export interface MenuBarProps {
   onOpenSettings: () => void;
   onOpenPrint: () => void;
+  onOpenPythonExport?: () => void;
   onOpenHelp: (tab?: HelpTab) => void;
   onReportBug?: () => void;
   onOpenUpdate?: () => void;
@@ -137,6 +138,7 @@ function getFileDisplayName(filePath: string): string {
 export const MenuBar: React.FC<MenuBarProps> = ({
   onOpenSettings,
   onOpenPrint,
+  onOpenPythonExport,
   onOpenHelp,
   onReportBug,
   onOpenUpdate,
@@ -482,6 +484,13 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                         </div>
                       )}
                     </div>
+                    {!(appSettings.examMode ?? false) && onOpenPythonExport && (
+                      <MenuItem
+                        label={t.menu.exportPython}
+                        disabled={!activeDiagram}
+                        onClick={() => closeAndRun(onOpenPythonExport)}
+                      />
+                    )}
                     <MenuItem
                       label={t.menu.print}
                       shortcut="Ctrl+P"

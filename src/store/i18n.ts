@@ -26,6 +26,7 @@ export interface Translations {
     saveDiagramAs: string;
     exportSvg: string;
     exportPng: string;
+    exportPython: string;
     print: string;
     recentFiles: string;
     noRecentFiles: string;
@@ -234,6 +235,7 @@ const de: Translations = {
     saveDiagramAs: 'Aktives Struktogramm speichern unter…',
     exportSvg: 'Als SVG exportieren…',
     exportPng: 'Als PNG exportieren…',
+    exportPython: 'In Python-Code umwandeln…',
     print: 'Drucken / PDF…',
     recentFiles: 'Zuletzt verwendet',
     noRecentFiles: 'Keine zuletzt verwendeten Dateien',
@@ -341,7 +343,7 @@ const de: Translations = {
     enableVariableCheckLabel: 'Struktogramm-Check: Warnung bei unbekannten Variablen',
     enableVariableCheckHint: 'Warnt direkt am Element, wenn eine Variable vor ihrer Deklaration verwendet wird (nur auf Deutsch).',
     examModeLabel: 'Prüfungsmodus aktivieren',
-    examModeHint: 'Schaltet alle v2-Hilfen (Suggestions, Smart-Lowercase, Variablen-Check) für Klausuren aus und zeigt oben rechts deutlich „PRÜFUNG“ an.',
+    examModeHint: 'Schaltet alle v2-Hilfen (Suggestions, Smart-Lowercase, Variablen-Check) sowie den Python-Code-Umwandler für Klausuren aus und zeigt oben rechts deutlich „PRÜFUNG“ an.',
     backgroundColor: 'Hintergrundfarbe',
     textColor: 'Textfarbe',
     borderColor: 'Rahmenfarbe',
@@ -444,6 +446,7 @@ const en: Translations = {
     saveDiagramAs: 'Save Active Diagram As…',
     exportSvg: 'Export as SVG…',
     exportPng: 'Export as PNG…',
+    exportPython: 'Convert to Python Code…',
     print: 'Print / PDF…',
     recentFiles: 'Recent Files',
     noRecentFiles: 'No recent files',
@@ -551,7 +554,7 @@ const en: Translations = {
     enableVariableCheckLabel: 'Structogram Check: Warn on unknown variables',
     enableVariableCheckHint: 'Shows a warning badge when a variable is used before declaration (German mode only).',
     examModeLabel: 'Enable Exam Mode',
-    examModeHint: 'Disables all v2 assistant features (suggestions, smart lowercase, variable checks) for exams and displays "EXAM" at the top right.',
+    examModeHint: 'Disables all v2 assistant features (suggestions, smart lowercase, variable checks) and the Python code converter for exams, and displays "EXAM" at the top right.',
     backgroundColor: 'Background Color',
     textColor: 'Text Color',
     borderColor: 'Border Color',
