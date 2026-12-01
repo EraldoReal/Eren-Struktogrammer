@@ -1,7 +1,7 @@
 # Eren Struktogrammer (Strukto Online) — Projekt-Kontext
 
 Plattformübergreifender Editor für **Nassi-Shneiderman-Struktogramme nach DIN 66261** (Web-App unter `https://strukto.best-tools.app` sowie native Desktop-Apps für macOS Universal, Windows & Linux via Tauri v2).
-Aktueller Stand: **v2.0.2** · Lizenz: **PolyForm Noncommercial License 1.0.0** (Source-Available, keine kommerzielle Nutzung durch Dritte).
+Aktueller Stand: **v2.1.0** · Lizenz: **PolyForm Noncommercial License 1.0.0** (Source-Available, keine kommerzielle Nutzung durch Dritte).
 
 ## Wichtigste Befehle
 

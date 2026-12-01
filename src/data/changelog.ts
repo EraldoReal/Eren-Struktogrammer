@@ -9,6 +9,24 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '2.1.0',
+    date: '2026-12-01',
+    titleDe: 'Struktogramm → Python-Code-Umwandler, In-App-Fehlerberichte & Download-Stats',
+    titleEn: 'Structogram → Python Code Converter, In-App Bug Reports & Download Stats',
+    changesDe: [
+      'Struktogramm → Python-Code-Umwandler (Datei → In Python-Code umwandeln…): Übersetzt einzelne Diagramme oder ganze Projekte inkl. Unterprogrammen 1:1 zu den Schul-Operatoren in lauffähigen Python-3-Code — mit eigenem Syntax-Validator, Warnungsliste bei unübersetzbaren Passagen, Kopieren, .py-Export sowie „Beispiel & Operatoren“-Ansicht. Im Prüfungsmodus komplett deaktiviert.',
+      'In-App-Fehlerberichte („Fehler melden“): Neuer Dialog unter Hilfe → Fehler melden… und in der Fußzeile der Startseite zum direkten Senden ohne GitHub-Konto (inkl. Alternativen via E-Mail, GitHub-Issue und Kopieren).',
+      'Anonyme Download-Statistiken („Stats“): Erfasst Desktop-Installer-Downloads anonym nach Version und Betriebssystem und zeigt sie im neuen Stats-Dialog in allen Website-Fußzeilen an.',
+      'Interaktive v2.0-Showcase-Stage auf der Startseite und statisches Prerendering für alle öffentlichen SEO- und Blog-Seiten.',
+    ],
+    changesEn: [
+      'Structogram → Python Code Converter (File → Convert to Python Code…): Converts single diagrams or full multi-diagram projects into clean, runnable Python 3 matching all school operators — complete with a built-in syntax validator, untranslated-line warnings, copy button, .py export, and an "Example & Operators" view. Automatically disabled in Exam Mode.',
+      'In-App Bug Reports ("Report a Bug"): New dialog in the Help menu and landing page footer for sending reports without a GitHub account, with email, GitHub issue, and clipboard fallbacks.',
+      'Anonymous Download Statistics ("Stats"): Tracks desktop installer downloads anonymously by version and OS and displays them in a Stats modal from every website footer.',
+      'Interactive v2.0 showcase stage on the landing page and build-time static prerendering for all public SEO and blog pages.',
+    ],
+  },
+  {
     version: '2.0.2',
     date: '2026-11-30',
     titleDe: 'Echtes Vektor-Zooming (gestochen scharf bei jedem Zoomlevel)',

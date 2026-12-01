@@ -2,6 +2,19 @@
 
 Alle Änderungen an **Eren Struktogrammer** (Deutsch & English).
 
+## [2.1.0] - 2026-12-01
+### Deutsch
+- **Struktogramm → Python-Code-Umwandler:** Über **Datei → In Python-Code umwandeln…** lassen sich einzelne Diagramme oder ganze Projekte inkl. Unterprogrammen in sauberen, lauffähigen Python-3-Code übersetzen — passend zu den BW-Abitur-Operatoren, Arrays, Schleifen, Fallunterscheidungen (`if/elif` oder `match/case`) sowie `Einlesen:`/`Ausgabe:`. Mit integriertem Syntax-Validator, Warnungsliste bei unübersetzbaren Passagen, Kopier-Button, `.py`-Export und „Beispiel & Operatoren“-Ansicht. Im Prüfungsmodus vollständig deaktiviert.
+- **In-App-Fehlerberichte („Fehler melden“):** Neuer Dialog im Hilfe-Menü und auf der Startseite zum direkten Melden von Fehlern ohne GitHub-Konto (inkl. optionaler Diagnosedaten, Datenschutz-Zustimmung und Alternativen via E-Mail, GitHub-Issue oder Zwischenablage).
+- **Anonyme Download-Statistiken („Stats“):** Zählt macOS- und Windows-Installer-Downloads anonym nach Version und System und zeigt die Übersicht über den „Stats“-Link in den Website-Fußzeilen.
+- **Startseite & SEO:** Interaktive v2.0-Showcase-Stage sowie statisches Prerendering aller öffentlichen SEO- und Blog-Seiten.
+
+### English
+- **Structogram → Python Code Converter:** Via **File → Convert to Python Code…**, convert single structograms or entire multi-diagram projects into clean, runnable Python 3 code matching all built-in operators, arrays, loops, branches (`if/elif` or `match/case`), and I/O statements. Includes a built-in syntax validator, warning list with `# TODO` markers for untranslatable lines, copy button, `.py` export, and an "Example & Operators" view. Strictly disabled in Exam Mode.
+- **In-App Bug Reports ("Report a Bug"):** New dialog in the Help menu and landing page footer for submitting bug reports directly without a GitHub account, alongside email, GitHub issue, and copy fallbacks.
+- **Anonymous Download Statistics ("Stats"):** Counts desktop installer downloads anonymously by version and OS, accessible via the "Stats" link in all website footers.
+- **Landing Page & SEO:** Interactive v2.0 showcase stage and static prerendering for all public SEO and blog pages.
+
 ## [2.0.2] - 2026-11-30
 ### Deutsch
 - **Vektor-Zoom-Schärfe:** Ersetzt `transform: scale(...)` durch natives SVG-Vektor-Scaling (`width * zoom` auf `viewBox`) und skalierte Fensterkoordinaten — Texte und Linien bleiben jetzt auf jedem Zoomlevel (50 %–250 %) auch auf macOS Retina / Safari / WKWebView gestochen scharf.

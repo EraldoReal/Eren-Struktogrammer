@@ -1,6 +1,6 @@
 {
-  "version": "2.0.2",
+  "version": "2.1.0",
   "macUrl": "https://strukto.best-tools.app/downloads/Eren-Struktogrammer-macOS.dmg",
   "winUrl": "https://strukto.best-tools.app/downloads/Eren-Struktogrammer-Windows.exe",
-  "notes": "Release v2.0.2: Gestochen scharfes echtes Vektor-Zooming auf jedem Zoomlevel (50 %–250 %) ohne CSS-Transform-Unschärfe."
+  "notes": "Release v2.1.0: Struktogramm → Python-Code-Umwandler, In-App-Fehlerberichte und anonyme Download-Statistiken."
 }
