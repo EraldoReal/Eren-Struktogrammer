@@ -1,0 +1,61 @@
+# 04 · Deployment, Builds & Server-Setup
+
+## 1. Web-Architektur auf dem Homeserver (`Server 01`)
+Die Produktiv-Webseite `https://strukto.best-tools.app` läuft über:
+- **Routing:** Internet → Cloudflare Edge (SSL / CDN Cache) → Cloudflare Tunnel (`public_cf_tunnel`) → Docker-Netzwerk `public_network` → Nginx (`public_web`)
+- **Web-Root auf dem Host (`ssh server`):** `/home/eren/server/public-net/sites/struktogramm/`
+- **Nginx-Konfiguration:** `/home/eren/server/public-net/nginx.conf` (inkl. `/stats/` First-Party Umami Proxy und `/api/share` Proxy)
+
+## 2. Web-App deployen
+
+```bash
+# 1. Tests, TypeScript-Check & Production-Build lokal prüfen
+npm run test
+npm run build
+cargo check --manifest-path src-tauri/Cargo.toml
+
+# 2. Auf den Webserver synchronisieren (WICHTIG: downloads/ exkludieren!)
+rsync -avz --delete --exclude 'downloads/' dist/ server:/home/eren/server/public-net/sites/struktogramm/
+```
+
+> **Achtung:** Niemals `--exclude 'downloads/'` vergessen, da sonst die im Ordner `downloads/` liegenden Desktop-Installer (`Eren-Struktogrammer-macOS.dmg` & `Eren-Struktogrammer-Windows.exe`) auf dem Server gelöscht werden!
+
+## 3. Desktop-Releases (macOS Universal, Windows & Linux)
+Der Desktop-Build wird vollautomatisch über GitHub Actions ([.github/workflows/build-desktop.yml](../.github/workflows/build-desktop.yml)) ausgeführt, sobald ein Git-Tag `v*` gepusht wird:
+
+1. **Version überall synchron aktualisieren:**
+   - `package.json` (`"version"`)
+   - `src-tauri/tauri.conf.json` (`"version"`)
+   - `src-tauri/Cargo.toml` (`version`) + `cargo check` für `src-tauri/Cargo.lock`
+   - `public/downloads/version.json` (`"version"`, `"notes"`)
+   - `index.html` (`"softwareVersion"` im JSON-LD)
+   - `CHANGELOG.md` & `src/data/changelog.ts` (DE + EN)
+2. **Commit & Tag pushen:**
+   ```bash
+   git add -A
+   git commit -m "Release vX.Y.Z: ..."
+   git push origin main
+   git tag vX.Y.Z
+   git push origin vX.Y.Z
+   ```
+3. **GitHub Actions Build abwarten:**
+   - Workflow baut `macos-latest` (`--target universal-apple-darwin`), `windows-latest` und `ubuntu-22.04` inkl. Signaturdateien (`.sig`) und `latest.json` für den Tauri In-App-Updater.
+   - Bestehende Desktop-Apps aktualisieren sich anschließend automatisch über **Hilfe → Nach Updates suchen…**.
+4. **Installer auf eigene Website-Download-URL spiegeln:**
+   ```bash
+   mkdir -p /tmp/strukto-downloads
+   cp public/downloads/version.json /tmp/strukto-downloads/
+   gh release download vX.Y.Z --dir /tmp/strukto-downloads \
+     --pattern "Eren.Struktogrammer_X.Y.Z_universal.dmg" \
+     --pattern "Eren.Struktogrammer_X.Y.Z_x64-setup.exe"
+   mv /tmp/strukto-downloads/Eren.Struktogrammer_X.Y.Z_universal.dmg /tmp/strukto-downloads/Eren-Struktogrammer-macOS.dmg
+   mv /tmp/strukto-downloads/Eren.Struktogrammer_X.Y.Z_x64-setup.exe /tmp/strukto-downloads/Eren-Struktogrammer-Windows.exe
+   rsync -avz /tmp/strukto-downloads/ server:/home/eren/server/public-net/sites/struktogramm/downloads/
+   rm -rf /tmp/strukto-downloads
+   ```
+
+## 4. Cloudflare CDN Cache-Hinweis
+Cloudflare cacht statische `.dmg`- und `.exe`-Dateien standardmäßig für 4 Stunden (`cache-control: max-age=14400`). Nach einem Upload neuer Installer auf `downloads/` entweder 4 Stunden warten oder im Cloudflare-Dashboard unter **Caching → Configuration → Purge Cache** gezielt die beiden URLs (oder *Purge Everything*) leeren.
+
+## 5. SEO & Sitemap pflegen
+Bei neuen Blogposts in `src/data/blogPostsPart*.ts` anschließend `public/sitemap.xml` aktualisieren (aktuell 55 zweisprachige Artikel + 9 Kern-/SEO-Seiten = 119 URLs).

@@ -1,0 +1,31 @@
+# Eren Struktogrammer (Strukto Online) — Projekt-Kontext
+
+Plattformübergreifender Editor für **Nassi-Shneiderman-Struktogramme nach DIN 66261** (Web-App unter `https://strukto.best-tools.app` sowie native Desktop-Apps für macOS Universal, Windows & Linux via Tauri v2).
+Aktueller Stand: **v2.0.2** · Lizenz: **PolyForm Noncommercial License 1.0.0** (Source-Available, keine kommerzielle Nutzung durch Dritte).
+
+## Wichtigste Befehle
+
+```bash
+npm run dev          # Lokaler Vite Dev-Server (Port 1420)
+npm run test         # Vitest Unit-Tests (aktuell 7 Testdateien, 79 Tests)
+npm run build        # TypeScript Check (tsc -b) + Production Web-Build (dist/)
+cargo check --manifest-path src-tauri/Cargo.toml   # Rust/Tauri Check
+npm run tauri dev    # Desktop-App lokal starten
+```
+
+## Zentrale Architektur-Regeln (bitte immer beachten!)
+
+1. **Kein CSS `transform: scale(...)` auf Diagrammen:** In `WorkspaceCanvas.tsx`, `DiagramWindow.tsx` und `DiagramRenderer.tsx` wird natives Vektor-Zooming (`svg width={width * zoom}` auf `viewBox` + skalierte Koordinaten/Schriftgrößen) genutzt. Niemals `transform: scale(...)` wieder einführen, sonst rasterisiert macOS WebKit/WKWebView bei >100 % Zoom oder beim Pannen unscharfe Texturen.
+2. **Pointer Events für iPad & Touch:** Alle Drag-, Resize-, Scale- und Pan-Interaktionen nutzen `onPointerDown` + `pointermove`/`pointerup`/`pointercancel` mit `touch-none`.
+3. **Prüfungsmodus (`examMode`):** Ist `appSettings.examMode === true`, müssen sämtliche v2-Assistenten (Suggestions, Smart-Lowercase, Struktogramm-Check) strikt deaktiviert und in `SettingsModal.tsx` gesperrt sein, während `App.tsx` oben rechts das rote `! PRÜFUNG` / `! EXAM`-Banner einblendet.
+4. **Suggestions nur auf Deutsch (`language === 'de'`):** Operatoren, Datentypen und Smart-Lowercase basieren auf deutscher / BW-Abitur-Syntax und werden bei `language === 'en'` vollständig unterdrückt.
+5. **Deploy-Schutz für `/downloads/`:** Beim Web-Deploy nach `dist/` muss `downloads/` auf dem Server zwingend exkludiert bleiben (`--exclude 'downloads/'`), damit die Desktop-Installer (`.dmg`, `.exe`) und `version.json` nicht gelöscht werden.
+6. **Versionierung:** Bei jedem Release müssen `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, `public/downloads/version.json`, `CHANGELOG.md` und `src/data/changelog.ts` synchron gehalten werden.
+
+## Weitere Kontext-Dokumente
+
+- [docs/01-projektueberblick-und-ziele.md](docs/01-projektueberblick-und-ziele.md) — Vision, Zielgruppe, Lizenz & Meilensteine
+- [docs/02-architektur-und-aufbau.md](docs/02-architektur-und-aufbau.md) — Dateistruktur, Datenmodell, Store, Renderer & Adapter
+- [docs/03-features-und-engines-v2.md](docs/03-features-und-engines-v2.md) — IntelliSense, Scope-Tracking, Smart-Lowercase, Live-Check & Prüfungsmodus
+- [docs/04-deployment-und-release-workflow.md](docs/04-deployment-und-release-workflow.md) — Web-Deploy, Cloudflare-Cache, GitHub Actions Desktop-Builds & Updater
+- [docs/05-roadmap-und-ideen.md](docs/05-roadmap-und-ideen.md) — Geplante Weiterentwicklungen & Ideen ab v2.1
