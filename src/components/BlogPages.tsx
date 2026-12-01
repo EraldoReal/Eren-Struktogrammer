@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Calendar, Clock, Play } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BarChart3, BookOpen, Calendar, Clock, Play } from 'lucide-react';
 import { BLOG_POSTS, getBlogPostBySlug, type BlogPost } from '../data/blogPosts';
 import { renderDiagramToSvgString } from '../engine/svgExport';
 import { createDefaultStyle } from '../model/defaults';
@@ -13,6 +13,7 @@ export interface BlogPageProps {
   onNavigate: (path: string) => void;
   onLaunchEditor: () => void;
   onOpenImprint: () => void;
+  onOpenStats?: () => void;
 }
 
 export const BlogPage: React.FC<BlogPageProps> = ({
@@ -20,6 +21,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
   onNavigate,
   onLaunchEditor,
   onOpenImprint,
+  onOpenStats,
 }) => {
   const language = useEditorStore((s) => s.appSettings.language);
   const updateAppSettings = useEditorStore((s) => s.updateAppSettings);
@@ -500,6 +502,16 @@ export const BlogPage: React.FC<BlogPageProps> = ({
             >
               {isDe ? 'Impressum & Datenschutz' : 'Imprint & Privacy'}
             </button>
+            {onOpenStats && (
+              <button
+                type="button"
+                onClick={onOpenStats}
+                className="inline-flex items-center gap-1 hover:text-slate-900 underline underline-offset-4 cursor-pointer"
+              >
+                <BarChart3 className="w-3.5 h-3.5" />
+                Stats
+              </button>
+            )}
           </div>
         </div>
       </footer>

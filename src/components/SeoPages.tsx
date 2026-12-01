@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BarChart3, Check } from 'lucide-react';
 import { OPERATOR_CATEGORIES, OPERATORS_LIST } from '../data/operators';
 import { renderDiagramToSvgString } from '../engine/svgExport';
 import { createDefaultStyle } from '../model/defaults';
@@ -19,6 +19,7 @@ export interface SeoPageProps {
   onNavigate: (path: string) => void;
   onLaunchEditor: () => void;
   onOpenImprint: () => void;
+  onOpenStats?: () => void;
 }
 
 const EXAMPLE_IF_LOOP: StruktogrammDocument = {
@@ -72,6 +73,7 @@ export const SeoSubPage: React.FC<SeoPageProps> = ({
   onNavigate,
   onLaunchEditor,
   onOpenImprint,
+  onOpenStats,
 }) => {
   const [downloadModal, setDownloadModal] = useState<DownloadPlatform | null>(null);
   useEffect(() => {
@@ -431,7 +433,7 @@ export const SeoSubPage: React.FC<SeoPageProps> = ({
       <footer className="border-t border-slate-300 bg-white mt-6">
         <div className="max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
           <span>Eren Struktogrammer · DIN 66261 Editor · Eren Kazokoglu</span>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <a
               href="/blog"
               onClick={(e) => {
@@ -457,6 +459,16 @@ export const SeoSubPage: React.FC<SeoPageProps> = ({
             >
               Impressum &amp; Datenschutz
             </button>
+            {onOpenStats && (
+              <button
+                type="button"
+                onClick={onOpenStats}
+                className="inline-flex items-center gap-1 hover:text-slate-900 underline underline-offset-4 cursor-pointer"
+              >
+                <BarChart3 className="w-3.5 h-3.5" />
+                Stats
+              </button>
+            )}
             <a href="mailto:info@best-tools.app" className="hover:text-slate-900">
               info@best-tools.app
             </a>

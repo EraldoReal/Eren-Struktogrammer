@@ -1,7 +1,8 @@
 import React from 'react';
 import { Apple, Download, ExternalLink, Monitor, ShieldCheck, X } from 'lucide-react';
+import { trackDownload, type DownloadPlatform } from '../utils/downloadStats';
 
-export type DownloadPlatform = 'mac' | 'windows';
+export type { DownloadPlatform };
 
 export interface DownloadNoticeModalProps {
   platform: DownloadPlatform | null;
@@ -131,7 +132,10 @@ export const DownloadNoticeModal: React.FC<DownloadNoticeModalProps> = ({
           <a
             href={downloadUrl}
             download={fileName}
-            onClick={() => setTimeout(onClose, 250)}
+            onClick={() => {
+              void trackDownload(platform);
+              setTimeout(onClose, 250);
+            }}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
