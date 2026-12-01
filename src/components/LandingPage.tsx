@@ -3,7 +3,9 @@ import {
   AlertTriangle,
   Apple,
   ArrowRight,
+  BarChart3,
   BookOpen,
+  Bug,
   Camera,
   Check,
   Code2,
@@ -31,6 +33,8 @@ export interface LandingPageProps {
   onLaunchEditor: () => void;
   onNavigate?: (path: string) => void;
   onOpenImprint: () => void;
+  onOpenStats?: () => void;
+  onReportBug?: () => void;
 }
 
 const DEMO_DIAGRAM_DE: StruktogrammDocument = {
@@ -147,6 +151,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onLaunchEditor,
   onNavigate,
   onOpenImprint,
+  onOpenStats,
+  onReportBug,
 }) => {
   const [downloadModal, setDownloadModal] = useState<DownloadPlatform | null>(null);
   const [v2DemoTab, setV2DemoTab] = useState<'intellisense' | 'check' | 'exam'>('intellisense');
@@ -1290,6 +1296,26 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             >
               {isDe ? 'Impressum & Datenschutz' : 'Imprint & Privacy'}
             </button>
+            {onOpenStats && (
+              <button
+                type="button"
+                onClick={onOpenStats}
+                className="inline-flex items-center gap-1 hover:text-slate-900 underline underline-offset-4 cursor-pointer"
+              >
+                <BarChart3 className="w-3.5 h-3.5" />
+                Stats
+              </button>
+            )}
+            {onReportBug && (
+              <button
+                type="button"
+                onClick={onReportBug}
+                className="inline-flex items-center gap-1 hover:text-slate-900 underline underline-offset-4 cursor-pointer"
+              >
+                <Bug className="w-3.5 h-3.5" />
+                {isDe ? 'Fehler melden' : 'Report a Bug'}
+              </button>
+            )}
             <a
               href="mailto:info@best-tools.app"
               className="hover:text-slate-900 transition-colors"

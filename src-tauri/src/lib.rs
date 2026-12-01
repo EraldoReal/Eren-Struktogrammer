@@ -72,6 +72,7 @@ fn build_macos_menu(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<t
         .item(&MenuItemBuilder::with_id("help-download", "Download (macOS / Windows)").build(app)?)
         .item(&MenuItemBuilder::with_id("help-update", "Nach Updates suchen…").build(app)?)
         .separator()
+        .item(&MenuItemBuilder::with_id("help-bug-report", "Fehler melden…").build(app)?)
         .item(&MenuItemBuilder::with_id("help-about", "Über Eren Struktogrammer / Impressum").build(app)?)
         .build()?;
 
@@ -87,6 +88,7 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             #[cfg(target_os = "macos")]
             {

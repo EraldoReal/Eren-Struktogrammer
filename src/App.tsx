@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, X } from 'lucide-react';
 import { BlogPage } from './components/BlogPages';
 import { ContextMenu, type ContextMenuState } from './components/ContextMenu';
+import { DownloadStatsModal } from './components/DownloadStatsModal';
 import { HelpModal, type HelpTab } from './components/HelpModal';
 import { LandingPage } from './components/LandingPage';
 import { MenuBar } from './components/MenuBar';
@@ -12,6 +13,7 @@ import { ProjectTabs } from './components/ProjectTabs';
 import { SeoSubPage, type SeoPageRoute } from './components/SeoPages';
 import { SettingsModal } from './components/SettingsModal';
 import { ShareModal } from './components/ShareModal';
+import { BugReportModal } from './components/BugReportModal';
 import { StatusBar } from './components/StatusBar';
 import { Toolbar } from './components/Toolbar';
 import { UpdateModal } from './components/UpdateModal';
@@ -112,6 +114,8 @@ export const App: React.FC = () => {
   const [helpOpen, setHelpOpen] = useState(false);
   const [helpTab, setHelpTab] = useState<HelpTab>('elements');
   const [updateOpen, setUpdateOpen] = useState(false);
+  const [bugReportOpen, setBugReportOpen] = useState(false);
+  const [statsOpen, setStatsOpen] = useState(false);
   const [currentPath, setCurrentPath] = useState<string>(() => {
     if (isTauriEnvironment() || typeof window === 'undefined') return '/app';
     if (window.location.hash === '#app') return '/app';
@@ -370,6 +374,9 @@ export const App: React.FC = () => {
             break;
           case 'help-update':
             setUpdateOpen(true);
+            break;
+          case 'help-bug-report':
+            setBugReportOpen(true);
             break;
           case 'help-about':
             setHelpTab('imprint');
@@ -637,11 +644,16 @@ export const App: React.FC = () => {
             setHelpTab('imprint');
             setHelpOpen(true);
           }}
+          onOpenStats={() => setStatsOpen(true)}
         />
         <HelpModal
           isOpen={helpOpen}
           onClose={() => setHelpOpen(false)}
           initialTab={helpTab}
+        />
+        <DownloadStatsModal
+          isOpen={statsOpen}
+          onClose={() => setStatsOpen(false)}
         />
       </>
     );
@@ -658,11 +670,17 @@ export const App: React.FC = () => {
             setHelpTab('imprint');
             setHelpOpen(true);
           }}
+          onOpenStats={() => setStatsOpen(true)}
         />
         <HelpModal
           isOpen={helpOpen}
           onClose={() => setHelpOpen(false)}
           initialTab={helpTab}
+        />
+        <DownloadStatsModal
+          isOpen={statsOpen}
+          onClose={() => setStatsOpen(false)}
+          language="de"
         />
       </>
     );
@@ -678,11 +696,26 @@ export const App: React.FC = () => {
             setHelpTab('imprint');
             setHelpOpen(true);
           }}
+          onOpenStats={() => setStatsOpen(true)}
+          onReportBug={() => setBugReportOpen(true)}
         />
         <HelpModal
           isOpen={helpOpen}
           onClose={() => setHelpOpen(false)}
           initialTab={helpTab}
+        />
+        <BugReportModal
+          isOpen={bugReportOpen}
+          onClose={() => setBugReportOpen(false)}
+          onOpenPrivacy={() => {
+            setBugReportOpen(false);
+            setHelpTab('imprint');
+            setHelpOpen(true);
+          }}
+        />
+        <DownloadStatsModal
+          isOpen={statsOpen}
+          onClose={() => setStatsOpen(false)}
         />
       </>
     );
@@ -704,6 +737,7 @@ export const App: React.FC = () => {
             setHelpOpen(true);
           }}
           onOpenUpdate={() => setUpdateOpen(true)}
+          onReportBug={() => setBugReportOpen(true)}
           onCreateShareLink={() => setShareModalMode('create')}
           onOpenShareLink={() => setShareModalMode('open')}
         />
@@ -795,6 +829,15 @@ export const App: React.FC = () => {
       <UpdateModal
         isOpen={updateOpen}
         onClose={() => setUpdateOpen(false)}
+      />
+      <BugReportModal
+        isOpen={bugReportOpen}
+        onClose={() => setBugReportOpen(false)}
+        onOpenPrivacy={() => {
+          setBugReportOpen(false);
+          setHelpTab('imprint');
+          setHelpOpen(true);
+        }}
       />
       {shareModalMode && (
         <ShareModal

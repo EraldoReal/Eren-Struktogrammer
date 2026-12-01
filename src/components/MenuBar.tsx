@@ -16,6 +16,7 @@ export interface MenuBarProps {
   onOpenSettings: () => void;
   onOpenPrint: () => void;
   onOpenHelp: (tab?: HelpTab) => void;
+  onReportBug?: () => void;
   onOpenUpdate?: () => void;
   onCreateShareLink?: () => void;
   onOpenShareLink?: () => void;
@@ -137,6 +138,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   onOpenSettings,
   onOpenPrint,
   onOpenHelp,
+  onReportBug,
   onOpenUpdate,
   onCreateShareLink,
   onOpenShareLink,
@@ -757,6 +759,12 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                       />
                     )}
                     <MenuDivider />
+                    {onReportBug && (
+                      <MenuItem
+                        label={t.menu.reportBug}
+                        onClick={() => closeAndRun(onReportBug)}
+                      />
+                    )}
                     <MenuItem
                       label={`${t.menu.about} / Impressum`}
                       onClick={() => closeAndRun(() => onOpenHelp('imprint'))}

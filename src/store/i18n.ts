@@ -61,6 +61,7 @@ export interface Translations {
     printSettings: string;
     shortcuts: string;
     about: string;
+    reportBug: string;
   };
   tools: {
     select: string;
@@ -268,6 +269,7 @@ const de: Translations = {
     printSettings: 'Seiteneinrichtung & Druck…',
     shortcuts: 'Tastenkürzel…',
     about: 'Über Eren Struktogrammer…',
+    reportBug: 'Fehler melden…',
   },
   tools: {
     select: 'Auswahl',
@@ -477,6 +479,7 @@ const en: Translations = {
     printSettings: 'Page Setup & Print…',
     shortcuts: 'Keyboard Shortcuts…',
     about: 'About Eren Struktogrammer…',
+    reportBug: 'Report a Bug…',
   },
   tools: {
     select: 'Select',

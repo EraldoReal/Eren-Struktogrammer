@@ -547,6 +547,11 @@ export const HelpModal: React.FC<HelpModalProps> = ({
                     ? 'Optionales 24h-Link-Teilen: Wenn Sie aktiv „Datei → Link erstellen (24h)…“ auslösen, wird das Projekt vor dem Upload lokal per AES-GCM Ende-zu-Ende verschlüsselt. Der Server speichert ausschließlich die verschlüsselten Daten unter einer zufälligen Kurz-ID und löscht sie spätestens nach 24 Stunden automatisch. Der Entschlüsselungsschlüssel steht nur hinter dem „#“ im Link und wird niemals an den Server übertragen.'
                     : 'Optional 24h Share Links: Only when you actively trigger “File → Create Share Link (24h)…” is the project encrypted locally using AES-GCM before upload. The server stores only the encrypted payload under a random short ID and deletes it automatically after at most 24 hours. The decryption key stays in the URL fragment (“#”) and is never sent to the server.'}
                 </p>
+                <p>
+                  {lang === 'de'
+                    ? 'Fehler melden: Wenn Sie über „Hilfe → Fehler melden…“ aktiv einen Bericht senden, speichert unser eigener Server in Deutschland Ihre Beschreibung, die App-Version, Plattform, Sprache, Fenstergröße und den Browser-Kennzeichner (User-Agent) sowie – nur falls angegeben – Ihre E-Mail-Adresse für Rückfragen. Ihre IP-Adresse wird nicht gespeichert, sondern nur kurzzeitig als anonymisierter Hash zur Spam-Abwehr genutzt. Ihre Struktogramme werden nicht übertragen. Berichte werden ausschließlich zur Fehlerbehebung verwendet und spätestens nach 12 Monaten automatisch gelöscht (Art. 6 Abs. 1 lit. a/f DSGVO).'
+                    : 'Bug reports: When you actively send a report via “Help → Report a Bug…”, our own server in Germany stores your description, the app version, platform, language, window size and browser identifier (user agent) and – only if provided – your email address for follow-up questions. Your IP address is not stored; it is only used briefly as an anonymized hash for spam protection. Your diagrams are not transmitted. Reports are used solely to fix bugs and are automatically deleted after at most 12 months (Art. 6(1)(a)/(f) GDPR).'}
+                </p>
                 <h4 className="font-semibold text-sm text-slate-800 dark:text-slate-100 pt-2">
                   {lang === 'de'
                     ? 'Webanalyse durch selbstgehostetes Umami'

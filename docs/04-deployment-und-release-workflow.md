@@ -59,3 +59,23 @@ Cloudflare cacht statische `.dmg`- und `.exe`-Dateien standardmäßig für 4 Stu
 
 ## 5. SEO & Sitemap pflegen
 Bei neuen Blogposts in `src/data/blogPostsPart*.ts` anschließend `public/sitemap.xml` aktualisieren (aktuell 55 zweisprachige Artikel + 9 Kern-/SEO-Seiten = 119 URLs).
+
+## 6. Bug-Report-API (`/api/feedback`)
+„Hilfe → Fehler melden…“ (Editor) bzw. „Fehler melden“ (Footer der Landingpage) schickt Berichte per `POST https://strukto.best-tools.app/api/feedback` an einen eigenen kleinen Dienst – kein GitHub-Konto nötig. E-Mail, GitHub-Issue und „Text kopieren“ bleiben als Alternativen im Dialog.
+
+- **Container:** `public_feedback_api` (compose-Service `feedback_api`, `node:22-alpine`), nur Docker-intern auf `public_network:3101`, kein Host-Port. Getrennt von der Share-API.
+- **Code:** Quelle liegt in [`server/feedback-api/`](../server/feedback-api/), auf dem Server unter `/home/eren/server/public-net/feedback-api/` (`server.mjs`, `list.mjs`, SQLite in `data/feedback.db`).
+- **Nginx:** `location /api/feedback` im `strukto.best-tools.app`-Block (`client_max_body_size 32k`).
+- **Schutz:** 5 Berichte/Stunde pro IP, 300/Tag global, Honeypot-Feld `website`, Längenlimits, CORS nur für strukto/erm/sql, Tauri und localhost. IPs werden nicht gespeichert; Berichte werden nach 12 Monaten automatisch gelöscht (siehe Datenschutzhinweis in `HelpModal.tsx`).
+
+```bash
+# Neue Berichte anzeigen
+ssh server "docker exec public_feedback_api node --experimental-sqlite /app/list.mjs"
+# Alle Berichte (max. 200) / Bericht #12 als erledigt markieren
+ssh server "docker exec public_feedback_api node --experimental-sqlite /app/list.mjs all"
+ssh server "docker exec public_feedback_api node --experimental-sqlite /app/list.mjs done 12"
+
+# Code-Update ausrollen (nur dieser Container wird neu gestartet)
+scp server/feedback-api/server.mjs server/feedback-api/list.mjs server:/home/eren/server/public-net/feedback-api/
+ssh server "docker restart public_feedback_api"
+```
