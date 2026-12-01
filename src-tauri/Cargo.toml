@@ -1,8 +1,8 @@
 [package]
 name = "hus-struktogrammer-modern"
-version = "2.2.0"
-description = "Moderner, plattformübergreifender Nachbau des HuS Struktogrammers (DIN 66261)"
-authors = ["HuS Struktogrammer"]
+version = "2.2.1"
+description = "Moderner, plattformübergreifender Editor für Nassi-Shneiderman-Struktogramme nach DIN 66261"
+authors = ["Eren Kazokoglu"]
 edition = "2021"
 
 [lib]

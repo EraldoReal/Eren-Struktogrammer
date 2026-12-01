@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Eren Struktogrammer",
-  "version": "2.2.0",
-  "identifier": "de.hus.struktogrammer",
+  "version": "2.2.1",
+  "identifier": "app.best-tools.struktogrammer",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -41,18 +41,18 @@
         "ext": [
           "stgr"
         ],
-        "name": "HuS Struktogramm",
-        "description": "HuS Struktogramm Diagramm (DIN 66261)",
-        "mimeType": "application/x-hus-struktogramm",
+        "name": "Eren Struktogramm",
+        "description": "Eren Struktogramm Diagramm (DIN 66261)",
+        "mimeType": "application/x-eren-struktogramm",
         "role": "Editor"
       },
       {
         "ext": [
           "stgp"
         ],
-        "name": "HuS Struktogramm Projekt",
-        "description": "HuS Struktogramm Projektdatei",
-        "mimeType": "application/x-hus-struktogramm-project",
+        "name": "Eren Struktogramm Projekt",
+        "description": "Eren Struktogramm Projektdatei",
+        "mimeType": "application/x-eren-struktogramm-project",
         "role": "Editor"
       }
     ],

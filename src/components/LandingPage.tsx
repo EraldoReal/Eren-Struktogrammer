@@ -18,6 +18,7 @@ import {
   Sparkles,
   TabletSmartphone,
   Wand2,
+  X,
   Zap,
 } from 'lucide-react';
 import { CHANGELOG_RELEASES } from '../data/changelog';
@@ -28,6 +29,8 @@ import { useEditorStore } from '../store/editorStore';
 import { DownloadNoticeModal, type DownloadPlatform } from './DownloadNoticeModal';
 
 const GITHUB_REPO_URL = 'https://github.com/EraldoReal/Eren-Struktogrammer';
+// Auto-expiring 2-day notice for the desktop bundle identifier migration (de.hus.* -> app.best-tools.*).
+const IDENTIFIER_NOTICE_EXPIRES_AT = Date.parse('2026-12-03T23:59:59+01:00');
 
 export interface LandingPageProps {
   onLaunchEditor: () => void;
@@ -156,6 +159,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 }) => {
   const [downloadModal, setDownloadModal] = useState<DownloadPlatform | null>(null);
   const [v2DemoTab, setV2DemoTab] = useState<'intellisense' | 'check' | 'exam'>('intellisense');
+  const [noticeDismissed, setNoticeDismissed] = useState(false);
+  const showIdentifierNotice = !noticeDismissed && Date.now() < IDENTIFIER_NOTICE_EXPIRES_AT;
   const language = useEditorStore((s) => s.appSettings.language);
   const updateAppSettings = useEditorStore((s) => s.updateAppSettings);
   const isDe = language === 'de';
@@ -361,6 +366,35 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </header>
 
       <main className="max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-10">
+        {showIdentifierNotice && (
+          <div
+            role="status"
+            className="flex items-start justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-950 shadow-2xs"
+          >
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <p className="leading-relaxed">
+                <strong className="font-semibold">
+                  {isDe
+                    ? 'Hinweis zur Desktop-App (Identifier-Migration): '
+                    : 'Desktop App Notice (Identifier Migration): '}
+                </strong>
+                {isDe
+                  ? 'Wir haben den App-Identifier auf app.best-tools.struktogrammer umgestellt. Falls du bereits eine ältere Desktop-Version installiert hast, bitte diese einmalig deinstallieren und die aktuelle Version v2.2.1 neu installieren.'
+                  : 'We migrated the desktop app identifier to app.best-tools.struktogrammer. If you already have an older desktop build installed, please uninstall it once and reinstall v2.2.1.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setNoticeDismissed(true)}
+              aria-label={isDe ? 'Hinweis schließen' : 'Dismiss notice'}
+              className="p-1 rounded text-amber-700 hover:bg-amber-200/60 shrink-0 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
         {/* Hero */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-6 bg-white border border-slate-300 rounded-lg p-5 sm:p-7 shadow-xs space-y-5">

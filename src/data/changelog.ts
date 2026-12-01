@@ -9,6 +9,20 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '2.2.1',
+    date: '2026-12-01',
+    titleDe: 'App-Identifier-Migration auf app.best-tools.struktogrammer',
+    titleEn: 'App Identifier Migration to app.best-tools.struktogrammer',
+    changesDe: [
+      'Eigene Bundle-IDs für Standard-App (app.best-tools.struktogrammer) und Prüfungsversion (app.best-tools.struktogrammer.exam) inkl. bereinigter Dateizuordnungen und Autoren-Metadaten.',
+      'Hinweis für bestehende Desktop-Installationen: Bitte die alte App einmalig deinstallieren und v2.2.1 neu installieren.',
+    ],
+    changesEn: [
+      'Switched both desktop builds to dedicated bundle IDs (app.best-tools.struktogrammer and app.best-tools.struktogrammer.exam) with updated file associations and author metadata.',
+      'Note for existing desktop installs: Please uninstall the previous version once and reinstall v2.2.1.',
+    ],
+  },
+  {
     version: '2.2.0',
     date: '2026-12-01',
     titleDe: 'Native Prüfungsversion für Schulen & Klassenarbeiten (macOS & Windows)',

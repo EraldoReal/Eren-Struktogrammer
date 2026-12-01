@@ -1,6 +1,6 @@
 {
-  "version": "2.2.0",
+  "version": "2.2.1",
   "macUrl": "https://strukto.best-tools.app/downloads/Eren-Struktogrammer-macOS.dmg",
   "winUrl": "https://strukto.best-tools.app/downloads/Eren-Struktogrammer-Windows.exe",
-  "notes": "Release v2.2.0: Neue native Prüfungsversion („Eren Struktogrammer Prüfung“) für macOS & Windows mit gesperrtem Prüfungsmodus ohne Share-Links und Python-Umwandler."
+  "notes": "Release v2.2.1: Eigener App-Identifier (app.best-tools.struktogrammer) sowie neue native Prüfungsversion für macOS & Windows."
 }

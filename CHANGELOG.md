@@ -2,6 +2,13 @@
 
 Alle Änderungen an **Eren Struktogrammer** (Deutsch & English).
 
+## [2.2.1] - 2026-12-01
+### Deutsch
+- **App-Identifier-Migration:** Desktop-App und Prüfungsversion nutzen nun die eigenen Bundle-IDs `app.best-tools.struktogrammer` und `app.best-tools.struktogrammer.exam` (inkl. aktualisierter Dateizuordnungen & Autoren-Metadaten). Bestehende Desktop-Installationen bitte einmalig deinstallieren und mit v2.2.1 neu installieren.
+
+### English
+- **App Identifier Migration:** Both the standard desktop app and the Exam Edition now use the dedicated bundle IDs `app.best-tools.struktogrammer` and `app.best-tools.struktogrammer.exam` (with updated file associations and author metadata). Please uninstall any earlier desktop build once and reinstall v2.2.1.
+
 ## [2.2.0] - 2026-12-01
 ### Deutsch
 - **Eigene Prüfungsversion („Eren Struktogrammer Prüfung“ für macOS & Windows):** Neue native Desktop-App mit eigener App-ID (`de.hus.struktogrammer.exam`), die parallel zur normalen Version installiert werden kann. Der Prüfungsmodus („! PRÜFUNG“) ist fest aktiviert und in den Einstellungen ausgegraut/gesperrt; v2-Assistenten, Python-Code-Umwandler, 24h-Share-Links (`Link erstellen` / `Link öffnen`), Bug-Report-Dialog und Online-Updater sind vollständig deaktiviert. Direkt auf der Landingpage ganz unten als eigener Download verfügbar.
