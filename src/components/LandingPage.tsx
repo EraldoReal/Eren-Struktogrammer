@@ -8,6 +8,8 @@ import {
   Bug,
   Camera,
   Check,
+  ChevronDown,
+  ChevronUp,
   Code2,
   Download,
   FileCode2,
@@ -160,6 +162,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [downloadModal, setDownloadModal] = useState<DownloadPlatform | null>(null);
   const [v2DemoTab, setV2DemoTab] = useState<'intellisense' | 'check' | 'exam'>('intellisense');
   const [noticeDismissed, setNoticeDismissed] = useState(false);
+  const [showAllChangelog, setShowAllChangelog] = useState(false);
   const showIdentifierNotice = !noticeDismissed && Date.now() < IDENTIFIER_NOTICE_EXPIRES_AT;
   const language = useEditorStore((s) => s.appSettings.language);
   const updateAppSettings = useEditorStore((s) => s.updateAppSettings);
@@ -1162,7 +1165,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            {CHANGELOG_RELEASES.map((rel) => (
+            {(showAllChangelog ? CHANGELOG_RELEASES : CHANGELOG_RELEASES.slice(0, 3)).map((rel) => (
               <div
                 key={rel.version}
                 className="rounded-md border border-slate-200 bg-slate-50/70 p-4 space-y-2.5"
@@ -1184,6 +1187,33 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
             ))}
           </div>
+
+          {CHANGELOG_RELEASES.length > 3 && (
+            <div className="flex justify-center pt-1">
+              <button
+                type="button"
+                onClick={() => setShowAllChangelog((prev) => !prev)}
+                aria-expanded={showAllChangelog}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 transition-colors cursor-pointer"
+              >
+                {showAllChangelog ? (
+                  <>
+                    <ChevronUp className="w-3.5 h-3.5" />
+                    {isDe
+                      ? 'Ältere Versionen ausblenden'
+                      : 'Hide older releases'}
+                  </>
+                ) : (
+                  <>
+                    <ChevronDown className="w-3.5 h-3.5" />
+                    {isDe
+                      ? `Ältere Versionen anzeigen (+${CHANGELOG_RELEASES.length - 3})`
+                      : `Show older releases (+${CHANGELOG_RELEASES.length - 3})`}
+                  </>
+                )}
+              </button>
+            </div>
+          )}
         </section>
 
         {/* FAQ (SEO) */}
