@@ -38,6 +38,7 @@ import type {
   StruktogrammDocument,
 } from '../model/types';
 import { getPlatformAdapter } from '../platform/adapter';
+import { enforceEditionSettings } from '../config/edition';
 
 export const BOARD_WIDTH = 2800;
 export const BOARD_HEIGHT = 2000;
@@ -1433,14 +1434,14 @@ export const useEditorStore = create<EditorState>()((set, get) => {
         const loaded = await getPlatformAdapter().loadSettings();
         if (loaded) {
           set({
-            appSettings: {
+            appSettings: enforceEditionSettings({
               ...createDefaultAppSettings(),
               ...loaded,
               defaultStyle: {
                 ...createDefaultAppSettings().defaultStyle,
                 ...(loaded.defaultStyle ?? {}),
               },
-            },
+            }),
           });
         }
       } catch {
@@ -1450,14 +1451,14 @@ export const useEditorStore = create<EditorState>()((set, get) => {
 
     updateAppSettings: (patch) => {
       set((state) => {
-        const next: AppSettings = {
+        const next: AppSettings = enforceEditionSettings({
           ...state.appSettings,
           ...patch,
           defaultStyle: {
             ...state.appSettings.defaultStyle,
             ...(patch.defaultStyle ?? {}),
           },
-        };
+        });
         void getPlatformAdapter()
           .saveSettings(next)
           .catch(() => undefined);

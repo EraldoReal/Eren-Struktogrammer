@@ -82,8 +82,9 @@ export const DownloadStatsModal: React.FC<DownloadStatsModalProps> = ({
   if (!isOpen) return null;
 
   const total = stats?.total ?? 0;
-  const macCount = stats?.byPlatform.mac ?? 0;
-  const winCount = stats?.byPlatform.windows ?? 0;
+  const macCount = (stats?.byPlatform.mac ?? 0) + (stats?.byPlatform.macExam ?? 0);
+  const winCount = (stats?.byPlatform.windows ?? 0) + (stats?.byPlatform.windowsExam ?? 0);
+  const examTotal = (stats?.byPlatform.macExam ?? 0) + (stats?.byPlatform.windowsExam ?? 0);
   const maxVersionCount =
     stats && stats.byVersion.length > 0
       ? Math.max(1, ...stats.byVersion.map((v) => v.total))
@@ -188,7 +189,13 @@ export const DownloadStatsModal: React.FC<DownloadStatsModalProps> = ({
                     {formatDownloadCount(total, lang)}
                   </div>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                    {isDe ? 'Downloads gesamt' : 'Total downloads'}
+                    {examTotal > 0
+                      ? isDe
+                        ? `inkl. ${formatDownloadCount(examTotal, lang)} Prüfungsversion`
+                        : `incl. ${formatDownloadCount(examTotal, lang)} Exam Edition`
+                      : isDe
+                        ? 'Downloads gesamt'
+                        : 'Total downloads'}
                   </div>
                 </div>
 
@@ -260,8 +267,8 @@ export const DownloadStatsModal: React.FC<DownloadStatsModalProps> = ({
                             </div>
                             <div className="flex items-center gap-3 tabular-nums">
                               <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                                Mac {formatDownloadCount(entry.mac, lang)} · Win{' '}
-                                {formatDownloadCount(entry.windows, lang)}
+                                Mac {formatDownloadCount(entry.mac + (entry.macExam ?? 0), lang)} · Win{' '}
+                                {formatDownloadCount(entry.windows + (entry.windowsExam ?? 0), lang)}
                               </span>
                               <span className="font-semibold text-slate-900 dark:text-slate-100 min-w-[2.5rem] text-right">
                                 {formatDownloadCount(entry.total, lang)}

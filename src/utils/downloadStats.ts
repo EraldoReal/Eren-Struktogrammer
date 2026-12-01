@@ -1,12 +1,14 @@
 export const DOWNLOADS_API_URL = 'https://strukto.best-tools.app/api/downloads';
 
-export type DownloadPlatform = 'mac' | 'windows';
+export type DownloadPlatform = 'mac' | 'windows' | 'mac-exam' | 'windows-exam';
 
 export interface VersionDownloadStats {
   version: string;
   total: number;
   mac: number;
   windows: number;
+  macExam?: number;
+  windowsExam?: number;
 }
 
 export interface DownloadStatsResponse {
@@ -15,6 +17,8 @@ export interface DownloadStatsResponse {
   byPlatform: {
     mac: number;
     windows: number;
+    macExam: number;
+    windowsExam: number;
   };
   byVersion: VersionDownloadStats[];
   updatedAt: string | null;
@@ -47,23 +51,31 @@ export function normalizeDownloadStats(raw: unknown, fallbackApp = 'strukto'): D
     .map((item) => {
       const mac = toSafeCount(item.mac);
       const windows = toSafeCount(item.windows);
-      const total = item.total !== undefined ? toSafeCount(item.total) : mac + windows;
+      const macExam = toSafeCount(item.macExam);
+      const windowsExam = toSafeCount(item.windowsExam);
+      const total =
+        item.total !== undefined ? toSafeCount(item.total) : mac + windows + macExam + windowsExam;
       return {
         version: typeof item.version === 'string' && item.version.trim() ? item.version.trim() : '0.0.0',
         total,
         mac,
         windows,
+        macExam,
+        windowsExam,
       };
     });
 
   const mac = toSafeCount(byPlatformRaw.mac);
   const windows = toSafeCount(byPlatformRaw.windows);
-  const total = obj.total !== undefined ? toSafeCount(obj.total) : mac + windows;
+  const macExam = toSafeCount(byPlatformRaw.macExam);
+  const windowsExam = toSafeCount(byPlatformRaw.windowsExam);
+  const total =
+    obj.total !== undefined ? toSafeCount(obj.total) : mac + windows + macExam + windowsExam;
 
   return {
     app: typeof obj.app === 'string' && obj.app ? obj.app : fallbackApp,
     total,
-    byPlatform: { mac, windows },
+    byPlatform: { mac, windows, macExam, windowsExam },
     byVersion,
     updatedAt: typeof obj.updatedAt === 'string' ? obj.updatedAt : null,
   };

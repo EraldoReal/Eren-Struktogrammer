@@ -13,6 +13,7 @@ import {
 import type { NodeType } from '../model/types';
 import { useEditorStore } from '../store/editorStore';
 import { getTranslations } from '../store/i18n';
+import { IS_EXAM_EDITION } from '../config/edition';
 
 import { DownloadNoticeModal, type DownloadPlatform } from './DownloadNoticeModal';
 
@@ -149,7 +150,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({
 
   useEffect(() => {
     if (isOpen) {
-      setTab(initialTab);
+      setTab(IS_EXAM_EDITION && initialTab === 'download' ? 'elements' : initialTab);
     }
   }, [isOpen, initialTab]);
 
@@ -274,16 +275,18 @@ export const HelpModal: React.FC<HelpModalProps> = ({
             <Keyboard className="w-4 h-4" />
             {t.dialogs.shortcutsTitle}
           </button>
-          <button
-            type="button"
-            onClick={() => setTab('download')}
-            className={`flex items-center gap-2 px-3 py-2.5 text-sm font-medium border-b-2 transition-colors ${
-              tab === 'download' ? tabActive : tabInactive
-            }`}
-          >
-            <Download className="w-4 h-4" />
-            Download
-          </button>
+          {!IS_EXAM_EDITION && (
+            <button
+              type="button"
+              onClick={() => setTab('download')}
+              className={`flex items-center gap-2 px-3 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+                tab === 'download' ? tabActive : tabInactive
+              }`}
+            >
+              <Download className="w-4 h-4" />
+              Download
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setTab('imprint')}

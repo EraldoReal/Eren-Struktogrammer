@@ -8,6 +8,7 @@ import type {
   StruktogrammDocument,
   SwitchCase,
 } from './types';
+import { IS_EXAM_EDITION } from '../config/edition';
 
 /**
  * Generates a unique identifier using crypto.randomUUID when available,
@@ -68,7 +69,7 @@ export function createDefaultAppSettings(): AppSettings {
     enableSuggestions: true,
     acceptSuggestionsWithEnter: false,
     enableVariableCheck: true,
-    examMode: false,
+    examMode: IS_EXAM_EDITION,
     recentFiles: [],
     customOperators: [],
   };

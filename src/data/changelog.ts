@@ -9,6 +9,20 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '2.2.0',
+    date: '2026-12-01',
+    titleDe: 'Native Prüfungsversion für Schulen & Klassenarbeiten (macOS & Windows)',
+    titleEn: 'Dedicated Native Exam Edition for Schools & Exams (macOS & Windows)',
+    changesDe: [
+      'Eigene Desktop-App „Eren Struktogrammer Prüfung“ (macOS & Windows) mit eigener App-ID (parallel zur normalen App installierbar) und neuem Download-Bereich unten auf der Startseite.',
+      'Prüfungsmodus („! PRÜFUNG“) ist fest aktiviert und in den Programmeinstellungen gesperrt — v2-Assistenten, Python-Code-Umwandler, 24h-Share-Links („Link erstellen/öffnen“), Fehlerberichte und Online-Updates sind vollständig deaktiviert.',
+    ],
+    changesEn: [
+      'Dedicated desktop app "Eren Struktogrammer Prüfung" (macOS & Windows) with its own App ID for side-by-side installation, downloadable from the new section at the bottom of the landing page.',
+      'Exam Mode ("! EXAM") is permanently locked on in Settings — v2 assistants, Python converter, 24h share links, bug reports, and online updates are completely disabled.',
+    ],
+  },
+  {
     version: '2.1.0',
     date: '2026-12-01',
     titleDe: 'Struktogramm → Python-Code-Umwandler, In-App-Fehlerberichte & Download-Stats',

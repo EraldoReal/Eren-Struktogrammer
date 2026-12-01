@@ -18,6 +18,20 @@ fn read_file_by_path(path: String) -> Result<Option<Vec<u8>>, String> {
 
 #[cfg(target_os = "macos")]
 fn build_macos_menu(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
+    #[cfg(feature = "exam-edition")]
+    let app_menu = SubmenuBuilder::new(app, "Eren Struktogrammer Prüfung")
+        .item(&MenuItemBuilder::with_id("help-about", "Über Eren Struktogrammer Prüfung…").build(app)?)
+        .separator()
+        .item(&MenuItemBuilder::with_id("options-settings", "Einstellungen…").accelerator("CmdOrCtrl+,").build(app)?)
+        .separator()
+        .item(&PredefinedMenuItem::hide(app, Some("Ausblenden"))?)
+        .item(&PredefinedMenuItem::hide_others(app, Some("Andere ausblenden"))?)
+        .item(&PredefinedMenuItem::show_all(app, Some("Alle einblenden"))?)
+        .separator()
+        .item(&PredefinedMenuItem::quit(app, Some("Beenden"))?)
+        .build()?;
+
+    #[cfg(not(feature = "exam-edition"))]
     let app_menu = SubmenuBuilder::new(app, "Eren Struktogrammer")
         .item(&MenuItemBuilder::with_id("help-about", "Über Eren Struktogrammer…").build(app)?)
         .item(&MenuItemBuilder::with_id("help-update", "Nach Updates suchen…").build(app)?)
@@ -31,17 +45,22 @@ fn build_macos_menu(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<t
         .item(&PredefinedMenuItem::quit(app, Some("Beenden"))?)
         .build()?;
 
-    let file_menu = SubmenuBuilder::new(app, "Datei")
+    let file_menu_builder = SubmenuBuilder::new(app, "Datei")
         .item(&MenuItemBuilder::with_id("file-new-project", "Neues Projekt").accelerator("CmdOrCtrl+N").build(app)?)
         .item(&MenuItemBuilder::with_id("file-new-diagram", "Neues Struktogramm").accelerator("CmdOrCtrl+Shift+N").build(app)?)
         .separator()
         .item(&MenuItemBuilder::with_id("file-open-project", "Projekt öffnen…").accelerator("CmdOrCtrl+O").build(app)?)
         .item(&MenuItemBuilder::with_id("file-save-project", "Projekt speichern").accelerator("CmdOrCtrl+S").build(app)?)
         .item(&MenuItemBuilder::with_id("file-save-project-as", "Projekt speichern unter…").accelerator("CmdOrCtrl+Shift+S").build(app)?)
-        .separator()
+        .separator();
+
+    #[cfg(not(feature = "exam-edition"))]
+    let file_menu_builder = file_menu_builder
         .item(&MenuItemBuilder::with_id("file-share-create", "Link erstellen (24h)…").build(app)?)
         .item(&MenuItemBuilder::with_id("file-share-open", "Link öffnen…").build(app)?)
-        .separator()
+        .separator();
+
+    let file_menu = file_menu_builder
         .item(&MenuItemBuilder::with_id("file-print", "Drucken…").accelerator("CmdOrCtrl+P").build(app)?)
         .build()?;
 
@@ -67,12 +86,20 @@ fn build_macos_menu(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<t
         .item(&MenuItemBuilder::with_id("view-arrange", "Im Raster anordnen").build(app)?)
         .build()?;
 
-    let help_menu = SubmenuBuilder::new(app, "Hilfe")
-        .item(&MenuItemBuilder::with_id("help-shortcuts", "Schnellhilfe & Tastenkürzel").build(app)?)
+    let help_menu_builder = SubmenuBuilder::new(app, "Hilfe")
+        .item(&MenuItemBuilder::with_id("help-shortcuts", "Schnellhilfe & Tastenkürzel").build(app)?);
+
+    #[cfg(not(feature = "exam-edition"))]
+    let help_menu_builder = help_menu_builder
         .item(&MenuItemBuilder::with_id("help-download", "Download (macOS / Windows)").build(app)?)
         .item(&MenuItemBuilder::with_id("help-update", "Nach Updates suchen…").build(app)?)
         .separator()
-        .item(&MenuItemBuilder::with_id("help-bug-report", "Fehler melden…").build(app)?)
+        .item(&MenuItemBuilder::with_id("help-bug-report", "Fehler melden…").build(app)?);
+
+    #[cfg(feature = "exam-edition")]
+    let help_menu_builder = help_menu_builder.separator();
+
+    let help_menu = help_menu_builder
         .item(&MenuItemBuilder::with_id("help-about", "Über Eren Struktogrammer / Impressum").build(app)?)
         .build()?;
 
@@ -83,12 +110,16 @@ fn build_macos_menu(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<t
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
-        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_opener::init());
+
+    #[cfg(not(feature = "exam-edition"))]
+    let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+
+    builder
         .setup(|app| {
             #[cfg(target_os = "macos")]
             {

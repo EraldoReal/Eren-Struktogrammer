@@ -27,10 +27,10 @@ describe('downloadStats', () => {
     expect(normalized).toEqual({
       app: 'strukto',
       total: 15,
-      byPlatform: { mac: 6, windows: 9 },
+      byPlatform: { mac: 6, windows: 9, macExam: 0, windowsExam: 0 },
       byVersion: [
-        { version: '2.0.2', total: 10, mac: 4, windows: 6 },
-        { version: '2.0.1', total: 5, mac: 2, windows: 3 },
+        { version: '2.0.2', total: 10, mac: 4, windows: 6, macExam: 0, windowsExam: 0 },
+        { version: '2.0.1', total: 5, mac: 2, windows: 3, macExam: 0, windowsExam: 0 },
       ],
       updatedAt: '2026-12-01T08:00:00.000Z',
     });
@@ -38,7 +38,7 @@ describe('downloadStats', () => {
     expect(normalizeDownloadStats(null)).toEqual({
       app: 'strukto',
       total: 0,
-      byPlatform: { mac: 0, windows: 0 },
+      byPlatform: { mac: 0, windows: 0, macExam: 0, windowsExam: 0 },
       byVersion: [],
       updatedAt: null,
     });
@@ -63,7 +63,7 @@ describe('downloadStats', () => {
       expect.objectContaining({ method: 'GET', cache: 'no-store' }),
     );
     expect(stats.total).toBe(42);
-    expect(stats.byPlatform).toEqual({ mac: 12, windows: 30 });
+    expect(stats.byPlatform).toEqual({ mac: 12, windows: 30, macExam: 0, windowsExam: 0 });
   });
 
   it('throws on non-ok stats fetch response', async () => {

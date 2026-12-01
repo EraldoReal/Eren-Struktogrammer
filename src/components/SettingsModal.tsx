@@ -4,6 +4,7 @@ import { createDefaultAppSettings, createDefaultStyle } from '../model/defaults'
 import type { AppSettings, DiagramStyle } from '../model/types';
 import { useEditorStore } from '../store/editorStore';
 import { getTranslations } from '../store/i18n';
+import { IS_EXAM_EDITION } from '../config/edition';
 
 export interface SettingsModalProps {
   isOpen: boolean;
@@ -400,23 +401,29 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
 
                   <div
                     className={`rounded-lg border p-3 ${
-                      draftApp.examMode
+                      draftApp.examMode || IS_EXAM_EDITION
                         ? 'border-amber-400 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/40'
                         : isDark
                           ? 'border-slate-700 bg-slate-800/50'
                           : 'border-slate-200 bg-slate-50'
                     }`}
                   >
-                    <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                    <label
+                      className={`flex items-center gap-2.5 select-none ${
+                        IS_EXAM_EDITION ? 'opacity-65 cursor-not-allowed' : 'cursor-pointer'
+                      }`}
+                    >
                       <input
                         type="checkbox"
-                        checked={draftApp.examMode ?? false}
-                        onChange={(e) =>
+                        disabled={IS_EXAM_EDITION}
+                        checked={IS_EXAM_EDITION ? true : (draftApp.examMode ?? false)}
+                        onChange={(e) => {
+                          if (IS_EXAM_EDITION) return;
                           setDraftApp((prev) => ({
                             ...prev,
                             examMode: e.target.checked,
-                          }))
-                        }
+                          }));
+                        }}
                         className="w-4 h-4 rounded accent-amber-600"
                       />
                       <span className="text-sm font-semibold">{t.dialogs.examModeLabel}</span>
@@ -424,6 +431,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                     <p className={`text-xs mt-1 pl-6 ${mutedText}`}>
                       {t.dialogs.examModeHint}
                     </p>
+                    {IS_EXAM_EDITION && (
+                      <p className="text-xs mt-1.5 pl-6 font-medium text-amber-800 dark:text-amber-300">
+                        {draftApp.language === 'de'
+                          ? 'In der Prüfungsversion fest aktiviert — kann nicht deaktiviert werden.'
+                          : 'Locked on in Exam Edition — cannot be disabled.'}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>

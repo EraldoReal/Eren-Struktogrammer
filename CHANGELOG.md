@@ -2,6 +2,13 @@
 
 Alle Änderungen an **Eren Struktogrammer** (Deutsch & English).
 
+## [2.2.0] - 2026-12-01
+### Deutsch
+- **Eigene Prüfungsversion („Eren Struktogrammer Prüfung“ für macOS & Windows):** Neue native Desktop-App mit eigener App-ID (`de.hus.struktogrammer.exam`), die parallel zur normalen Version installiert werden kann. Der Prüfungsmodus („! PRÜFUNG“) ist fest aktiviert und in den Einstellungen ausgegraut/gesperrt; v2-Assistenten, Python-Code-Umwandler, 24h-Share-Links (`Link erstellen` / `Link öffnen`), Bug-Report-Dialog und Online-Updater sind vollständig deaktiviert. Direkt auf der Landingpage ganz unten als eigener Download verfügbar.
+
+### English
+- **Dedicated Exam Edition ("Eren Struktogrammer Prüfung" for macOS & Windows):** New native desktop app with a separate App ID (`de.hus.struktogrammer.exam`) for side-by-side installation. Exam Mode ("! EXAM") is permanently locked on in Settings; v2 assistants, Python code converter, 24h share links, bug reports, and online updates are completely disabled. Available in a dedicated download section on the landing page.
+
 ## [2.1.0] - 2026-12-01
 ### Deutsch
 - **Struktogramm → Python-Code-Umwandler:** Über **Datei → In Python-Code umwandeln…** lassen sich einzelne Diagramme oder ganze Projekte inkl. Unterprogrammen in sauberen, lauffähigen Python-3-Code übersetzen — passend zu den BW-Abitur-Operatoren, Arrays, Schleifen, Fallunterscheidungen (`if/elif` oder `match/case`) sowie `Einlesen:`/`Ausgabe:`. Mit integriertem Syntax-Validator, Warnungsliste bei unübersetzbaren Passagen, Kopier-Button, `.py`-Export und „Beispiel & Operatoren“-Ansicht. Im Prüfungsmodus vollständig deaktiviert.

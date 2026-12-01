@@ -21,6 +21,7 @@ import { UpdateModal } from './components/UpdateModal';
 import { WorkspaceCanvas } from './components/WorkspaceCanvas';
 import type { DiagramNode, InsertionTarget, NodeType } from './model/types';
 import { getPlatformAdapter, isTauriEnvironment } from './platform/adapter';
+import { IS_EXAM_EDITION } from './config/edition';
 import { useEditorStore } from './store/editorStore';
 import { fetchAndDecryptShare, parseShareInput } from './utils/shareLink';
 
@@ -198,9 +199,9 @@ export const App: React.FC = () => {
     });
   }, [loadAppSettings]);
 
-  // Auto-open shared link (#s=ID.KEY) in URL hash
+  // Auto-open shared link (#s=ID.KEY) in URL hash (disabled in Exam Edition)
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (IS_EXAM_EDITION || typeof window === 'undefined') return;
     const handleHashShare = async () => {
       const hash = window.location.hash;
       if (!hash.startsWith('#s=')) return;
@@ -324,10 +325,10 @@ export const App: React.FC = () => {
             void state.saveProjectFile(true);
             break;
           case 'file-share-create':
-            setShareModalMode('create');
+            if (!IS_EXAM_EDITION) setShareModalMode('create');
             break;
           case 'file-share-open':
-            setShareModalMode('open');
+            if (!IS_EXAM_EDITION) setShareModalMode('open');
             break;
           case 'file-print':
             setPrintOpen(true);
@@ -371,14 +372,16 @@ export const App: React.FC = () => {
             setHelpOpen(true);
             break;
           case 'help-download':
-            setHelpTab('download');
-            setHelpOpen(true);
+            if (!IS_EXAM_EDITION) {
+              setHelpTab('download');
+              setHelpOpen(true);
+            }
             break;
           case 'help-update':
-            setUpdateOpen(true);
+            if (!IS_EXAM_EDITION) setUpdateOpen(true);
             break;
           case 'help-bug-report':
-            setBugReportOpen(true);
+            if (!IS_EXAM_EDITION) setBugReportOpen(true);
             break;
           case 'help-about':
             setHelpTab('imprint');
@@ -735,15 +738,15 @@ export const App: React.FC = () => {
         <MenuBar
           onOpenSettings={() => setSettingsOpen(true)}
           onOpenPrint={() => setPrintOpen(true)}
-          onOpenPythonExport={() => setPythonExportOpen(true)}
+          onOpenPythonExport={IS_EXAM_EDITION ? undefined : () => setPythonExportOpen(true)}
           onOpenHelp={(tab = 'elements') => {
-            setHelpTab(tab);
+            setHelpTab(IS_EXAM_EDITION && tab === 'download' ? 'elements' : tab);
             setHelpOpen(true);
           }}
-          onOpenUpdate={() => setUpdateOpen(true)}
-          onReportBug={() => setBugReportOpen(true)}
-          onCreateShareLink={() => setShareModalMode('create')}
-          onOpenShareLink={() => setShareModalMode('open')}
+          onOpenUpdate={IS_EXAM_EDITION ? undefined : () => setUpdateOpen(true)}
+          onReportBug={IS_EXAM_EDITION ? undefined : () => setBugReportOpen(true)}
+          onCreateShareLink={IS_EXAM_EDITION ? undefined : () => setShareModalMode('create')}
+          onOpenShareLink={IS_EXAM_EDITION ? undefined : () => setShareModalMode('open')}
         />
         <ProjectTabs />
         {examMode && (
@@ -826,7 +829,7 @@ export const App: React.FC = () => {
       <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <PrintModal isOpen={printOpen} onClose={() => setPrintOpen(false)} />
       <PythonExportModal
-        isOpen={pythonExportOpen && !examMode}
+        isOpen={!IS_EXAM_EDITION && pythonExportOpen && !examMode}
         onClose={() => setPythonExportOpen(false)}
       />
       <HelpModal
@@ -834,24 +837,28 @@ export const App: React.FC = () => {
         onClose={() => setHelpOpen(false)}
         initialTab={helpTab}
       />
-      <UpdateModal
-        isOpen={updateOpen}
-        onClose={() => setUpdateOpen(false)}
-      />
-      <BugReportModal
-        isOpen={bugReportOpen}
-        onClose={() => setBugReportOpen(false)}
-        onOpenPrivacy={() => {
-          setBugReportOpen(false);
-          setHelpTab('imprint');
-          setHelpOpen(true);
-        }}
-      />
-      {shareModalMode && (
-        <ShareModal
-          mode={shareModalMode}
-          onClose={() => setShareModalMode(null)}
-        />
+      {!IS_EXAM_EDITION && (
+        <>
+          <UpdateModal
+            isOpen={updateOpen}
+            onClose={() => setUpdateOpen(false)}
+          />
+          <BugReportModal
+            isOpen={bugReportOpen}
+            onClose={() => setBugReportOpen(false)}
+            onOpenPrivacy={() => {
+              setBugReportOpen(false);
+              setHelpTab('imprint');
+              setHelpOpen(true);
+            }}
+          />
+          {shareModalMode && (
+            <ShareModal
+              mode={shareModalMode}
+              onClose={() => setShareModalMode(null)}
+            />
+          )}
+        </>
       )}
       <NodeStyleModal
         target={nodeStyleTarget}

@@ -1,6 +1,6 @@
 [package]
 name = "hus-struktogrammer-modern"
-version = "2.1.0"
+version = "2.2.0"
 description = "Moderner, plattformübergreifender Nachbau des HuS Struktogrammers (DIN 66261)"
 authors = ["HuS Struktogrammer"]
 edition = "2021"
@@ -8,6 +8,10 @@ edition = "2021"
 [lib]
 name = "struktogrammer_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+default = []
+exam-edition = []
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

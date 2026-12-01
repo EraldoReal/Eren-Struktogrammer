@@ -8,6 +8,7 @@ import { layoutDiagram } from '../engine/layout';
 import { renderDiagramToSvgString } from '../engine/svgExport';
 import { exportPngFile, exportSvgFile } from '../export/exporter';
 import { getPlatformAdapter } from '../platform/adapter';
+import { IS_EXAM_EDITION } from '../config/edition';
 import { DinNodeIcon, NODE_TOOL_ORDER } from './Toolbar';
 
 import type { HelpTab } from './HelpModal';
@@ -290,7 +291,11 @@ export const MenuBar: React.FC<MenuBarProps> = ({
         <span className="inline-flex items-center justify-center w-4 h-4 rounded bg-blue-600 text-white text-[10px] font-bold">
           E
         </span>
-        <span className="hidden sm:inline">{t.app.title}</span>
+        <span className="hidden sm:inline">
+          {IS_EXAM_EDITION
+            ? `${t.app.title} · ${isDe ? 'Prüfung' : 'Exam'}`
+            : t.app.title}
+        </span>
       </div>
 
       {menuDefs.map(({ key, label }) => {
@@ -439,15 +444,19 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                       )}
                     </div>
 
-                    <MenuDivider />
-                    <MenuItem
-                      label={t.menu.createShareLink}
-                      onClick={() => closeAndRun(() => onCreateShareLink?.())}
-                    />
-                    <MenuItem
-                      label={t.menu.openShareLink}
-                      onClick={() => closeAndRun(() => onOpenShareLink?.())}
-                    />
+                    {!IS_EXAM_EDITION && (
+                      <>
+                        <MenuDivider />
+                        <MenuItem
+                          label={t.menu.createShareLink}
+                          onClick={() => closeAndRun(() => onCreateShareLink?.())}
+                        />
+                        <MenuItem
+                          label={t.menu.openShareLink}
+                          onClick={() => closeAndRun(() => onOpenShareLink?.())}
+                        />
+                      </>
+                    )}
 
                     <MenuDivider />
                     <MenuItem
@@ -484,7 +493,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                         </div>
                       )}
                     </div>
-                    {!(appSettings.examMode ?? false) && onOpenPythonExport && (
+                    {!IS_EXAM_EDITION && !(appSettings.examMode ?? false) && onOpenPythonExport && (
                       <MenuItem
                         label={t.menu.exportPython}
                         disabled={!activeDiagram}
@@ -757,22 +766,26 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                       shortcut="F1"
                       onClick={() => closeAndRun(() => onOpenHelp('elements'))}
                     />
-                    <MenuItem
-                      label="Download (macOS / Windows)"
-                      onClick={() => closeAndRun(() => onOpenHelp('download'))}
-                    />
-                    {isDesktop && onOpenUpdate && (
-                      <MenuItem
-                        label="Nach Updates suchen…"
-                        onClick={() => closeAndRun(onOpenUpdate)}
-                      />
-                    )}
-                    <MenuDivider />
-                    {onReportBug && (
-                      <MenuItem
-                        label={t.menu.reportBug}
-                        onClick={() => closeAndRun(onReportBug)}
-                      />
+                    {!IS_EXAM_EDITION && (
+                      <>
+                        <MenuItem
+                          label="Download (macOS / Windows)"
+                          onClick={() => closeAndRun(() => onOpenHelp('download'))}
+                        />
+                        {isDesktop && onOpenUpdate && (
+                          <MenuItem
+                            label="Nach Updates suchen…"
+                            onClick={() => closeAndRun(onOpenUpdate)}
+                          />
+                        )}
+                        <MenuDivider />
+                        {onReportBug && (
+                          <MenuItem
+                            label={t.menu.reportBug}
+                            onClick={() => closeAndRun(onReportBug)}
+                          />
+                        )}
+                      </>
                     )}
                     <MenuItem
                       label={`${t.menu.about} / Impressum`}

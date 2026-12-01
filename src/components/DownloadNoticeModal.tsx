@@ -20,13 +20,16 @@ export const DownloadNoticeModal: React.FC<DownloadNoticeModalProps> = ({
   if (!platform) return null;
 
   const isDe = language === 'de';
-  const isMac = platform === 'mac';
-  const downloadUrl = isMac
-    ? '/downloads/Eren-Struktogrammer-macOS.dmg'
-    : '/downloads/Eren-Struktogrammer-Windows.exe';
-  const fileName = isMac
-    ? 'Eren-Struktogrammer-macOS.dmg'
-    : 'Eren-Struktogrammer-Windows.exe';
+  const isMac = platform === 'mac' || platform === 'mac-exam';
+  const isExam = platform === 'mac-exam' || platform === 'windows-exam';
+  const fileName = isExam
+    ? isMac
+      ? 'Eren-Struktogrammer-Pruefung-macOS.dmg'
+      : 'Eren-Struktogrammer-Pruefung-Windows.exe'
+    : isMac
+      ? 'Eren-Struktogrammer-macOS.dmg'
+      : 'Eren-Struktogrammer-Windows.exe';
+  const downloadUrl = `/downloads/${fileName}`;
 
   return (
     <div
@@ -50,13 +53,21 @@ export const DownloadNoticeModal: React.FC<DownloadNoticeModalProps> = ({
               <Monitor className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             )}
             <h2 className="text-sm font-semibold">
-              {isMac
-                ? isDe
-                  ? 'macOS-Installer (.dmg) herunterladen'
-                  : 'Download macOS Installer (.dmg)'
-                : isDe
-                  ? 'Windows-Installer (.exe) herunterladen'
-                  : 'Download Windows Installer (.exe)'}
+              {isExam
+                ? isMac
+                  ? isDe
+                    ? 'macOS Prüfungsversion (.dmg) herunterladen'
+                    : 'Download macOS Exam Edition (.dmg)'
+                  : isDe
+                    ? 'Windows Prüfungsversion (.exe) herunterladen'
+                    : 'Download Windows Exam Edition (.exe)'
+                : isMac
+                  ? isDe
+                    ? 'macOS-Installer (.dmg) herunterladen'
+                    : 'Download macOS Installer (.dmg)'
+                  : isDe
+                    ? 'Windows-Installer (.exe) herunterladen'
+                    : 'Download Windows Installer (.exe)'}
             </h2>
           </div>
           <button

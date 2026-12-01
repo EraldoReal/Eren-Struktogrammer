@@ -1262,6 +1262,52 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </a>
           </div>
         </section>
+
+        {/* Exam Edition Desktop Downloads */}
+        <section
+          id="exam-edition"
+          className="bg-white border border-amber-300 rounded-lg p-5 sm:p-6 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4"
+        >
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-[11px] font-mono font-semibold">
+              <Lock className="w-3.5 h-3.5" />
+              <span>
+                {isDe
+                  ? 'Prüfungsversion · Native Desktop-App für Klassenarbeiten'
+                  : 'Exam Edition · Native Desktop App for Supervised Exams'}
+              </span>
+            </div>
+            <h2 className="text-base sm:text-lg font-bold text-slate-900">
+              {isDe
+                ? 'Eren Struktogrammer Prüfung (macOS & Windows)'
+                : 'Eren Struktogrammer Exam Edition (macOS & Windows)'}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-3xl">
+              {isDe
+                ? 'Speziell für Schulen und Klassenarbeiten: Der Prüfungsmodus („! PRÜFUNG“) ist fest aktiviert und in den Einstellungen gesperrt. Auto-Vervollständigung, Smart-Lowercase, Variablen-Check, Python-Umwandler, 24h-Share-Links und Online-Updates sind vollständig deaktiviert. Dank eigener App-ID parallel zur normalen Version installierbar.'
+                : 'Built for schools and supervised exams: Exam Mode ("! EXAM") is permanently locked on in Settings. Auto-completion, smart lowercase, variable checks, Python export, 24h share links, and online updates are completely disabled. Installs side-by-side with the regular app.'}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setDownloadModal('mac-exam')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 transition-colors cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              {isDe ? 'macOS Prüfung (.dmg)' : 'macOS Exam (.dmg)'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setDownloadModal('windows-exam')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 transition-colors cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              {isDe ? 'Windows Prüfung (.exe)' : 'Windows Exam (.exe)'}
+            </button>
+          </div>
+        </section>
       </main>
 
       {/* Footer */}
