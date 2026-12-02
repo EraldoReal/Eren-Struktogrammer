@@ -1,6 +1,6 @@
 {
   "version": "2.2.1",
-  "macUrl": "https://strukto.best-tools.app/downloads/Eren-Struktogrammer-macOS.dmg",
-  "winUrl": "https://strukto.best-tools.app/downloads/Eren-Struktogrammer-Windows.exe",
+  "macUrl": "https://github.com/EraldoReal/Eren-Struktogrammer/releases/latest/download/Eren-Struktogrammer-macOS.dmg",
+  "winUrl": "https://github.com/EraldoReal/Eren-Struktogrammer/releases/latest/download/Eren-Struktogrammer-Windows.exe",
   "notes": "Release v2.2.1: Eigener App-Identifier (app.best-tools.struktogrammer) sowie neue native Prüfungsversion für macOS & Windows."
 }

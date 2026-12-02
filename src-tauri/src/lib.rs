@@ -91,7 +91,6 @@ fn build_macos_menu(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<t
 
     #[cfg(not(feature = "exam-edition"))]
     let help_menu_builder = help_menu_builder
-        .item(&MenuItemBuilder::with_id("help-download", "Download (macOS / Windows)").build(app)?)
         .item(&MenuItemBuilder::with_id("help-update", "Nach Updates suchen…").build(app)?)
         .separator()
         .item(&MenuItemBuilder::with_id("help-bug-report", "Fehler melden…").build(app)?);

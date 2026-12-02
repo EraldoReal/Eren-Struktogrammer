@@ -1,5 +1,6 @@
 import React from 'react';
 import { Apple, Download, ExternalLink, Monitor, ShieldCheck, X } from 'lucide-react';
+import { INSTALLER_FILES, installerUrl } from '../config/downloads.ts';
 import { trackDownload, type DownloadPlatform } from '../utils/downloadStats';
 
 export type { DownloadPlatform };
@@ -22,14 +23,8 @@ export const DownloadNoticeModal: React.FC<DownloadNoticeModalProps> = ({
   const isDe = language === 'de';
   const isMac = platform === 'mac' || platform === 'mac-exam';
   const isExam = platform === 'mac-exam' || platform === 'windows-exam';
-  const fileName = isExam
-    ? isMac
-      ? 'Eren-Struktogrammer-Pruefung-macOS.dmg'
-      : 'Eren-Struktogrammer-Pruefung-Windows.exe'
-    : isMac
-      ? 'Eren-Struktogrammer-macOS.dmg'
-      : 'Eren-Struktogrammer-Windows.exe';
-  const downloadUrl = `/downloads/${fileName}`;
+  const fileName = INSTALLER_FILES[platform];
+  const downloadUrl = installerUrl(platform);
 
   return (
     <div

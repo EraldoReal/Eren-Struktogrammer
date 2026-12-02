@@ -9,6 +9,7 @@ import { renderDiagramToSvgString } from '../engine/svgExport';
 import { exportPngFile, exportSvgFile } from '../export/exporter';
 import { getPlatformAdapter } from '../platform/adapter';
 import { IS_EXAM_EDITION } from '../config/edition';
+import { pythonFeatureState } from '../engine/pythonRun/availability';
 import { DinNodeIcon, NODE_TOOL_ORDER } from './Toolbar';
 
 import type { HelpTab } from './HelpModal';
@@ -191,6 +192,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
 
   const t = getTranslations(appSettings.language);
   const isDe = appSettings.language === 'de';
+  const pythonState = pythonFeatureState(appSettings.examMode ?? false);
 
   const activeDiagram =
     project.diagrams.find((d) => d.id === (selectedDiagramId ?? project.activeDiagramId)) ??
@@ -200,10 +202,11 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   useEffect(() => {
     if (!openMenu) return;
 
-    const handlePointerDown = (e: MouseEvent) => {
+    const handlePointerDown = (e: PointerEvent) => {
       if (barRef.current && !barRef.current.contains(e.target as Node)) {
         setOpenMenu(null);
         setPngSubmenuOpen(false);
+        setRecentSubmenuOpen(false);
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -213,10 +216,12 @@ export const MenuBar: React.FC<MenuBarProps> = ({
       }
     };
 
-    window.addEventListener('mousedown', handlePointerDown);
+    // Capture phase of `pointerdown`: the canvas and diagram windows call preventDefault()
+    // (which suppresses `mousedown`) or stop propagation.
+    window.addEventListener('pointerdown', handlePointerDown, true);
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      window.removeEventListener('mousedown', handlePointerDown);
+      window.removeEventListener('pointerdown', handlePointerDown, true);
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [openMenu]);
@@ -493,10 +498,14 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                         </div>
                       )}
                     </div>
-                    {!IS_EXAM_EDITION && !(appSettings.examMode ?? false) && onOpenPythonExport && (
+                    {pythonState !== 'absent' && onOpenPythonExport && (
                       <MenuItem
-                        label={t.menu.exportPython}
-                        disabled={!activeDiagram}
+                        label={
+                          pythonState === 'locked'
+                            ? `${t.menu.exportPython} (${isDe ? 'Prüfungsmodus' : 'Exam Mode'})`
+                            : t.menu.exportPython
+                        }
+                        disabled={!activeDiagram || pythonState === 'locked'}
                         onClick={() => closeAndRun(onOpenPythonExport)}
                       />
                     )}
@@ -768,10 +777,13 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                     />
                     {!IS_EXAM_EDITION && (
                       <>
-                        <MenuItem
-                          label="Download (macOS / Windows)"
-                          onClick={() => closeAndRun(() => onOpenHelp('download'))}
-                        />
+                        {/* The desktop app is already installed – only the website offers downloads. */}
+                        {!isDesktop && (
+                          <MenuItem
+                            label="Download (macOS / Windows)"
+                            onClick={() => closeAndRun(() => onOpenHelp('download'))}
+                          />
+                        )}
                         {isDesktop && onOpenUpdate && (
                           <MenuItem
                             label="Nach Updates suchen…"

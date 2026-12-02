@@ -10,6 +10,7 @@ import {
   Printer,
   Camera,
   BookOpen,
+  Code2,
   Check,
   Sun,
   Moon,
@@ -17,6 +18,7 @@ import {
   MousePointer2,
   Plus,
 } from 'lucide-react';
+import { pythonFeatureState } from '../engine/pythonRun/availability';
 import { useEditorStore } from '../store/editorStore';
 import { getTranslations } from '../store/i18n';
 import type { DiagramNode, InsertionTarget, NodeType } from '../model/types';
@@ -33,6 +35,7 @@ export interface ToolbarProps {
   onOpenSettings: () => void;
   onOpenPrint: () => void;
   operatorsOpen?: boolean;
+  onOpenPython?: () => void;
   onToggleOperators?: () => void;
   onNotify?: (message: string) => void;
 }
@@ -186,6 +189,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onOpenSettings,
   onOpenPrint,
   operatorsOpen = false,
+  onOpenPython,
   onToggleOperators,
   onNotify,
 }) => {
@@ -207,6 +211,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   const project = useEditorStore((s) => s.getActiveProject());
 
   const t = getTranslations(appSettings.language);
+  const isDe = appSettings.language === 'de';
+  const pythonState = pythonFeatureState(appSettings.examMode ?? false);
   const isDark =
     appSettings.theme === 'dark' ||
     (appSettings.theme === 'system' &&
@@ -477,6 +483,26 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         >
           <BookOpen className="w-4 h-4" />
           <span className="hidden md:inline">Operatoren</span>
+        </button>
+      )}
+
+      {/* Python: Code ansehen & ausführen (im Prüfungsmodus ausgegraut) */}
+      {onOpenPython && pythonState !== 'absent' && (
+        <button
+          type="button"
+          onClick={onOpenPython}
+          disabled={!activeDiagram || pythonState === 'locked'}
+          title={
+            pythonState === 'locked'
+              ? isDe
+                ? 'Im Prüfungsmodus gesperrt'
+                : 'Locked in Exam Mode'
+              : t.menu.exportPython
+          }
+          className="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 disabled:opacity-35 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
+        >
+          <Code2 className="w-4 h-4" />
+          <span className="hidden md:inline">{isDe ? 'In Python umwandeln' : 'To Python'}</span>
         </button>
       )}
 

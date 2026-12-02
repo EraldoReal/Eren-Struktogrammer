@@ -371,12 +371,6 @@ export const App: React.FC = () => {
             setHelpTab('elements');
             setHelpOpen(true);
             break;
-          case 'help-download':
-            if (!IS_EXAM_EDITION) {
-              setHelpTab('download');
-              setHelpOpen(true);
-            }
-            break;
           case 'help-update':
             if (!IS_EXAM_EDITION) setUpdateOpen(true);
             break;
@@ -771,6 +765,7 @@ export const App: React.FC = () => {
           onOpenPrint={() => setPrintOpen(true)}
           operatorsOpen={operatorsOpen}
           onToggleOperators={() => setOperatorsOpen((v) => !v)}
+          onOpenPython={IS_EXAM_EDITION ? undefined : () => setPythonExportOpen(true)}
           onNotify={showToast}
         />
       </div>

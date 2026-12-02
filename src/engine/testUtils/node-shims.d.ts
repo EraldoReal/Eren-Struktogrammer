@@ -11,3 +11,7 @@ declare module 'node:child_process' {
     },
   ): { status: number | null; stdout: string; stderr: string };
 }
+
+declare module 'node:fs' {
+  export function readFileSync(path: URL | string, encoding: 'utf8'): string;
+}

@@ -1,11 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Check, CheckCircle2, Code2, Copy, Download, FileCode2, Sparkles, X } from 'lucide-react';
+import { AlertTriangle, Check, CheckCircle2, Code2, Copy, Download, X } from 'lucide-react';
+import { PythonConsole } from './PythonConsole.tsx';
 import {
-  PYTHON_OPERATOR_EXAMPLE_DIAGRAM,
   convertDiagramToPythonDetailed,
   convertProjectToPythonDetailed,
   diagramNeedsFunction,
-  translateSequenceLine,
   type PythonExportResult,
   type SwitchPythonStyle,
 } from '../engine/pythonExport.ts';
@@ -17,54 +16,6 @@ export interface PythonExportModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
-
-const OPERATOR_EXAMPLES: { operator: string; labelDe: string; labelEn: string }[] = [
-  {
-    operator: 'Deklaration: alter als Ganzzahl',
-    labelDe: 'Variable deklarieren',
-    labelEn: 'Declare variable',
-  },
-  {
-    operator: 'Deklaration und Initialisierung: anzahl als Ganzzahl = 0',
-    labelDe: 'Deklaration & Startwert',
-    labelEn: 'Declare & initialize',
-  },
-  {
-    operator: 'Zuweisung: qm = laenge * breite',
-    labelDe: 'Zuweisung',
-    labelEn: 'Assignment',
-  },
-  {
-    operator: 'Einlesen: betrag als Dezimalzahl',
-    labelDe: 'Eingabe mit Typ',
-    labelEn: 'Typed input',
-  },
-  {
-    operator: 'Ausgabe: "Fläche: " + qm + " m²"',
-    labelDe: 'Ausgabe mit Text & Zahl',
-    labelEn: 'Output text & number',
-  },
-  {
-    operator: 'Deklaration und Initialisierung: personen = ["Sven", "Tina"]',
-    labelDe: 'Array anlegen',
-    labelEn: 'Initialize array',
-  },
-  {
-    operator: 'Deklaration und Initialisierung: laenge = Anzahl der Elemente des Arrays personen',
-    labelDe: 'Array-Länge',
-    labelEn: 'Array length',
-  },
-  {
-    operator: 'Aufruf: einzahlen(betrag)',
-    labelDe: 'Unterprogramm aufrufen',
-    labelEn: 'Call subroutine',
-  },
-  {
-    operator: 'Rückgabe: strecke',
-    labelDe: 'Rückgabewert',
-    labelEn: 'Return value',
-  },
-];
 
 interface ConversionStatusProps {
   warnings: PythonExportResult['warnings'];
@@ -161,11 +112,19 @@ function highlightLine(line: string, isDark: boolean): React.ReactNode[] {
   return out;
 }
 
-const CodePanel: React.FC<{ code: string; fileName: string; isDark: boolean }> = ({ code, fileName, isDark }) => {
+interface CodePanelProps {
+  code: string;
+  fileName: string;
+  isDark: boolean;
+  /** Line (1-based) that raised an error when the program was run. */
+  errorLine: number | null;
+}
+
+const CodePanel: React.FC<CodePanelProps> = ({ code, fileName, isDark, errorLine }) => {
   const lines = code.split('\n');
   return (
     <div
-      className={`rounded-lg border overflow-hidden ${
+      className={`flex-[3] min-h-[12rem] flex flex-col rounded-lg border overflow-hidden ${
         isDark ? 'border-slate-700 bg-slate-950 text-slate-100' : 'border-slate-300 bg-slate-50 text-slate-900'
       }`}
     >
@@ -177,10 +136,13 @@ const CodePanel: React.FC<{ code: string; fileName: string; isDark: boolean }> =
         <span>{fileName}</span>
         <span>Python 3 · {lines.length}</span>
       </div>
-      <pre className="py-3 text-[14px] leading-[1.65] font-mono overflow-auto select-text max-h-[52vh] min-h-[16rem]">
+      <pre className="flex-1 min-h-0 py-3 text-[15px] leading-[1.65] font-mono overflow-auto select-text">
         <code className="block min-w-max">
           {lines.map((line, i) => (
-            <div key={i} className="flex">
+            <div
+              key={i}
+              className={`flex ${errorLine === i + 1 ? (isDark ? 'bg-red-950/70' : 'bg-red-100') : ''}`}
+            >
               <span
                 className={`w-12 shrink-0 pr-4 text-right select-none ${isDark ? 'text-slate-600' : 'text-slate-400'}`}
               >
@@ -218,7 +180,7 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
   // A diagram with parameters or a "Rückgabe" is only valid Python as a function.
   const needsFunction = activeDiagram ? diagramNeedsFunction(activeDiagram) : false;
 
-  const [tab, setTab] = useState<'code' | 'example'>('code');
+  const [errorLine, setErrorLine] = useState<number | null>(null);
   const [scope, setScope] = useState<'diagram' | 'project'>('diagram');
   const [asFunction, setAsFunction] = useState<boolean>(false);
   const [switchStyle, setSwitchStyle] = useState<SwitchPythonStyle>('if');
@@ -275,22 +237,11 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
   const pythonCode = result.code;
   const warnings = result.warnings;
 
-  const examplePythonCode = useMemo(
-    () =>
-      convertDiagramToPythonDetailed(PYTHON_OPERATOR_EXAMPLE_DIAGRAM, {
-        asFunction: false,
-        switchStyle: 'if',
-      }).code,
-    [],
-  );
-
   if (!isOpen || examMode) return null;
-
-  const displayedCode = tab === 'code' ? pythonCode : examplePythonCode;
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(displayedCode);
+      await navigator.clipboard.writeText(pythonCode);
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -308,10 +259,9 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
       : fileBaseName(activeDiagram?.name ?? '', 'struktogramm');
 
   const handleSavePy = async () => {
-    const cleanName = tab === 'example' ? 'operatoren-beispiel' : exportBaseName;
-    await getPlatformAdapter().saveFileDialog(displayedCode, {
+    await getPlatformAdapter().saveFileDialog(pythonCode, {
       title: isDe ? 'Als Python-Datei speichern' : 'Save as Python file',
-      defaultName: `${cleanName}.py`,
+      defaultName: `${exportBaseName}.py`,
       filters: [{ name: 'Python', extensions: ['py'] }],
       mimeType: 'text/x-python;charset=utf-8',
     });
@@ -335,7 +285,7 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
         role="dialog"
         aria-modal="true"
         aria-label={isDe ? 'In Python-Code umwandeln' : 'Convert to Python Code'}
-        className={`w-full max-w-5xl rounded-xl border shadow-2xl overflow-hidden flex flex-col max-h-[92vh] ${shellCls}`}
+        className={`w-[96vw] max-w-[1500px] h-[94vh] rounded-xl border shadow-2xl overflow-hidden flex flex-col ${shellCls}`}
       >
         {/* Header */}
         <div className={`flex items-center justify-between px-5 py-3.5 border-b ${subBarCls}`}>
@@ -363,169 +313,85 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
           </button>
         </div>
 
-        {/* Tabs & Options Bar */}
+        {/* Options Bar */}
         <div
-          className={`flex flex-wrap items-center justify-between gap-3 px-5 py-2.5 border-b text-xs ${
+          className={`flex flex-wrap items-center justify-end gap-3 px-5 py-2.5 border-b text-xs ${
             isDark ? 'border-slate-800 bg-slate-950/50' : 'border-slate-200 bg-white'
           }`}
         >
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setTab('code')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition-colors cursor-pointer ${
-                tab === 'code'
-                  ? 'bg-blue-600 text-white'
-                  : isDark
-                    ? 'text-slate-300 hover:bg-slate-800'
-                    : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              <FileCode2 className="w-3.5 h-3.5" />
-              {isDe ? 'Mein Python-Code' : 'My Python Code'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab('example')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium transition-colors cursor-pointer ${
-                tab === 'example'
-                  ? 'bg-blue-600 text-white'
-                  : isDark
-                    ? 'text-slate-300 hover:bg-slate-800'
-                    : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              {isDe ? 'Beispiel & Operatoren' : 'Example & Operators'}
-            </button>
-          </div>
-
-          {tab === 'code' && (
-            <div className="flex flex-wrap items-center gap-3 text-[11px]">
-              {hasMultipleDiagrams && (
-                <div
-                  className={`inline-flex rounded-md border p-0.5 ${
-                    isDark ? 'border-slate-700 bg-slate-800/60' : 'border-slate-300 bg-slate-100'
+          <div className="flex flex-wrap items-center gap-3 text-[11px]">
+            {hasMultipleDiagrams && (
+              <div
+                className={`inline-flex rounded-md border p-0.5 ${
+                  isDark ? 'border-slate-700 bg-slate-800/60' : 'border-slate-300 bg-slate-100'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => setScope('diagram')}
+                  className={`px-2 py-0.5 rounded cursor-pointer ${
+                    scope === 'diagram'
+                      ? isDark
+                        ? 'bg-slate-700 text-white font-medium'
+                        : 'bg-white text-slate-900 shadow-2xs font-medium'
+                      : 'text-slate-500'
                   }`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => setScope('diagram')}
-                    className={`px-2 py-0.5 rounded cursor-pointer ${
-                      scope === 'diagram'
-                        ? isDark
-                          ? 'bg-slate-700 text-white font-medium'
-                          : 'bg-white text-slate-900 shadow-2xs font-medium'
-                        : 'text-slate-500'
-                    }`}
-                  >
-                    {isDe ? 'Aktuelles Diagramm' : 'Active Diagram'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setScope('project')}
-                    className={`px-2 py-0.5 rounded cursor-pointer ${
-                      scope === 'project'
-                        ? isDark
-                          ? 'bg-slate-700 text-white font-medium'
-                          : 'bg-white text-slate-900 shadow-2xs font-medium'
-                        : 'text-slate-500'
-                    }`}
-                  >
-                    {isDe ? 'Ganzes Projekt' : 'Entire Project'}
-                  </button>
-                </div>
-              )}
+                  {isDe ? 'Aktuelles Diagramm' : 'Active Diagram'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setScope('project')}
+                  className={`px-2 py-0.5 rounded cursor-pointer ${
+                    scope === 'project'
+                      ? isDark
+                        ? 'bg-slate-700 text-white font-medium'
+                        : 'bg-white text-slate-900 shadow-2xs font-medium'
+                      : 'text-slate-500'
+                  }`}
+                >
+                  {isDe ? 'Ganzes Projekt' : 'Entire Project'}
+                </button>
+              </div>
+            )}
 
-              <label
-                className={`inline-flex items-center gap-1.5 select-none ${needsFunction ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'}`}
-                title={
-                  needsFunction
-                    ? isDe
-                      ? 'Dieses Struktogramm hat Parameter oder eine Rückgabe – in Python geht das nur als Funktion.'
-                      : 'This structogram has parameters or a return value – in Python that requires a function.'
-                    : undefined
-                }
-              >
-                <input
-                  type="checkbox"
-                  checked={asFunction || needsFunction}
-                  disabled={needsFunction}
-                  onChange={(e) => setAsFunction(e.target.checked)}
-                  className="rounded border-slate-300 text-blue-600"
-                />
-                <span>{isDe ? 'Als Funktion (def)' : 'As function (def)'}</span>
-              </label>
+            <label
+              className={`inline-flex items-center gap-1.5 select-none ${needsFunction ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'}`}
+              title={
+                needsFunction
+                  ? isDe
+                    ? 'Dieses Struktogramm hat Parameter oder eine Rückgabe – in Python geht das nur als Funktion.'
+                    : 'This structogram has parameters or a return value – in Python that requires a function.'
+                  : undefined
+              }
+            >
+              <input
+                type="checkbox"
+                checked={asFunction || needsFunction}
+                disabled={needsFunction}
+                onChange={(e) => setAsFunction(e.target.checked)}
+                className="rounded border-slate-300 text-blue-600"
+              />
+              <span>{isDe ? 'Als Funktion (def)' : 'As function (def)'}</span>
+            </label>
 
-              <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={switchStyle === 'match'}
-                  onChange={(e) => setSwitchStyle(e.target.checked ? 'match' : 'if')}
-                  className="rounded border-slate-300 text-blue-600"
-                />
-                <span>match / case (3.10+)</span>
-              </label>
-            </div>
-          )}
+            <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={switchStyle === 'match'}
+                onChange={(e) => setSwitchStyle(e.target.checked ? 'match' : 'if')}
+                className="rounded border-slate-300 text-blue-600"
+              />
+              <span>match / case (3.10+)</span>
+            </label>
+          </div>
         </div>
 
-        {/* Body */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-4">
-          {tab === 'code' ? (
-            <>
-            <CodePanel code={pythonCode} fileName={`${exportBaseName}.py`} isDark={isDark} />
-            <ConversionStatus warnings={warnings} isDe={isDe} isDark={isDark} />
-            </>
-          ) : (
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  {isDe
-                    ? 'Direkte Zuordnung: Schul-Operatoren → Python'
-                    : 'Direct Mapping: Operators → Python'}
-                </h3>
-                <div
-                  className={`rounded-lg border divide-y text-xs overflow-hidden ${
-                    isDark
-                      ? 'border-slate-800 divide-slate-800'
-                      : 'border-slate-200 divide-slate-200'
-                  }`}
-                >
-                  {OPERATOR_EXAMPLES.map((row) => {
-                    const py = translateSequenceLine(row.operator).join('\n');
-                    return (
-                      <div
-                        key={row.operator}
-                        className="grid grid-cols-1 md:grid-cols-2 gap-2 px-3 py-2 items-center"
-                      >
-                        <div className="space-y-0.5">
-                          <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                            {isDe ? row.labelDe : row.labelEn}
-                          </div>
-                          <div className="font-mono text-[11px] text-slate-700 dark:text-slate-200">
-                            {row.operator}
-                          </div>
-                        </div>
-                        <div className={`font-mono text-xs px-2.5 py-1.5 rounded overflow-x-auto ${isDark ? 'bg-slate-950 text-emerald-300' : 'bg-slate-100 text-emerald-800'}`}>
-                          {py}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  {isDe
-                    ? 'Komplettes Beispiel-Programm (aus Operatoren generiert)'
-                    : 'Complete Example Program (generated from operators)'}
-                </h3>
-                <CodePanel code={examplePythonCode} fileName="notenAuswerten.py" isDark={isDark} />
-              </div>
-            </div>
-          )}
+        {/* Body: code on top, console below */}
+        <div className="flex-1 min-h-0 overflow-y-auto p-5 flex flex-col gap-3">
+          <CodePanel code={pythonCode} fileName={`${exportBaseName}.py`} isDark={isDark} errorLine={errorLine} />
+          <ConversionStatus warnings={warnings} isDe={isDe} isDark={isDark} />
+          <PythonConsole code={pythonCode} isDe={isDe} isDark={isDark} onErrorLine={setErrorLine} />
         </div>
 
         {/* Footer */}

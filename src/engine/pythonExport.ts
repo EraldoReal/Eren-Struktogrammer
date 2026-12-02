@@ -217,6 +217,8 @@ interface ParsedType {
   base: BaseType;
   elem: BaseType;
   size?: string;
+  /** All dimensions of a multi-dimensional array ("Ganzzahl[3][4]"). */
+  sizes?: string[];
   label: string;
 }
 
@@ -224,6 +226,7 @@ interface Ctx {
   diagram: string;
   lang: 'de' | 'en';
   types: Map<string, BaseType>;
+  declaredInt: Set<string>; // variables / arrays explicitly declared as "Ganzzahl"
   elemTypes: Map<string, BaseType>;
   growable: Set<string>;
   funcs: Map<string, string>; // lower-case structogram name -> python name
@@ -246,6 +249,7 @@ function newCtx(
     diagram,
     lang,
     types: new Map(),
+    declaredInt: new Set(),
     elemTypes: new Map(),
     growable: new Set(),
     funcs,
@@ -346,6 +350,38 @@ function prePass(chunk: string, ctx: Ctx | null): string {
   rep('(?:ist\\s+)?kleiner\\s+als', '<');
   rep('(?:ist\\s+)?ungleich', '!=');
   rep('ist\\s+gleich(?:\\s+wie)?', '==');
+  // "x ist durch 3 teilbar", "x ist gerade" – only when the left side is clearly one operand
+  const operand = `(?:\\d+|${IDENT}(?:\\[[^\\[\\]]*\\])*)`;
+  const start = `(^\\s*|\\(\\s*|(?<![\\p{L}\\p{Nd}_])(?:und|oder|and|or|nicht|not)\\s+)`;
+  const end = `(?=\\s*$|\\s*\\)|\\s+(?:und|oder|and|or|dann)(?![\\p{L}\\p{Nd}_]))`;
+  const divisible = (re: string, divisor: (m: string[]) => string) => {
+    c = c.replace(new RegExp(`${start}(${operand})\\s+${re}${end}`, 'giu'), (...m: string[]) =>
+      `${m[1]}${m[2]} % ${divisor(m)} ${m[3] ? '!=' : '=='} 0`,
+    );
+  };
+  divisible(`(?:ist\\s+)?(nicht\\s+)?(?:(?:ohne\\s+rest\\s+)?durch\\s+(${operand})\\s+teilbar)`, (m) => m[4]);
+  divisible(`(?:ist\\s+)?(nicht\\s+)?teilbar\\s+durch\\s+(${operand})`, (m) => m[4]);
+  c = c.replace(new RegExp(`${start}(${operand})\\s+ist\\s+(nicht\\s+)?(gerade|ungerade)${end}`, 'giu'), (...m: string[]) =>
+    `${m[1]}${m[2]} % 2 ${Boolean(m[3]) !== (m[4].toLowerCase() === 'ungerade') ? '!=' : '=='} 0`,
+  );
+  // "Zufallszahl zwischen 1 und 6"
+  c = c.replace(
+    new RegExp(`${LB}(?:eine\\s+)?zufallszahl\\s+(?:zwischen|von)\\s+(-?[\\p{L}\\p{Nd}_]+)\\s+(?:und|bis)\\s+(-?[\\p{L}\\p{Nd}_]+)`, 'giu'),
+    'zufallszahl($1, $2)',
+  );
+  // Java spellings of maths, string and list methods
+  c = c.replace(/(?<![\p{L}\p{Nd}_.])Math\s*\.\s*(sqrt|floor|ceil|PI)(?![\p{L}\p{Nd}_])/gu, (_, f: string) => {
+    ctx?.imports.add('math');
+    return `math.${f === 'PI' ? 'pi' : f}`;
+  });
+  c = c.replace(/(?<![\p{L}\p{Nd}_.])Math\s*\.\s*random\s*\(\s*\)/gu, () => {
+    ctx?.imports.add('random');
+    return 'random.random()';
+  });
+  c = c.replace(/(?<![\p{L}\p{Nd}_.])Math\s*\.\s*(abs|max|min|round|pow)(?=\s*\()/gu, '$1');
+  c = c.replace(/\.\s*charAt\s*\(((?:[^()]|\([^()]*\))+)\)/gu, '[$1]');
+  c = c.replace(/\.\s*equals\s*(?=\()/gu, ' == ');
+  c = c.replace(/\.\s*toUpperCase(?=\s*\()/gu, '.upper').replace(/\.\s*toLowerCase(?=\s*\()/gu, '.lower');
   // structogram names containing spaces: "Daten einlesen(" -> Daten_einlesen(
   if (ctx) {
     for (const [lower, py] of ctx.funcs) {
@@ -432,6 +468,28 @@ function nextSignificant(toks: SrcTok[], idx: number): SrcTok | undefined {
   return undefined;
 }
 
+/** Number of arguments of the call whose name is at `idx`. */
+function argumentCount(toks: SrcTok[], idx: number): number {
+  let depth = 0;
+  let commas = 0;
+  let empty = true;
+  for (let j = idx + 1; j < toks.length; j++) {
+    const { k, v } = toks[j];
+    if (k === 'ws') continue;
+    if (k === 'op' && '([{'.includes(v)) depth += 1;
+    else if (k === 'op' && ')]}'.includes(v)) {
+      depth -= 1;
+      if (depth === 0) break;
+    } else {
+      if (k === 'op' && v === ',' && depth === 1) commas += 1;
+      empty = false;
+      continue;
+    }
+    if (depth > 1) empty = false;
+  }
+  return empty ? 0 : commas + 1;
+}
+
 export interface TranslateOptions {
   /** Treat a single "=" as comparison ("==") – for conditions. */
   conditionMode?: boolean;
@@ -444,6 +502,7 @@ function translateWithCtx(expr: string, opts: TranslateOptions, ctx: Ctx | null)
   const pre = mapOutsideStrings(expr.trim(), (chunk) => prePass(chunk, ctx));
   const toks = lexSource(pre);
   const out: string[] = [];
+  const brackets: boolean[] = []; // open brackets; true = subscript "name[…]"
 
   toks.forEach((tok, idx) => {
     switch (tok.k) {
@@ -491,6 +550,14 @@ function translateWithCtx(expr: string, opts: TranslateOptions, ctx: Ctx | null)
             return;
           }
         }
+        // list.add(x) / list.push(x) on a variable known to be a list
+        if (afterDot && isCall && ctx && (lower === 'add' || lower === 'push')) {
+          const [owner] = toks.slice(0, idx).filter((t) => t.k !== 'ws').slice(-2);
+          if (owner?.k === 'name' && (ctx.types.get(owner.v) === 'array' || ctx.growable.has(owner.v)) && argumentCount(toks, idx) === 1) {
+            out.push('append');
+            return;
+          }
+        }
         if (afterDot || (next?.k === 'op' && next.v === '.' && ['math', 'random'].includes(tok.v))) {
           out.push(tok.v);
           return;
@@ -508,6 +575,20 @@ function translateWithCtx(expr: string, opts: TranslateOptions, ctx: Ctx | null)
       }
       case 'op': {
         const v = tok.v;
+        if (v === '(' || v === '{') brackets.push(false);
+        else if (v === '[') {
+          let j = idx - 1;
+          while (j >= 0 && toks[j].k === 'ws') j -= 1;
+          const before = toks[j];
+          brackets.push(
+            Boolean(before) &&
+              ((before.k === 'name' && !WORD_OPS[before.v.toLowerCase()]) || before.v === ']' || before.v === ')'),
+          );
+        } else if (v === ')' || v === ']' || v === '}') brackets.pop();
+        else if (v === ',' && brackets[brackets.length - 1] && nextSignificant(toks, idx)?.v !== ']') {
+          out.push('][');
+          return;
+        }
         if (v === '=' || v === ':=' || v === '←') out.push(cond ? '==' : '=');
         else if (v === '<-') out.push('< -');
         else if (v === '<>' || v === '≠') out.push('!=');
@@ -528,7 +609,7 @@ function translateWithCtx(expr: string, opts: TranslateOptions, ctx: Ctx | null)
     }
   });
 
-  return out.join('').replace(/\s{2,}/g, ' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').trim();
+  return out.join('').replace(/\s{2,}/g, ' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').replace(/\s*\]\[\s*/g, '][').trim();
 }
 
 /**
@@ -640,13 +721,30 @@ function parseTypeText(typeText: string): ParsedType {
   const paren = label.match(/\(\s*([^)\s]+)\s*\)/);
   if (isArray) size = bracket?.[1] ?? wordSize?.[1] ?? withElems?.[1] ?? paren?.[1];
   const scalar = scalarOf(lower.replace(/array|liste|list|feld/gu, ' '));
-  return { base: isArray ? 'array' : scalar, elem: scalar, size, label };
+  const sizes = [...label.matchAll(/\[([^[\]]*)\]/g)].flatMap((m) => m[1].split(',')).map((d) => d.trim());
+  return {
+    base: isArray ? 'array' : scalar,
+    elem: scalar,
+    size,
+    sizes: sizes.length > 1 && sizes.every(Boolean) ? sizes : undefined,
+    label,
+  };
 }
 
 function defaultValue(t: ParsedType, ctx: Ctx): string {
   const scalarDefault = (b: BaseType): string =>
     b === 'int' ? '0' : b === 'float' ? '0.0' : b === 'str' ? '""' : b === 'bool' ? 'False' : 'None';
   if (t.base === 'array') {
+    if (t.sizes) {
+      const sizes = t.sizes.map((d) => pyExpr(d, ctx));
+      if (sizes.every((d): d is string => d !== null)) {
+        // one independent list per row ("[[0] * 3] * 3" would repeat the same row)
+        const inner = sizes[sizes.length - 1];
+        let nested = `[${scalarDefault(t.elem)}] * ${/^[\p{L}\p{Nd}_]+$/u.test(inner) ? inner : `(${inner})`}`;
+        for (let k = sizes.length - 2; k >= 0; k--) nested = `[${nested} for _ in range(${sizes[k]})]`;
+        return nested; // every part was validated above (the validator knows no comprehensions)
+      }
+    }
     if (t.size) {
       const size = pyExpr(t.size, ctx);
       const atomic = size && /^(?:\d+|[\p{L}_][\p{L}\p{Nd}_]*)$/u.test(size) ? size : size ? `(${size})` : null;
@@ -666,7 +764,7 @@ interface TypedTarget {
 }
 
 const JAVA_TYPE_RE = new RegExp(
-  `^(${TYPE_WORDS})(\\s*\\[\\s*[^\\]]*\\s*\\])?\\s+(${IDENT}(?:\\s*,\\s*${IDENT})*)$`,
+  `^(${TYPE_WORDS})((?:\\s*\\[\\s*[^\\]]*\\s*\\])*)\\s+(${IDENT}(?:\\s*,\\s*${IDENT})*)$`,
   'iu',
 );
 
@@ -701,6 +799,10 @@ function parseTypedTarget(lhs: string, ctx: Ctx): TypedTarget | null {
 function rememberType(ctx: Ctx, name: string, type: ParsedType | undefined): void {
   if (!type || !IDENT_RE.test(name)) return;
   if (type.base !== 'unknown') ctx.types.set(name, type.base);
+  const wholeNumbers = (type.base === 'int' || (type.base === 'array' && type.elem === 'int')) &&
+    /ganzzahl|ganze\s*zahl|integer|\bint\b|\blong\b|\bshort\b|\bbyte\b/iu.test(type.label);
+  if (wholeNumbers) ctx.declaredInt.add(name);
+  else if (type.base !== 'unknown') ctx.declaredInt.delete(name);
   if (type.base === 'array') {
     if (type.elem !== 'unknown') ctx.elemTypes.set(name, type.elem);
     if (!type.size) ctx.growable.add(name);
@@ -806,8 +908,8 @@ function inferTypeUncached(name: string, ctx: Ctx): BaseType {
   return 'unknown';
 }
 
-function inputCall(target: string, base: BaseType): string {
-  const prompt = JSON.stringify(`${target}: `);
+function inputCall(target: string, base: BaseType, text?: string): string {
+  const prompt = text ?? JSON.stringify(`${target}: `);
   const raw = `input(${prompt})`;
   if (base === 'int') return `int(${raw})`;
   if (base === 'float') return `float(${raw})`;
@@ -873,7 +975,14 @@ function buildPrint(bodyRaw: string, ctx: Ctx): string | null {
 
 function emitInput(targetText: string, ctx: Ctx): StmtResult {
   const results: string[] = [];
+  let prompt: string | undefined;
   for (const piece of splitTopLevel(targetText, ',')) {
+    // 'Einlesen: "Gib eine Zahl ein", x' – the text becomes the prompt of the next variable
+    const text = piece.trim();
+    if (prompt === undefined && stringEnd(text, 0) === text.length && text.length > 1) {
+      prompt = toPythonString(text);
+      continue;
+    }
     const typed = parseTypedTarget(piece, ctx);
     if (!typed || typed.names.length !== 1) return null;
     const name = typed.names[0];
@@ -883,9 +992,20 @@ function emitInput(targetText: string, ctx: Ctx): StmtResult {
     if (IDENT_RE.test(name) && !ctx.types.has(name) && base !== 'unknown' && base !== 'array') {
       ctx.types.set(name, base);
     }
-    results.push(...assignLines(name, inputCall(name, base === 'array' ? 'unknown' : base), ctx));
+    results.push(...assignLines(name, inputCall(name, base === 'array' ? 'unknown' : base, prompt), ctx));
+    prompt = undefined;
   }
-  return results;
+  return prompt === undefined && results.length > 0 ? results : null;
+}
+
+/** Java semantics: dividing into a variable declared as "Ganzzahl" drops the fraction. */
+function truncatesDivision(target: string, value: string, op: string, ctx: Ctx): boolean {
+  const m = target.match(new RegExp(`^(${IDENT})\\s*(\\[.*\\])?$`, 'u'));
+  if (!m || !ctx.declaredInt.has(m[1])) return false;
+  // a whole array is only affected element by element
+  if (!m[2] && ctx.types.get(m[1]) === 'array') return false;
+  if (op === '/=') return true;
+  return op === '=' && !/^int\(/.test(value) && Boolean(lexPython(value)?.some((t) => t.k === 'op' && t.v === '/'));
 }
 
 /** `target = value`; appends instead for growable arrays when index == len. */
@@ -983,8 +1103,18 @@ function translateAssignment(body: string, ctx: Ctx, declMode: boolean): StmtRes
     const rhsRaw = assigned.rhs.trim();
     if (!rhsRaw) return null;
 
+    // Java: "int[] a = new int[5]"
+    const javaNew = rhsRaw.match(new RegExp(`^new\\s+((?:${TYPE_WORDS})(?:\\s*\\[[^\\]]*\\])+)$`, 'iu'));
+    if (javaNew && assigned.op === '=' && typed.names.length === 1) {
+      const created = parseTypeText(javaNew[1]);
+      rememberType(ctx, typed.names[0], created);
+      return assignLines(typed.target, defaultValue(created, ctx), ctx);
+    }
+
     // x = Einlesen / x = eingabe()
-    if (INPUT_RHS_RE.test(rhsRaw) && typed.names.length === 1 && assigned.op === '=') {
+    // (a structogram of the same name wins: "x = lies()" then calls it)
+    const ownFunction = ctx.funcs.has(rhsRaw.replace(/\s*\(.*$/s, '').toLowerCase());
+    if (!ownFunction && INPUT_RHS_RE.test(rhsRaw) && typed.names.length === 1 && assigned.op === '=') {
       if (typed.type) rememberType(ctx, typed.names[0], typed.type);
       const base = typed.type?.base ?? inferType(typed.names[0], ctx);
       return assignLines(typed.target, inputCall(typed.names[0], base === 'array' ? 'unknown' : base), ctx);
@@ -1002,6 +1132,11 @@ function translateAssignment(body: string, ctx: Ctx, declMode: boolean): StmtRes
     }
     if (typed.type && typed.type.base === 'array' && /^\[\s*\]$/.test(value) && typed.names.length === 1) {
       ctx.growable.add(typed.names[0]);
+    }
+    if (typed.names.length === 1 && truncatesDivision(typed.target, value, assigned.op, ctx)) {
+      const divided = assigned.op === '/=' ? `${typed.target} / ${operandOf(value)}` : value;
+      const whole = `int(${divided})`;
+      if (isValidSingleExpression(whole)) return assignLines(typed.target, whole, ctx);
     }
     return assignLines(typed.target, value, ctx, assigned.op);
   }
@@ -1066,6 +1201,42 @@ function translateStatement(rawStmt: string, ctx: Ctx, inSubroutine = false): St
     return [TODO(ctx, line)];
   }
   if (/^(?:ende|end|stopp?|programmende|ende\s+des\s+programms)$/i.test(line)) return [];
+
+  // a structogram of that name wins over keywords such as "ausgabe(...)" or "drucke(...)"
+  const leadingCall = line.match(/^([\p{L}_][\p{L}\p{Nd}_]*)\s*\(.*\)$/u);
+  if (leadingCall && ctx.funcs.has(leadingCall[1].toLowerCase())) {
+    const own = translateCall(line, ctx, inSubroutine);
+    if (own) return own;
+  }
+
+  // Java: System.out.println(...) / System.out.print(...)
+  const javaOut = line.match(/^system\s*\.\s*out\s*\.\s*print(ln)?\s*\((.*)\)$/i);
+  if (javaOut) {
+    const printed = javaOut[2].trim() ? buildPrint(javaOut[2], ctx) : 'print()';
+    if (!printed || javaOut[1]) return printed ? [printed] : null;
+    const open = printed.slice(0, -1);
+    return [`${open}${open.endsWith('(') ? '' : ', '}end="")`];
+  }
+
+  // "Setze x auf 5", "Weise x den Wert 5 zu"
+  const setTo =
+    line.match(/^setze\s+(.+?)\s+(?:auf(?:\s+den\s+wert)?|gleich)\s+(.+)$/iu) ??
+    line.match(/^weise\s+(.+?)\s+den\s+wert\s+(.+?)\s+zu$/iu);
+  if (setTo) return translateAssignment(`${setTo[1]} = ${setTo[2]}`, ctx, false);
+
+  // "Füge 4 zu liste hinzu", "Füge x an die Liste namen an"
+  const addTo = line.match(
+    new RegExp(
+      `^(?:füge|fuege)\\s+(.+?)\\s+(?:zu|zur|an|in)\\s+(?:(?:der|die|das|dem|den)\\s+)?(?:(?:liste|array|feld)\\s+)?(${IDENT})\\s+(?:hinzu|an|ein)$`,
+      'iu',
+    ),
+  );
+  if (addTo) {
+    const item = valueExpr(addTo[1], ctx);
+    const list = translateWithCtx(addTo[2], {}, ctx);
+    const appended = `${list}.append(${item})`;
+    return item && isValidCallStatement(appended) ? [appended] : null;
+  }
 
   // "Keyword: body"
   const kw = line.match(KW_PREFIX_RE);
@@ -1615,7 +1786,14 @@ function emitFor(node: Extract<DiagramNode, { type: 'for' }>, ctx: Ctx, opts: Re
     }
     const stop = inclusiveStop(spec.end, negative);
     const range = spec.step === '1' ? `range(${spec.start}, ${stop})` : `range(${spec.start}, ${stop}, ${spec.step})`;
-    return [`for ${spec.variable} in ${range}:`, ...loopBody()];
+    // keep the semantics, but point out a loop that can never run ("von 10 bis 1" without a step)
+    const neverRuns = spec.step === '1' && /^-?\d+$/.test(spec.start) && /^-?\d+$/.test(spec.end) && Number(spec.start) > Number(spec.end);
+    const hint = neverRuns
+      ? ctx.lang === 'de'
+        ? '  # läuft nie: zum Abwärtszählen Schrittweite -1 angeben'
+        : '  # never runs: add step -1 to count down'
+      : '';
+    return [`for ${spec.variable} in ${range}:${hint}`, ...loopBody()];
   }
 
   // Variant 1 ("solange")

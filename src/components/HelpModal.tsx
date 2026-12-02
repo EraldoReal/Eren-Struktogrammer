@@ -15,6 +15,7 @@ import { useEditorStore } from '../store/editorStore';
 import { getTranslations } from '../store/i18n';
 import { IS_EXAM_EDITION } from '../config/edition';
 
+import { getPlatformAdapter } from '../platform/adapter';
 import { DownloadNoticeModal, type DownloadPlatform } from './DownloadNoticeModal';
 
 export type HelpTab = 'elements' | 'insertion' | 'shortcuts' | 'download' | 'imprint';
@@ -147,12 +148,14 @@ export const HelpModal: React.FC<HelpModalProps> = ({
   const [tab, setTab] = useState<HelpTab>(initialTab);
   const [selectedType, setSelectedType] = useState<NodeType>('sequence');
   const [downloadModal, setDownloadModal] = useState<DownloadPlatform | null>(null);
+  // No installer downloads inside the desktop app or the Exam Edition.
+  const showDownload = !IS_EXAM_EDITION && !getPlatformAdapter().isDesktop;
 
   useEffect(() => {
     if (isOpen) {
-      setTab(IS_EXAM_EDITION && initialTab === 'download' ? 'elements' : initialTab);
+      setTab(!showDownload && initialTab === 'download' ? 'elements' : initialTab);
     }
-  }, [isOpen, initialTab]);
+  }, [isOpen, initialTab, showDownload]);
 
   if (!isOpen) return null;
 
@@ -275,7 +278,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({
             <Keyboard className="w-4 h-4" />
             {t.dialogs.shortcutsTitle}
           </button>
-          {!IS_EXAM_EDITION && (
+          {showDownload && (
             <button
               type="button"
               onClick={() => setTab('download')}

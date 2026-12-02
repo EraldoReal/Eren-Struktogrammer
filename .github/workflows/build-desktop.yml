@@ -60,6 +60,26 @@ jobs:
           prerelease: false
           args: ${{ matrix.args }}
 
+  # Version-free copies of the standard installers, so that the website can link to
+  # releases/latest/download/<name> (see src/config/downloads.ts).
+  stable-names:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Upload version-free installer names
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir installers && cd installers
+          gh release download "${{ github.ref_name }}" --pattern '*_universal.dmg' --pattern '*_x64-setup.exe'
+          cp ./*_universal.dmg Eren-Struktogrammer-macOS.dmg
+          cp ./*_x64-setup.exe Eren-Struktogrammer-Windows.exe
+          gh release upload "${{ github.ref_name }}" Eren-Struktogrammer-macOS.dmg Eren-Struktogrammer-Windows.exe --clobber
+
   build-exam:
     needs: build
     strategy:

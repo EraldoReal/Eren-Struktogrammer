@@ -26,6 +26,7 @@
 │   │   ├── autocomplete.ts           # Phasen-Analyse & Vorschläge (Op, Typ, Param, Var, Loop, Func)
 │   │   ├── variableCheck.ts          # Live-Check für undeklarierte / unbekannte Variablen
 │   │   ├── pythonExport.ts           # Struktogramm → Python-3-Umwandler (inkl. Operatoren-Mapping)
+│   │   ├── pythonRun/                # Python ausführen: runner.py, Web Worker (Pyodide), Konsolen-Steuerung
 │   │   └── pythonSyntax.ts           # Eingebauter Python-Syntax-Validator (gegen CPython geprüft)
 │   ├── store/
 │   │   ├── editorStore.ts            # Zentraler Zustand-Store, History, Settings-Persistenz
