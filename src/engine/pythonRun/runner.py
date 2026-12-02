@@ -4,6 +4,11 @@
 that (directly or indirectly) calls ``input`` is turned into a coroutine and its calls are
 awaited. Programs without ``input`` are executed completely unchanged.
 
+Where such a rewrite cannot work (input in classes or lambdas, input functions passed around as
+values, generators) the program is *replayed* instead: it stops at the first unanswered
+``input()``, and after the answer it runs again from the start with the same random seed, while
+the output that is already on screen is not printed twice.
+
 ``host`` must provide ``write(stream, text)`` and ``async read(prompt) -> str``.
 """
 
@@ -11,6 +16,7 @@ import ast
 import builtins
 import inspect
 import json
+import random
 import sys
 import traceback
 
@@ -25,12 +31,19 @@ class _OutputLimit(BaseException):
     pass
 
 
+class _NeedInput(BaseException):
+    pass
+
+
 class _Output:
     def __init__(self, host):
         self.host = host
         self.stream = "stdout"
         self.parts = []
         self.size = 0
+        self.skip = 0  # characters already shown by an earlier replay
+        self.total = 0  # characters written in the current attempt
+        self.muted = False
         self.reset()
 
     def reset(self):
@@ -38,8 +51,16 @@ class _Output:
         self.chars = 0
 
     def write(self, stream, text):
-        if not text:
-            return 0
+        length = len(text)
+        if not text or self.muted:
+            return length
+        self.total += length
+        if self.skip:
+            seen = min(self.skip, length)
+            self.skip -= seen
+            text = text[seen:]
+            if not text:
+                return length
         if stream != self.stream:
             self.flush()
             self.stream = stream
@@ -53,7 +74,7 @@ class _Output:
             raise _OutputLimit()
         if "\n" in text or self.size > 1000:
             self.flush()
-        return len(text)
+        return length
 
     def flush(self):
         if self.parts:
@@ -133,11 +154,43 @@ class _AwaitInput(ast.NodeTransformer):
         return node
 
 
+def _needs_replay(tree, waiting):
+    reading = waiting | {"input"}
+
+    def reads(node):
+        return any(isinstance(child, ast.Name) and child.id in reading for child in ast.walk(node))
+
+    called = {id(node.func) for node in ast.walk(tree) if isinstance(node, ast.Call)}
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.ClassDef, ast.Lambda)) and reads(node):
+            return True
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id in reading:
+            if id(node) not in called:
+                return True
+        if isinstance(node, ast.FunctionDef) and node.name in waiting:
+            if node.decorator_list or any(isinstance(c, (ast.Yield, ast.YieldFrom)) for c in ast.walk(node)):
+                return True
+    return False
+
+
+class _NarrowBareExcept(ast.NodeTransformer):
+    """``except:`` would swallow the signal that stops a replayed program at ``input()``."""
+
+    def visit_ExceptHandler(self, node):
+        self.generic_visit(node)
+        if node.type is None:
+            node.type = ast.copy_location(ast.Name(id="Exception", ctx=ast.Load()), node)
+        return node
+
+
 def prepare(source):
+    """Returns ``(code, replay)``."""
     tree = ast.parse(source, FILENAME)
-    tree = _AwaitInput(_functions_waiting_for_input(tree)).visit(tree)
+    waiting = _functions_waiting_for_input(tree)
+    replay = _needs_replay(tree, waiting)
+    tree = (_NarrowBareExcept() if replay else _AwaitInput(waiting)).visit(tree)
     ast.fix_missing_locations(tree)
-    return compile(tree, FILENAME, "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+    return compile(tree, FILENAME, "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT), replay
 
 
 def _describe(error):
@@ -153,6 +206,49 @@ def _describe(error):
             for f in shown
         ) + "".join(traceback.format_exception_only(type(error), error))
     return {"type": type(error).__name__, "message": str(error)[:2000], "line": line, "text": text[:4000]}
+
+
+async def _replay(code, host, output):
+    answers = []
+    seed = random.getrandbits(64)
+    shown = 0
+    while True:
+        position = 0
+        pending = None
+
+        def read_input(prompt=""):
+            nonlocal position, pending
+            if pending is not None:
+                raise _NeedInput()
+            output.write(output.stream, str(prompt))
+            if position < len(answers):
+                position += 1
+                output.reset()
+                return answers[position - 1]
+            pending = str(prompt)
+            output.flush()
+            output.muted = True  # whatever ``finally`` blocks print now is repeated later
+            raise _NeedInput()
+
+        output.skip, output.total, output.muted = shown, 0, False
+        output.reset()
+        random.seed(seed)
+        namespace = {"__name__": "__main__", "__builtins__": builtins}
+        original = builtins.input
+        builtins.input = read_input
+        try:
+            eval(code, namespace)
+        except _NeedInput:
+            pass
+        except BaseException:
+            if pending is None:
+                raise
+        finally:
+            builtins.input = original
+        if pending is None:
+            return
+        shown = output.total
+        answers.append(str(await host.read(pending)))
 
 
 async def run(source, host):
@@ -171,9 +267,13 @@ async def run(source, host):
     sys.stdout, sys.stderr = _Stream(output, "stdout"), _Stream(output, "stderr")
     error = None
     try:
-        result = eval(prepare(source), namespace)
-        if inspect.iscoroutine(result):
-            await result
+        code, replay = prepare(source)
+        if replay:
+            await _replay(code, host, output)
+        else:
+            result = eval(code, namespace)
+            if inspect.iscoroutine(result):
+                await result
     except SystemExit:
         pass
     except _OutputLimit:
@@ -181,6 +281,7 @@ async def run(source, host):
     except BaseException as caught:  # noqa: B036 - every program error is shown in the console
         error = _describe(caught)
     finally:
+        output.muted = False
         try:
             output.flush()
         finally:

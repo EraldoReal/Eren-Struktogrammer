@@ -366,7 +366,7 @@ function prePass(chunk: string, ctx: Ctx | null): string {
   );
   // "Zufallszahl zwischen 1 und 6"
   c = c.replace(
-    new RegExp(`${LB}(?:eine\\s+)?zufallszahl\\s+(?:zwischen|von)\\s+(-?[\\p{L}\\p{Nd}_]+)\\s+(?:und|bis)\\s+(-?[\\p{L}\\p{Nd}_]+)`, 'giu'),
+    new RegExp(`${LB}(?:eine\\s+)?zufallszahl\\s+(?:zwischen|von)\\s+(-?[\\p{L}\\p{Nd}_]+)\\s+(?:und|bis)\\s+(-?[\\p{L}\\p{Nd}_]+)(?=\\s*(?:$|[),]))`, 'giu'),
     'zufallszahl($1, $2)',
   );
   // Java spellings of maths, string and list methods
@@ -380,7 +380,6 @@ function prePass(chunk: string, ctx: Ctx | null): string {
   });
   c = c.replace(/(?<![\p{L}\p{Nd}_.])Math\s*\.\s*(abs|max|min|round|pow)(?=\s*\()/gu, '$1');
   c = c.replace(/\.\s*charAt\s*\(((?:[^()]|\([^()]*\))+)\)/gu, '[$1]');
-  c = c.replace(/\.\s*equals\s*(?=\()/gu, ' == ');
   c = c.replace(/\.\s*toUpperCase(?=\s*\()/gu, '.upper').replace(/\.\s*toLowerCase(?=\s*\()/gu, '.lower');
   // structogram names containing spaces: "Daten einlesen(" -> Daten_einlesen(
   if (ctx) {
@@ -490,6 +489,83 @@ function argumentCount(toks: SrcTok[], idx: number): number {
   return empty ? 0 : commas + 1;
 }
 
+/** Java "a.equals(b)" -> "(a == b)": parenthesised, so a following "== falsch" cannot chain. */
+function rewriteEquals(toks: SrcTok[]): SrcTok[] {
+  const sig = (list: SrcTok[], from: number, dir: 1 | -1): number => {
+    let j = from + dir;
+    while (j >= 0 && j < list.length && list[j].k === 'ws') j += dir;
+    return j >= 0 && j < list.length ? j : -1;
+  };
+  const matching = (list: SrcTok[], from: number, dir: 1 | -1): number => {
+    let depth = 0;
+    for (let j = from; j >= 0 && j < list.length; j += dir) {
+      const t = list[j];
+      if (t.k !== 'op') continue;
+      if ('([{'.includes(t.v)) depth += dir;
+      else if (')]}'.includes(t.v)) depth -= dir;
+      if (depth === 0) return j;
+    }
+    return -1;
+  };
+  /** Start of the operand ("a", "x.name", "liste[i]", "f(1)") that ends at `end`. */
+  const operandStart = (list: SrcTok[], end: number): number => {
+    let j = end;
+    for (;;) {
+      const t = list[j];
+      if (t.k === 'op' && (t.v === ')' || t.v === ']')) {
+        const open = matching(list, j, -1);
+        if (open === -1) return -1;
+        const before = sig(list, open, -1);
+        if (before !== -1 && (list[before].k === 'name' ? !WORD_OPS[list[before].v.toLowerCase()] : list[before].v === ']')) {
+          j = before;
+          continue;
+        }
+        return open;
+      }
+      if (t.k !== 'name' && t.k !== 'str') return -1;
+      const dot = sig(list, j, -1);
+      if (dot === -1 || list[dot].v !== '.') return j;
+      j = sig(list, dot, -1);
+      if (j === -1) return -1;
+    }
+  };
+
+  let list = toks;
+  for (let guard = 0; guard < 50; guard++) {
+    let changed = false;
+    for (let i = 0; i < list.length && !changed; i++) {
+      if (list[i].v !== '.') continue;
+      const name = sig(list, i, 1);
+      if (name === -1 || list[name].v !== 'equals') continue;
+      const open = sig(list, name, 1);
+      const last = sig(list, i, -1);
+      if (open === -1 || list[open].v !== '(' || last === -1) continue;
+      const close = matching(list, open, 1);
+      const start = operandStart(list, last);
+      if (close === -1 || start === -1) continue;
+      const argument = list.slice(open + 1, close);
+      if (!argument.some((t) => t.k !== 'ws')) continue;
+      const single = argument.filter((t) => t.k !== 'ws').length === 1;
+      const op = (v: string): SrcTok => ({ k: 'op', v });
+      const space: SrcTok = { k: 'ws', v: ' ' };
+      list = [
+        ...list.slice(0, start),
+        op('('),
+        ...list.slice(start, last + 1),
+        space,
+        op('=='),
+        space,
+        ...(single ? argument : [op('('), ...argument, op(')')]),
+        op(')'),
+        ...list.slice(close + 1),
+      ];
+      changed = true;
+    }
+    if (!changed) break;
+  }
+  return list;
+}
+
 export interface TranslateOptions {
   /** Treat a single "=" as comparison ("==") – for conditions. */
   conditionMode?: boolean;
@@ -500,7 +576,7 @@ export interface TranslateOptions {
 function translateWithCtx(expr: string, opts: TranslateOptions, ctx: Ctx | null): string {
   const cond = opts.conditionMode ?? false;
   const pre = mapOutsideStrings(expr.trim(), (chunk) => prePass(chunk, ctx));
-  const toks = lexSource(pre);
+  const toks = rewriteEquals(lexSource(pre));
   const out: string[] = [];
   const brackets: boolean[] = []; // open brackets; true = subscript "name[…]"
 
@@ -1129,6 +1205,7 @@ function translateAssignment(body: string, ctx: Ctx, declMode: boolean): StmtRes
       else if (/^-?\d+$/.test(value)) ctx.types.set(typed.names[0], ctx.types.get(typed.names[0]) ?? 'int');
       else if (/^-?\d+\.\d+$/.test(value)) ctx.types.set(typed.names[0], 'float');
       else if (/^(?:"|')/.test(value) && isStringLiteralOnly(value)) ctx.types.set(typed.names[0], 'str');
+      else if (/^\[.*\]$/.test(value)) ctx.types.set(typed.names[0], 'array');
     }
     if (typed.type && typed.type.base === 'array' && /^\[\s*\]$/.test(value) && typed.names.length === 1) {
       ctx.growable.add(typed.names[0]);
@@ -1233,9 +1310,13 @@ function translateStatement(rawStmt: string, ctx: Ctx, inSubroutine = false): St
   );
   if (addTo) {
     const item = valueExpr(addTo[1], ctx);
-    const list = translateWithCtx(addTo[2], {}, ctx);
-    const appended = `${list}.append(${item})`;
-    return item && isValidCallStatement(appended) ? [appended] : null;
+    const target = translateWithCtx(addTo[2], {}, ctx);
+    if (!item || !isValidSingleTarget(target)) return null;
+    const type = ctx.types.get(target);
+    if (type === 'int' || type === 'float') return [`${target} += ${item}`];
+    const isList = type === 'array' || ctx.growable.has(target) || inferType(target, ctx) === 'array';
+    const appended = `${target}.append(${item})`;
+    return isList && isValidCallStatement(appended) ? [appended] : null;
   }
 
   // "Keyword: body"

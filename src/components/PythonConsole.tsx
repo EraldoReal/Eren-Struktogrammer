@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Apple, Monitor, Play, Square, Trash2 } from 'lucide-react';
 import { PythonRunSession, type ConsoleChunk, type RunOutcome, type RunPhase, type WorkerLike } from '../engine/pythonRun/runSession.ts';
 import { getPlatformAdapter } from '../platform/adapter.ts';
@@ -9,6 +9,13 @@ export interface PythonConsoleProps {
   isDe: boolean;
   isDark: boolean;
   onErrorLine(line: number | null): void;
+  /** Sizing inside the surrounding layout. */
+  className?: string;
+}
+
+export interface PythonConsoleHandle {
+  /** Starts the program unless one is already running. */
+  run(): void;
 }
 
 interface Entry {
@@ -75,7 +82,7 @@ function describeOutcome(outcome: RunOutcome, isDe: boolean): Entry {
   }
 }
 
-const DownloadHint: React.FC<{ isDe: boolean; isDark: boolean }> = ({ isDe, isDark }) => {
+export const DownloadHint: React.FC<{ isDe: boolean; isDark: boolean; text?: string }> = ({ isDe, isDark, text }) => {
   const [platform, setPlatform] = useState<DownloadPlatform | null>(null);
   const button = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer ${
     isDark ? 'border-slate-600 hover:bg-slate-700' : 'border-slate-300 bg-white hover:bg-slate-100'
@@ -88,9 +95,10 @@ const DownloadHint: React.FC<{ isDe: boolean; isDark: boolean }> = ({ isDe, isDa
     >
       <span className="flex items-center gap-2">
         <Play className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-        {isDe
-          ? 'Zum Ausführen des Programms bitte die Desktop-App herunterladen.'
-          : 'To run the program, please download the desktop app.'}
+        {text ??
+          (isDe
+            ? 'Zum Ausführen des Programms bitte die Desktop-App herunterladen.'
+            : 'To run the program, please download the desktop app.')}
       </span>
       <span className="flex gap-2">
         <button type="button" className={button} onClick={() => setPlatform('mac')}>
@@ -105,7 +113,10 @@ const DownloadHint: React.FC<{ isDe: boolean; isDark: boolean }> = ({ isDe, isDa
   );
 };
 
-const DesktopConsole: React.FC<PythonConsoleProps> = ({ code, isDe, isDark, onErrorLine }) => {
+const DesktopConsole = forwardRef<PythonConsoleHandle, PythonConsoleProps>(function DesktopConsole(
+  { code, isDe, isDark, onErrorLine, className = 'flex-[2] min-h-[13rem]' },
+  ref,
+) {
   const [phase, setPhase] = useState<RunPhase>('idle');
   const [entries, setEntries] = useState<Entry[]>([]);
   const [draft, setDraft] = useState('');
@@ -160,6 +171,12 @@ const DesktopConsole: React.FC<PythonConsoleProps> = ({ code, isDe, isDark, onEr
     getSession().run(code);
   };
 
+  useImperativeHandle(ref, () => ({
+    run: () => {
+      if (!running) start();
+    },
+  }));
+
   const status: Record<RunPhase, string> = {
     idle: '',
     loading: isDe ? 'Python wird gestartet…' : 'Starting Python…',
@@ -181,7 +198,7 @@ const DesktopConsole: React.FC<PythonConsoleProps> = ({ code, isDe, isDark, onEr
 
   return (
     <div
-      className={`flex-[2] min-h-[13rem] flex flex-col rounded-lg border overflow-hidden ${
+      className={`${className} flex flex-col rounded-lg border overflow-hidden ${
         isDark ? 'border-slate-700 bg-slate-950 text-slate-100' : 'border-slate-300 bg-white text-slate-900'
       }`}
     >
@@ -260,12 +277,13 @@ const DesktopConsole: React.FC<PythonConsoleProps> = ({ code, isDe, isDark, onEr
       </div>
     </div>
   );
-};
+});
 
 /** Runs the generated program in the desktop app; the website only points to the download. */
-export const PythonConsole: React.FC<PythonConsoleProps> = (props) =>
-  getPlatformAdapter().isDesktop ? (
-    <DesktopConsole {...props} />
+export const PythonConsole = forwardRef<PythonConsoleHandle, PythonConsoleProps>(function PythonConsole(props, ref) {
+  return getPlatformAdapter().isDesktop ? (
+    <DesktopConsole {...props} ref={ref} />
   ) : (
     <DownloadHint isDe={props.isDe} isDark={props.isDark} />
   );
+});

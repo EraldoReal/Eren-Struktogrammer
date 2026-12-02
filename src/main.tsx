@@ -7,10 +7,16 @@ import '@fontsource/inter/700.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
 import App from './App';
+import { PythonWindowApp } from './components/PythonWindowApp';
+import { PYTHON_WINDOW_LABEL } from './engine/pythonRun/windowSync';
 import './index.css';
+
+// The desktop app opens the Python editor as a second window that loads this same page.
+const windowLabel = (window as { __TAURI_INTERNALS__?: { metadata?: { currentWindow?: { label?: string } } } })
+  .__TAURI_INTERNALS__?.metadata?.currentWindow?.label;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {windowLabel === PYTHON_WINDOW_LABEL ? <PythonWindowApp /> : <App />}
   </StrictMode>
 );

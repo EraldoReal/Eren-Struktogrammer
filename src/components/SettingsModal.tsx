@@ -5,6 +5,8 @@ import type { AppSettings, DiagramStyle } from '../model/types';
 import { useEditorStore } from '../store/editorStore';
 import { getTranslations } from '../store/i18n';
 import { IS_EXAM_EDITION } from '../config/edition';
+import { getPlatformAdapter } from '../platform/adapter';
+import { startWindowMode } from '../platform/windowMode';
 
 export interface SettingsModalProps {
   isOpen: boolean;
@@ -196,6 +198,26 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                   </select>
                 </div>
               </div>
+
+              {getPlatformAdapter().isDesktop && (
+                <div>
+                  <label htmlFor="start-window-mode" className="block text-xs font-medium mb-1.5">
+                    {draftApp.language === 'de' ? 'Fenster beim Start' : 'Window at start-up'}
+                  </label>
+                  <select
+                    id="start-window-mode"
+                    value={startWindowMode(draftApp.startWindowMode)}
+                    onChange={(e) =>
+                      setDraftApp((prev) => ({ ...prev, startWindowMode: startWindowMode(e.target.value) }))
+                    }
+                    className={`w-full rounded-lg border px-3 py-2 text-sm outline-none ${inputCls}`}
+                  >
+                    <option value="fullscreen">{draftApp.language === 'de' ? 'Vollbild' : 'Full screen'}</option>
+                    <option value="maximized">{draftApp.language === 'de' ? 'Maximiert' : 'Maximised'}</option>
+                    <option value="window">{draftApp.language === 'de' ? 'Normales Fenster' : 'Normal window'}</option>
+                  </select>
+                </div>
+              )}
 
               {/* Default If Branch Labels */}
               <div

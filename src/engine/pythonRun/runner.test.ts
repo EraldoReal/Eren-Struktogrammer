@@ -26,6 +26,22 @@ const INTERACTIVE: Required<RunnerCase>[] = [
     code: 'def doppelt(x):\n    return 2 * x\n\nprint(sorted([3, 1, 2], key=doppelt))\nx = doppelt(int(input()))\nprint(x)',
     inputs: ['21'],
   },
+  // forms the coroutine rewrite cannot handle -> replayed
+  {
+    code: 'class K:\n    def __init__(self):\n        self.n = int(input("n? "))\n    def frage(self):\n        return input("w? ")\n\nk = K()\nprint(k.n * 2)\nprint(k.frage() + "!")',
+    inputs: ['21', 'ja'],
+  },
+  { code: 'f = lambda: input("a ")\nprint(f(), f())', inputs: ['1', '2'] },
+  { code: 'def ask(i):\n    return input(f"{i}: ")\n\nprint(list(map(ask, [1, 2, 3])))', inputs: ['x', 'y', 'z'] },
+  { code: 'def gen():\n    while True:\n        yield input()\n\ng = gen()\nprint(next(g) + next(g))', inputs: ['a', 'b'] },
+  {
+    code: 'lies = input\nwhile True:\n    try:\n        z = int(lies("Zahl: "))\n        break\n    except:\n        print("nochmal")\n    finally:\n        print("-")\nprint(z)',
+    inputs: ['abc', '7'],
+  },
+  {
+    code: 'import random\nclass Spiel:\n    def los(self):\n        z = random.randint(1, 10**9)\n        print(z)\n        input()\n        print(z, end="")\n        input()\n        print(" ", z == random.randint(1, 10**9))\n\nSpiel().los()',
+    inputs: ['', ''],
+  },
   { code: 'print("a", end="")\nx = input("b")\nprint(x, "c", sep="-", end="!")', inputs: [''] },
 ];
 
@@ -36,9 +52,17 @@ describe.skipIf(!hasPython)('python runner', () => {
       const plain = runPlain(testCase.code, testCase.inputs);
       expect(plain.status, testCase.code).toBe(0);
       expect(results[i].error, testCase.code).toBeNull();
-      expect(results[i].stdout, testCase.code).toBe(plain.stdout);
+      if (!testCase.code.includes('import random')) expect(results[i].stdout, testCase.code).toBe(plain.stdout);
       expect(results[i].leftover).toBe(0);
     });
+  });
+
+  it('shows replayed output exactly once, with stable random numbers', () => {
+    const [result] = runWithRunner([INTERACTIVE.find((c) => c.code.includes('class Spiel'))!]);
+    const [first, second] = result.stdout.split('\n');
+    expect(result.error).toBeNull();
+    expect(second.startsWith(first)).toBe(true);
+    expect(result.stdout.split(first)).toHaveLength(3);
   });
 
   it('runs converted structograms with interactive input', () => {

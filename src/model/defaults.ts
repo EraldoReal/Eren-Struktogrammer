@@ -61,6 +61,7 @@ export function createDefaultAppSettings(): AppSettings {
     language: 'de',
     theme: 'light',
     uiScale: 1,
+    startWindowMode: 'fullscreen',
     defaultTrueLabel: 'Wahr',
     defaultFalseLabel: 'Falsch',
     defaultSwitchCases: 2,

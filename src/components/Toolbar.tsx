@@ -11,6 +11,7 @@ import {
   Camera,
   BookOpen,
   Code2,
+  SquareTerminal,
   Check,
   Sun,
   Moon,
@@ -36,6 +37,8 @@ export interface ToolbarProps {
   onOpenPrint: () => void;
   operatorsOpen?: boolean;
   onOpenPython?: () => void;
+  pythonEditorOpen?: boolean;
+  onTogglePythonEditor?: () => void;
   onToggleOperators?: () => void;
   onNotify?: (message: string) => void;
 }
@@ -190,6 +193,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onOpenPrint,
   operatorsOpen = false,
   onOpenPython,
+  pythonEditorOpen = false,
+  onTogglePythonEditor,
   onToggleOperators,
   onNotify,
 }) => {
@@ -483,6 +488,24 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         >
           <BookOpen className="w-4 h-4" />
           <span className="hidden md:inline">Operatoren</span>
+        </button>
+      )}
+
+      {/* Eigener Python-Editor (auch im Prüfungsmodus) */}
+      {onTogglePythonEditor && (
+        <button
+          type="button"
+          onClick={onTogglePythonEditor}
+          aria-pressed={pythonEditorOpen}
+          title={isDe ? 'Python-Editor ein-/ausblenden' : 'Show/hide Python editor'}
+          className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-medium transition-colors ${
+            pythonEditorOpen
+              ? 'bg-blue-600 text-white shadow-sm'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+          }`}
+        >
+          <SquareTerminal className="w-4 h-4" />
+          <span className="hidden md:inline">{isDe ? 'Python-Editor' : 'Python editor'}</span>
         </button>
       )}
 

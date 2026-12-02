@@ -125,6 +125,10 @@ export interface ProjectDocument {
   printSettings: PrintSettings;
   filePath?: string;
   dirty?: boolean;
+  /** Source of the built-in Python editor. Not part of the diagram undo history. */
+  pythonCode?: string;
+  /** What was written in the Python editor during Exam Mode (filled when saving). */
+  examPythonCode?: string;
 }
 
 export interface CustomOperatorEntry {
@@ -138,6 +142,8 @@ export interface AppSettings {
   language: 'de' | 'en';
   theme: 'light' | 'dark' | 'system';
   uiScale?: number;
+  /** Desktop app: how the main window opens. */
+  startWindowMode?: 'fullscreen' | 'maximized' | 'window';
   defaultTrueLabel: string;
   defaultFalseLabel: string;
   defaultSwitchCases: number;

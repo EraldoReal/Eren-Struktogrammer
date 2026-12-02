@@ -18,6 +18,8 @@ export interface MenuBarProps {
   onOpenSettings: () => void;
   onOpenPrint: () => void;
   onOpenPythonExport?: () => void;
+  pythonEditorOpen?: boolean;
+  onTogglePythonEditor?: () => void;
   onOpenHelp: (tab?: HelpTab) => void;
   onReportBug?: () => void;
   onOpenUpdate?: () => void;
@@ -141,6 +143,8 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   onOpenSettings,
   onOpenPrint,
   onOpenPythonExport,
+  pythonEditorOpen = false,
+  onTogglePythonEditor,
   onOpenHelp,
   onReportBug,
   onOpenUpdate,
@@ -707,6 +711,13 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                       onClick={() => closeAndRun(() => arrangeDiagramsGrid())}
                     />
                     <MenuDivider />
+                    {onTogglePythonEditor && (
+                      <MenuItem
+                        label={isDe ? 'Python-Editor' : 'Python editor'}
+                        checked={pythonEditorOpen}
+                        onClick={() => closeAndRun(onTogglePythonEditor)}
+                      />
+                    )}
                     <MenuItem
                       label={t.menu.toggleInsertionHints}
                       checked={appSettings.showInsertionHints}

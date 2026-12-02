@@ -11,6 +11,11 @@ import { OperatorsSidebar } from './components/OperatorsSidebar';
 import { PrintModal } from './components/PrintModal';
 import { ProjectTabs } from './components/ProjectTabs';
 import { PythonExportModal } from './components/PythonExportModal';
+import { PythonEditorSidebar } from './components/PythonEditorSidebar';
+import { applyWindowMode, startWindowMode, type StartWindowMode } from './platform/windowMode';
+import { PythonWindowBridge } from './components/PythonWindowBridge';
+import { closePythonWindow, openPythonWindow } from './components/pythonWindow';
+import { pythonEditorAvailable } from './engine/pythonRun/availability';
 import { SeoSubPage, type SeoPageRoute } from './components/SeoPages';
 import { SettingsModal } from './components/SettingsModal';
 import { ShareModal } from './components/ShareModal';
@@ -147,6 +152,20 @@ export const App: React.FC = () => {
     navigateTo('/app');
   }, [navigateTo]);
   const [operatorsOpen, setOperatorsOpen] = useState(false);
+  const [pythonEditorOpen, setPythonEditorOpen] = useState(false);
+  const [pythonPoppedOut, setPythonPoppedOut] = useState(false);
+
+  const popOutPython = () => {
+    void openPythonWindow().then(
+      () => {
+        setPythonPoppedOut(true);
+        setPythonEditorOpen(false);
+      },
+      (error) => useEditorStore.setState({ lastError: String(error) }),
+    );
+  };
+  // while the editor lives in its own window, the toolbar button brings that window to the front
+  const togglePythonEditor = () => (pythonPoppedOut ? popOutPython() : setPythonEditorOpen((v) => !v));
   const [shareModalMode, setShareModalMode] = useState<'create' | 'open' | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -172,9 +191,21 @@ export const App: React.FC = () => {
     return window.matchMedia('(prefers-color-scheme: dark)').matches;
   });
 
+  // Desktop: open in full screen (or as chosen in the settings) once the settings are known
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+  const windowMode = useEditorStore((s) => startWindowMode(s.appSettings.startWindowMode));
+  const appliedWindowMode = useRef<StartWindowMode | null>(null);
+  useEffect(() => {
+    if (!settingsLoaded || !getPlatformAdapter().isDesktop || appliedWindowMode.current === windowMode) return;
+    const atStartup = appliedWindowMode.current === null;
+    appliedWindowMode.current = windowMode;
+    void applyWindowMode(windowMode, atStartup).catch(() => undefined);
+  }, [settingsLoaded, windowMode]);
+
   // Load persisted settings on mount (auto-detect DE vs international EN on first web visit)
   useEffect(() => {
     void loadAppSettings().then(() => {
+      setSettingsLoaded(true);
       if (!isTauriEnvironment() && typeof window !== 'undefined') {
         if (
           window.location.pathname === '/en' ||
@@ -282,8 +313,11 @@ export const App: React.FC = () => {
             const confirmed = await confirm(msg, { title, kind: 'warning' });
             if (!confirmed) {
               event.preventDefault();
+              return;
             }
           }
+          // otherwise the app would keep running with only the Python window left
+          await closePythonWindow().catch(() => undefined);
         });
         // Effect may have been cleaned up while the import/listen was pending (StrictMode).
         if (cancelled) unlisten();
@@ -334,11 +368,16 @@ export const App: React.FC = () => {
             setPrintOpen(true);
             break;
           case 'edit-undo':
-            state.undo();
+          case 'edit-redo': {
+            if (!document.hasFocus()) break; // the Python window handles its own undo
+            const redo = event.payload === 'edit-redo';
+            // ⌘Z inside the Python editor belongs to its text, not to the structogram
+            const editor = document.activeElement?.closest('.cm-editor');
+            if (editor) editor.dispatchEvent(new CustomEvent(redo ? 'strukto:redo' : 'strukto:undo'));
+            else if (redo) state.redo();
+            else state.undo();
             break;
-          case 'edit-redo':
-            state.redo();
-            break;
+          }
           case 'view-zoom-in':
             state.setZoom(state.getActiveProject().zoom + 0.15);
             break;
@@ -733,6 +772,8 @@ export const App: React.FC = () => {
           onOpenSettings={() => setSettingsOpen(true)}
           onOpenPrint={() => setPrintOpen(true)}
           onOpenPythonExport={IS_EXAM_EDITION ? undefined : () => setPythonExportOpen(true)}
+          pythonEditorOpen={pythonEditorOpen || pythonPoppedOut}
+          onTogglePythonEditor={pythonEditorAvailable() ? togglePythonEditor : undefined}
           onOpenHelp={(tab = 'elements') => {
             setHelpTab(IS_EXAM_EDITION && tab === 'download' ? 'elements' : tab);
             setHelpOpen(true);
@@ -766,6 +807,8 @@ export const App: React.FC = () => {
           operatorsOpen={operatorsOpen}
           onToggleOperators={() => setOperatorsOpen((v) => !v)}
           onOpenPython={IS_EXAM_EDITION ? undefined : () => setPythonExportOpen(true)}
+          pythonEditorOpen={pythonEditorOpen || pythonPoppedOut}
+          onTogglePythonEditor={pythonEditorAvailable() ? togglePythonEditor : undefined}
           onNotify={showToast}
         />
       </div>
@@ -790,7 +833,7 @@ export const App: React.FC = () => {
 
       {/* Main 2D Workspace + Sticky Operators Sidebar */}
       <div className="no-print flex-1 min-h-0 relative flex flex-row">
-        <div className="flex-1 min-w-0 h-full relative">
+        <div className="flex-1 min-w-0 h-full relative order-0">
           <WorkspaceCanvas
             onContextMenuNode={handleContextMenuNode}
             onContextMenuCanvas={handleContextMenuCanvas}
@@ -806,7 +849,26 @@ export const App: React.FC = () => {
           isOpen={operatorsOpen}
           onClose={() => setOperatorsOpen(false)}
         />
+        {pythonEditorAvailable() && (
+          <PythonEditorSidebar
+            isOpen={pythonEditorOpen}
+            onClose={() => setPythonEditorOpen(false)}
+            onPopOut={popOutPython}
+            canSwap={operatorsOpen}
+            isDark={isDark}
+          />
+        )}
       </div>
+
+      {pythonPoppedOut && (
+        <PythonWindowBridge
+          isDark={isDark}
+          onClosed={() => {
+            setPythonPoppedOut(false);
+            setPythonEditorOpen(true);
+          }}
+        />
+      )}
 
       {/* Bottom Status Bar */}
       <div className="no-print shrink-0">

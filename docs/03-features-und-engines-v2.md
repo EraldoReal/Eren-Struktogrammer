@@ -59,10 +59,22 @@ Wandelt ein Struktogramm (oder das ganze Projekt) in lauffähigen **Python-3-Cod
 Im Python-Dialog liegt unter dem Code eine Konsole wie in Thonny (**Ausführen**, **Stopp**, **Leeren**, `input()` wird direkt in der Konsole beantwortet, Fehlerzeile wird im Code markiert). Einstieg: **Datei → In Python-Code umwandeln…** oder der Toolbar-Button **In Python umwandeln** neben „Operatoren“; im Prüfungsmodus sind beide ausgegraut.
 
 - **Interpreter:** Pyodide (fest gepinnt in `package.json`) läuft in einem Web Worker. `scripts/pyodide-assets.mjs` liefert die Dateien im Dev-Server aus und kopiert sie nur beim `tauri build` der Standard-Edition nach `dist/pyodide/` – nie in den Website- oder Prüfungs-Build. Kein CDN, offline.
-- **`input()`:** `src/engine/pythonRun/runner.py` macht nur die Funktionen, die (indirekt) `input` aufrufen, zu Coroutinen; Programme ohne Eingabe laufen unverändert. Keine COOP/COEP-Header nötig.
+- **`input()`:** `src/engine/pythonRun/runner.py` macht nur die Funktionen, die (indirekt) `input` aufrufen, zu Coroutinen; Programme ohne Eingabe laufen unverändert. Keine COOP/COEP-Header nötig. Wo der Umbau nicht greift (`input` in Klassen oder `lambda`, als Wert weitergereicht, in Generatoren), wird das Programm nach jeder Eingabe mit gleichem Zufalls-Startwert neu abgespielt, ohne Ausgaben zu wiederholen. (`SharedArrayBuffer` gibt es in der macOS-Webview nicht.)
 - **Schutz:** Stopp beendet den Worker hart; Abbruch nach 30 s Rechenzeit (Wartezeit auf Eingaben zählt nicht) und nach 5.000 Zeilen / 200.000 Zeichen Ausgabe zwischen zwei Eingaben.
 - **Website:** Statt der Konsole erscheint der Hinweis, die Desktop-App herunterzuladen.
 - **Tests:** `pythonRun/runner.test.ts` führt `runner.py` mit echtem `python3` aus und vergleicht mit der normalen Konsole; `runSession.test.ts` prüft Stopp, Zeitlimit und Eingabe-Ablauf.
+
+## 7c. Python-Editor (Seitenleiste, nur Standard-Edition)
+Eigener Editor mit Konsole neben dem Struktogramm: Toolbar-Button **Python-Editor** oder **Ansicht → Python-Editor**. Kann gleichzeitig mit den Operatoren offen sein; Seiten tauschbar, Breite und Konsolenhöhe ziehbar. CodeMirror 6 (nur bei Bedarf geladen) mit Autovervollständigung, `⌘/Strg+Enter` oder `F5` führt aus.
+
+- **Größe & eigenes Fenster:** ⤢ vergrößert den Editor über die Arbeitsfläche, ↗ öffnet ihn als zweites Desktop-Fenster (`python-editor`, eigene Capability). Das Hauptfenster bleibt alleiniger Besitzer des Projekts (`PythonWindowBridge` ↔ `PythonWindowApp`, Protokoll in `pythonRun/windowSync.ts`); Schließen des Hauptfensters schließt beide.
+- **Speichern:** `pythonCode` im Projekt (`.stgp`), außerhalb der Struktogramm-Undo-Historie; `.py` öffnen/speichern.
+- **Prüfungsmodus:** Editor bleibt nutzbar, ohne Autovervollständigung und ohne „.py öffnen“. Er arbeitet auf einem eigenen Prüfungs-Puffer (`pythonEditorStore.ts`, in `localStorage`), der bei jedem **Einschalten** geleert wird und einen Neustart übersteht; der Startzeitpunkt steht in der Kopfzeile. Code aus Dateien oder Links wird nie in den Puffer übernommen. Alles Getippte landet sofort (und spätestens beim Ausschalten des Modus) als `examPythonCode` in den bearbeiteten Projekten; Projekte mit eigenem Prüfungs-Code, in denen nicht getippt wurde, bleiben unangetastet. Der Code ist außerhalb der Prüfung schreibgeschützt über den Reiter **Prüfungs-Code** lesbar.
+- **Grenzen:** Einfügen aus der Zwischenablage wird nicht verhindert; in der Standard-App kann man den Prüfungsmodus selbst ausschalten.
+- **Web:** nur Download-Hinweis. **Prüfungs-Edition:** nicht vorhanden.
+
+## 7d. Fenster beim Start (Desktop)
+Die Desktop-Apps starten standardmäßig im **Vollbild**; unter **Einstellungen → Fenster beim Start** wählbar: Vollbild, Maximiert, Normales Fenster (`platform/windowMode.ts`, wirkt auch sofort beim Speichern).
 
 ## 8. Native Prüfungsversion (`Eren Struktogrammer Prüfung`)
 Eigenständiger nativer Desktop-Build für macOS Universal (`.dmg`) und Windows (`.exe`) auf **derselben Codebasis ohne Duplikation** — gedacht für Klassenarbeiten und Schulrechner:

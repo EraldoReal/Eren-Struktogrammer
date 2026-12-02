@@ -340,8 +340,10 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
     }
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Enter' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.defaultPrevented) return;
       const active = document.activeElement;
       if (
+        (active instanceof HTMLElement && (active.isContentEditable || active.closest('.cm-editor'))) ||
         active instanceof HTMLInputElement ||
         active instanceof HTMLTextAreaElement ||
         active instanceof HTMLSelectElement

@@ -98,6 +98,34 @@ describe.skipIf(!hasPython)('python export – school programs print the right r
   });
 });
 
+describe('python export – review findings', () => {
+  const lines = (...nodes: DiagramNode[]) => convertDiagramToPythonDetailed(doc('x', nodes));
+
+  it('does not cut a random range apart', () => {
+    for (const bound of ['n - 1', 'a[2]']) {
+      const r = lines(s(`z = Zufallszahl zwischen 1 und ${bound}`));
+      expect(r.code).toContain('# TODO');
+      expect(r.warnings).toHaveLength(1);
+    }
+    expect(lines(s('z = Zufallszahl zwischen 1 und 6')).code).toContain('random.randint(1, 6)');
+  });
+
+  it('adds to numbers, appends to lists and warns for anything else', () => {
+    expect(lines(s('Deklaration: summe als Ganzzahl'), s('Füge zahl zu summe hinzu')).code).toContain('summe += zahl');
+    expect(lines(s('l = [1]'), s('Füge 2 zu l hinzu')).code).toContain('l.append(2)');
+    const unknown = lines(s('Füge zahl zur Summe hinzu'));
+    expect(unknown.code).not.toContain('.append');
+    expect(unknown.warnings).toHaveLength(1);
+  });
+
+  it('parenthesises equals() so that a following comparison cannot chain', () => {
+    expect(lines(iff('a.equals(b) == falsch', [s('Ausgabe: 1')])).code).toContain('if (a == b) == False:');
+    expect(lines(iff('!w[0].equals("x" + y) && k.name.equals(z)', [s('Ausgabe: 1')])).code).toContain(
+      'if not (w[0] == ("x" + y)) and (k.name == z):',
+    );
+  });
+});
+
 describe('python export – hints', () => {
   const code = (header: string) => convertDiagramToPythonDetailed(doc('x', [forN(header, [s('Ausgabe: i')])])).code;
 

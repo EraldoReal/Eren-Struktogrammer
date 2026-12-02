@@ -38,7 +38,7 @@ Der Desktop-Build wird vollautomatisch über GitHub Actions ([.github/workflows/
    git tag vX.Y.Z
    git push origin vX.Y.Z
    ```
-3. **GitHub Actions Build abwarten:**
+3. **GitHub Actions Build abwarten:** Das Release bleibt ein **Entwurf**, bis alle Installer dranhängen; der Job `publish` veröffentlicht es dann als „latest“. Schlägt ein Build fehl, bleibt das vorige Release aktiv.
    - Job **`build`** (Standard-Edition `app.best-tools.struktogrammer`): baut `macos-latest` (`--target universal-apple-darwin`), `windows-latest` und `ubuntu-22.04` inkl. Signaturdateien (`.sig`) und `latest.json` für den Tauri In-App-Updater. Bestehende Standard-Desktop-Apps aktualisieren sich anschließend über **Hilfe → Nach Updates suchen…**.
    - Job **`build-exam`** (Prüfungsversion `app.best-tools.struktogrammer.exam`, läuft nach `build`): baut `macos-latest` und `windows-latest` mit `--config src-tauri/tauri.exam.conf.json --features exam-edition` (`npm run build:exam`), ohne `latest.json` zu überschreiben, und lädt `Eren-Struktogrammer-Pruefung-macOS.dmg` sowie `Eren-Struktogrammer-Pruefung-Windows.exe` ans selbe Release hoch.
 4. **Downloads:** Die Website verlinkt auf `https://github.com/EraldoReal/Eren-Struktogrammer/releases/latest/download/<Name>` ([`src/config/downloads.ts`](../src/config/downloads.ts)). Der Job **`stable-names`** hängt dafür `Eren-Struktogrammer-macOS.dmg` und `Eren-Struktogrammer-Windows.exe` ans Release; die beiden Prüfungs-Installer lädt `build-exam` hoch. Es muss nichts mehr auf den Homeserver gespiegelt werden. Die Website erst deployen, wenn das neueste Release alle vier Namen enthält:

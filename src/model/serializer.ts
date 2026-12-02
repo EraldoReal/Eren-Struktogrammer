@@ -305,6 +305,8 @@ export function parseProject(raw: string | Uint8Array): ProjectDocument {
       ...(projCandidate.printSettings ?? {}),
     },
     ...(typeof projCandidate.filePath === 'string' ? { filePath: projCandidate.filePath } : {}),
+    ...(typeof projCandidate.pythonCode === 'string' ? { pythonCode: projCandidate.pythonCode } : {}),
+    ...(typeof projCandidate.examPythonCode === 'string' ? { examPythonCode: projCandidate.examPythonCode } : {}),
     dirty: false,
   };
 }

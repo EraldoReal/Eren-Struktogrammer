@@ -138,7 +138,7 @@ export const OperatorsSidebar: React.FC<OperatorsSidebarProps> = ({ isOpen, onCl
 
   return (
     <aside
-      style={{ width }}
+      style={{ width, order: 2 }}
       className="no-print relative shrink-0 h-full flex flex-col border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 select-text z-30"
     >
       {/* Left resize handle */}

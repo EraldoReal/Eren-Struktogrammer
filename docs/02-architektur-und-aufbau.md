@@ -46,7 +46,7 @@
 │   │   ├── LandingPage.tsx           # Helle DIN-Landingpage + Next-Gen Showcase + Einklapp-Changelog + FAQ + Prüfungsversion
 │   │   ├── BlogPages.tsx             # Zweisprachiger Blog mit Live-SVG-Vorschauen & "Im Editor öffnen"
 │   │   ├── SeoPages.tsx              # Dedizierte SEO-Routen (/din-66261, /operatorenliste-abitur, ...)
-│   │   └── ...Modals.tsx             # HelpModal, PrintModal, ShareModal, UpdateModal, DownloadNoticeModal, DownloadStatsModal, BugReportModal, PythonExportModal
+│   │   └── ...Modals.tsx             # PythonEditorSidebar, PythonCodeEditor, PythonConsole, HelpModal, PrintModal, ShareModal, UpdateModal, DownloadNoticeModal, DownloadStatsModal, BugReportModal, PythonExportModal
 │   ├── data/
 │   │   ├── operators.ts              # BW-Abitur-Operatorenliste v2.2 (DE/EN)
 │   │   ├── changelog.ts              # Strukturierte Release-Historie (DE/EN)

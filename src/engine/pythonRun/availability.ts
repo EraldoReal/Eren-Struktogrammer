@@ -11,3 +11,8 @@ export function pythonFeatureState(examMode: boolean, examEdition: boolean = IS_
   if (examEdition) return 'absent';
   return examMode ? 'locked' : 'available';
 }
+
+/** The free Python editor stays usable in Exam Mode; only the Exam Edition does not have it. */
+export function pythonEditorAvailable(examEdition: boolean = IS_EXAM_EDITION): boolean {
+  return !examEdition;
+}

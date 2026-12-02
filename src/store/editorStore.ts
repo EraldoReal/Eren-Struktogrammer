@@ -38,7 +38,8 @@ import type {
   StruktogrammDocument,
 } from '../model/types';
 import { getPlatformAdapter } from '../platform/adapter';
-import { enforceEditionSettings } from '../config/edition';
+import { IS_EXAM_EDITION, enforceEditionSettings } from '../config/edition';
+import { usePythonEditorStore, withExamCode } from './pythonEditorStore';
 
 export const BOARD_WIDTH = 2800;
 export const BOARD_HEIGHT = 2000;
@@ -198,6 +199,7 @@ function isUnusedProject(
 ): boolean {
   if (project.dirty || project.filePath) return false;
   if (history && history.past.length > 0) return false;
+  if (project.pythonCode || project.examPythonCode) return false;
   return project.diagrams.every(
     (d) => !d.dirty && !d.filePath && d.nodes.length === 0,
   );
@@ -297,6 +299,8 @@ export interface EditorState {
   updateAppSettings: (patch: Partial<AppSettings>) => void;
   updateProjectStyle: (style: Partial<DiagramStyle>) => void;
   updatePrintSettings: (settings: Partial<PrintSettings>) => void;
+  /** Text typed in the Python editor (goes to the exam buffer while Exam Mode is on). */
+  setPythonCode: (code: string) => void;
 
   // Undo / Redo
   undo: () => void;
@@ -698,7 +702,11 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       try {
         const project = get().getActiveProject();
         const adapter = getPlatformAdapter();
-        const serialized = serializeProject(project);
+        const withExam =
+          !IS_EXAM_EDITION && get().appSettings.examMode
+            ? withExamCode(project, usePythonEditorStore.getState().exam)
+            : project;
+        const serialized = serializeProject(withExam);
 
         let savedPath: string | null = null;
         if (!saveAs && project.filePath && adapter.writeTextFile) {
@@ -727,6 +735,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
             p.id === project.id
               ? {
                   ...p,
+                  examPythonCode: withExam.examPythonCode,
                   name: nextName,
                   filePath: savedPath ?? p.filePath,
                   dirty: false,
@@ -1449,7 +1458,35 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       }
     },
 
+    setPythonCode: (code) => {
+      if (get().appSettings.examMode) {
+        usePythonEditorStore.getState().setExamCode(code, get().activeProjectId);
+        const { exam } = usePythonEditorStore.getState();
+        mutateActiveProject((project) => ({ ...withExamCode(project, exam), dirty: true }), false);
+        return;
+      }
+      mutateActiveProject(
+        (project) => ((project.pythonCode ?? '') === code ? null : { ...project, pythonCode: code, dirty: true }),
+        false,
+      );
+    },
+
     updateAppSettings: (patch) => {
+      // Switching Exam Mode on always starts with an empty Python editor.
+      const wasExam = get().appSettings.examMode;
+      if (!wasExam && patch.examMode === true) usePythonEditorStore.getState().startExam();
+      // Leaving the exam: nothing that was written may only live in the buffer (the next exam empties it).
+      if (wasExam && patch.examMode === false && !IS_EXAM_EDITION) {
+        const { exam } = usePythonEditorStore.getState();
+        const anyOpen = get().projects.some((p) => exam.projects.includes(p.id));
+        set((state) => ({
+          projects: state.projects.map((p) => {
+            if (!exam.projects.includes(p.id) && (anyOpen || p.id !== state.activeProjectId)) return p;
+            const next = withExamCode(p, exam);
+            return next === p ? p : { ...next, dirty: true };
+          }),
+        }));
+      }
       set((state) => {
         const next: AppSettings = enforceEditionSettings({
           ...state.appSettings,
