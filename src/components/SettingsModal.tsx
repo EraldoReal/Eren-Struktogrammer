@@ -212,8 +212,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                     }
                     className={`w-full rounded-lg border px-3 py-2 text-sm outline-none ${inputCls}`}
                   >
-                    <option value="fullscreen">{draftApp.language === 'de' ? 'Vollbild' : 'Full screen'}</option>
                     <option value="maximized">{draftApp.language === 'de' ? 'Maximiert' : 'Maximised'}</option>
+                    <option value="fullscreen">{draftApp.language === 'de' ? 'Vollbild' : 'Full screen'}</option>
                     <option value="window">{draftApp.language === 'de' ? 'Normales Fenster' : 'Normal window'}</option>
                   </select>
                 </div>

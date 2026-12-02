@@ -7,7 +7,7 @@ Aktueller Stand: **v2.2.1** · Lizenz: **PolyForm Noncommercial License 1.0.0** 
 
 ```bash
 npm run dev          # Lokaler Vite Dev-Server (Port 1420)
-npm run test         # Vitest Unit-Tests (aktuell 20 Testdateien, 271 Tests – inkl. Python-Stresstests, brauchen python3 ≥ 3.10, sonst übersprungen)
+npm run test         # Vitest Unit-Tests (aktuell 21 Testdateien, 274 Tests – inkl. Python-Stresstests, brauchen python3 ≥ 3.10, sonst übersprungen)
 npm run build        # TypeScript Check (tsc -b) + Production Web-Build (dist/)
 npm run build:exam   # Build der Prüfungs-Edition (VITE_EXAM_EDITION=true)
 npm run build:web    # Build + Prerendering der SEO-/Blog-Seiten (für den Web-Deploy verwenden!)

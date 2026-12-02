@@ -4,12 +4,15 @@
 import http from "node:http";
 import { DatabaseSync } from "node:sqlite";
 
-const PORT = 3101;
+const PORT = Number(process.env.PORT) || 3101;
 const DB_PATH = process.env.DB_PATH || "/data/feedback.db";
-const MAX_BODY_BYTES = 32 * 1024;
+const MAX_BODY_BYTES = 256 * 1024;
+// "translation" reports carry the structogram and the generated Python code.
+const MAX_ATTACHMENT_CHARS = 200_000;
+const MAX_ATTACHMENT_TOTAL = 500 * 1024 * 1024;
 const MAX_REPORTS = 50000;
 const ALLOWED_APPS = new Set(["strukto", "erm", "sql"]);
-const ALLOWED_TYPES = new Set(["bug", "idea", "other"]);
+const ALLOWED_TYPES = new Set(["bug", "idea", "other", "translation"]);
 // Reports are deleted automatically after this period (privacy policy: max. 12 months).
 const RETENTION_MS = 365 * 24 * 60 * 60 * 1000;
 
@@ -34,10 +37,16 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_reports_status ON reports(status);
 `);
 
+// Databases created before translation reports lack the column.
+if (!db.prepare("PRAGMA table_info(reports)").all().some((c) => c.name === "attachment")) {
+  db.exec("ALTER TABLE reports ADD COLUMN attachment TEXT NOT NULL DEFAULT ''");
+}
+
 const stmtInsert = db.prepare(
-  `INSERT INTO reports (app, type, title, description, steps, expected, contact, diagnostics, ip_hash, created_at)
-   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  `INSERT INTO reports (app, type, title, description, steps, expected, contact, diagnostics, ip_hash, created_at, attachment)
+   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 );
+const stmtAttachmentTotal = db.prepare("SELECT COALESCE(SUM(LENGTH(attachment)), 0) AS total FROM reports");
 const stmtCount = db.prepare("SELECT COUNT(*) AS cnt FROM reports");
 const stmtDeleteOldest = db.prepare(
   "DELETE FROM reports WHERE id IN (SELECT id FROM reports ORDER BY id ASC LIMIT ?)"
@@ -218,8 +227,12 @@ const server = http.createServer(async (req, res) => {
     const steps = str(body.steps, 5000);
     const expected = str(body.expected, 3000);
     const contact = str(body.contact, 200);
+    // Only translation reports may carry an attachment, and they must.
+    const attachment = type === "translation" ? str(body.attachment, MAX_ATTACHMENT_CHARS) : "";
 
     if (
+      attachment === null ||
+      (type === "translation" && !attachment) ||
       !app ||
       !type ||
       title === null ||
@@ -230,6 +243,11 @@ const server = http.createServer(async (req, res) => {
       description.length < 3
     ) {
       sendJson(req, res, 400, { error: "Invalid report" });
+      return;
+    }
+
+    if (attachment && stmtAttachmentTotal.get().total + attachment.length > MAX_ATTACHMENT_TOTAL) {
+      sendJson(req, res, 507, { error: "Attachment storage is full" });
       return;
     }
 
@@ -247,7 +265,8 @@ const server = http.createServer(async (req, res) => {
         contact,
         JSON.stringify(sanitizeDiagnostics(body.diagnostics)),
         "", // ip_hash: intentionally not stored (privacy)
-        new Date().toISOString()
+        new Date().toISOString(),
+        attachment
       );
       console.log(`report #${result.lastInsertRowid} (${app}/${type}): ${title.slice(0, 80)}`);
       sendJson(req, res, 201, { ok: true, id: Number(result.lastInsertRowid) });
@@ -262,6 +281,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 // 0.0.0.0 here is inside the container only: no host port is published (see compose).
-server.listen(PORT, "0.0.0.0", () => {
+server.listen(PORT, process.env.HOST || "0.0.0.0", () => {
   console.log(`feedback-api listening on :${PORT}`);
 });

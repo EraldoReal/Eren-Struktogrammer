@@ -2,7 +2,7 @@
 export type StartWindowMode = 'fullscreen' | 'maximized' | 'window';
 
 export function startWindowMode(value: unknown): StartWindowMode {
-  return value === 'maximized' || value === 'window' ? value : 'fullscreen';
+  return value === 'fullscreen' || value === 'window' ? value : 'maximized';
 }
 
 /**

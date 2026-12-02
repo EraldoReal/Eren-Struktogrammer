@@ -3,12 +3,12 @@ import { createDefaultAppSettings } from '../model/defaults.ts';
 import { startWindowMode } from './windowMode.ts';
 
 describe('start window mode', () => {
-  it('starts in full screen unless the user chose otherwise', () => {
-    expect(createDefaultAppSettings().startWindowMode).toBe('fullscreen');
+  it('starts maximised unless the user chose otherwise', () => {
+    expect(createDefaultAppSettings().startWindowMode).toBe('maximized');
     // settings saved by older versions have no value yet
-    expect(startWindowMode(undefined)).toBe('fullscreen');
-    expect(startWindowMode('quatsch')).toBe('fullscreen');
-    expect(startWindowMode('maximized')).toBe('maximized');
+    expect(startWindowMode(undefined)).toBe('maximized');
+    expect(startWindowMode('quatsch')).toBe('maximized');
+    expect(startWindowMode('fullscreen')).toBe('fullscreen');
     expect(startWindowMode('window')).toBe('window');
   });
 });

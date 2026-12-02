@@ -109,29 +109,15 @@ export function buildMailtoUrl(input: BugReportInput, diag: BugReportDiagnostics
 
 export const BUG_REPORT_API = 'https://strukto.best-tools.app/api/feedback';
 
-/** Sends the report to our own feedback API (stored server-side, no account needed). */
-export async function submitBugReport(
-  input: BugReportInput,
-  diag: BugReportDiagnostics,
-  extra: { contact: string; honeypot: string },
-): Promise<{ id: number }> {
-  const de = input.lang === 'de';
+/** Posts a report to our own feedback API (stored server-side, no account needed). */
+export async function postFeedback(payload: Record<string, unknown>, lang: 'de' | 'en'): Promise<{ id: number }> {
+  const de = lang === 'de';
   let res: Response;
   try {
     res = await fetch(BUG_REPORT_API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        app: 'strukto',
-        type: 'bug',
-        title: input.title.trim(),
-        description: input.description.trim(),
-        steps: input.steps.trim(),
-        expected: input.expected.trim(),
-        contact: extra.contact.trim(),
-        website: extra.honeypot,
-        diagnostics: diag,
-      }),
+      body: JSON.stringify(payload),
     });
   } catch {
     throw new Error(
@@ -156,6 +142,28 @@ export async function submitBugReport(
   }
   const data = (await res.json().catch(() => ({}))) as { id?: number };
   return { id: typeof data.id === 'number' ? data.id : 0 };
+}
+
+/** Sends a general bug report. */
+export function submitBugReport(
+  input: BugReportInput,
+  diag: BugReportDiagnostics,
+  extra: { contact: string; honeypot: string },
+): Promise<{ id: number }> {
+  return postFeedback(
+    {
+      app: 'strukto',
+      type: 'bug',
+      title: input.title.trim(),
+      description: input.description.trim(),
+      steps: input.steps.trim(),
+      expected: input.expected.trim(),
+      contact: extra.contact.trim(),
+      website: extra.honeypot,
+      diagnostics: diag,
+    },
+    input.lang,
+  );
 }
 
 /** Opens an http(s)/mailto URL in the system browser / mail client (web + Tauri). */

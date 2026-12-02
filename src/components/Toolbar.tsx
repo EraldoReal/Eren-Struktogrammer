@@ -20,6 +20,7 @@ import {
   Plus,
 } from 'lucide-react';
 import { pythonFeatureState } from '../engine/pythonRun/availability';
+import { DesktopOnlyBubble } from './DesktopOnly';
 import { useEditorStore } from '../store/editorStore';
 import { getTranslations } from '../store/i18n';
 import type { DiagramNode, InsertionTarget, NodeType } from '../model/types';
@@ -218,6 +219,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   const t = getTranslations(appSettings.language);
   const isDe = appSettings.language === 'de';
   const pythonState = pythonFeatureState(appSettings.examMode ?? false);
+  // the website shows the Python buttons greyed out; clicking them offers the desktop app
+  const webOnly = !getPlatformAdapter().isDesktop;
   const isDark =
     appSettings.theme === 'dark' ||
     (appSettings.theme === 'system' &&
@@ -493,12 +496,14 @@ export const Toolbar: React.FC<ToolbarProps> = ({
 
       {/* Eigener Python-Editor (auch im Prüfungsmodus) */}
       {onTogglePythonEditor && (
+        <span className="group relative inline-flex">
         <button
           type="button"
           onClick={onTogglePythonEditor}
           aria-pressed={pythonEditorOpen}
-          title={isDe ? 'Python-Editor ein-/ausblenden' : 'Show/hide Python editor'}
-          className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-medium transition-colors ${
+          aria-disabled={webOnly}
+          title={webOnly ? undefined : isDe ? 'Python-Editor ein-/ausblenden' : 'Show/hide Python editor'}
+          className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-medium transition-colors ${webOnly ? 'opacity-40 ' : ''}${
             pythonEditorOpen
               ? 'bg-blue-600 text-white shadow-sm'
               : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800'
@@ -507,26 +512,34 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           <SquareTerminal className="w-4 h-4" />
           <span className="hidden md:inline">{isDe ? 'Python-Editor' : 'Python editor'}</span>
         </button>
+        {webOnly && <DesktopOnlyBubble isDe={isDe} />}
+        </span>
       )}
 
       {/* Python: Code ansehen & ausführen (im Prüfungsmodus ausgegraut) */}
       {onOpenPython && pythonState !== 'absent' && (
+        <span className="group relative inline-flex">
         <button
           type="button"
           onClick={onOpenPython}
           disabled={!activeDiagram || pythonState === 'locked'}
+          aria-disabled={webOnly || pythonState === 'locked'}
           title={
-            pythonState === 'locked'
+            webOnly && pythonState !== 'locked'
+              ? undefined
+              : pythonState === 'locked'
               ? isDe
                 ? 'Im Prüfungsmodus gesperrt'
                 : 'Locked in Exam Mode'
               : t.menu.exportPython
           }
-          className="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 disabled:opacity-35 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
+          className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 disabled:opacity-35 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors ${webOnly ? 'opacity-40' : ''}`}
         >
           <Code2 className="w-4 h-4" />
           <span className="hidden md:inline">{isDe ? 'In Python umwandeln' : 'To Python'}</span>
         </button>
+        {webOnly && pythonState !== 'locked' && <DesktopOnlyBubble isDe={isDe} />}
+        </span>
       )}
 
       <div className="flex-1" />

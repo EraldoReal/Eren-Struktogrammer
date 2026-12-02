@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Check, CheckCircle2, Code2, Copy, Download, X } from 'lucide-react';
+import { AlertTriangle, Bug, Check, CheckCircle2, Code2, Copy, Download, X } from 'lucide-react';
 import { PythonConsole } from './PythonConsole.tsx';
+import { TranslationReportDialog } from './TranslationReportDialog.tsx';
 import {
   convertDiagramToPythonDetailed,
   convertProjectToPythonDetailed,
@@ -185,6 +186,7 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
   const [asFunction, setAsFunction] = useState<boolean>(false);
   const [switchStyle, setSwitchStyle] = useState<SwitchPythonStyle>('if');
   const [copied, setCopied] = useState(false);
+  const [reporting, setReporting] = useState(false);
 
   // If exam mode is enabled while open, close immediately.
   useEffect(() => {
@@ -198,6 +200,7 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
     setAsFunction(false);
     setScope('diagram');
     setCopied(false);
+    setReporting(false);
   }, [isOpen]);
 
   useEffect(() => {
@@ -396,11 +399,15 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
 
         {/* Footer */}
         <div className={`flex items-center justify-between gap-2.5 px-5 py-3.5 border-t ${subBarCls}`}>
-          <span className="text-[11px] text-slate-500 dark:text-slate-400">
-            {isDe
-              ? 'Tipp: Erkannte Operatoren aus der Seitenleiste werden 1:1 übersetzt.'
-              : 'Tip: Built-in operators from the sidebar are translated 1:1.'}
-          </span>
+          <button
+            type="button"
+            disabled={!activeDiagram}
+            onClick={() => setReporting(true)}
+            className="inline-flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 disabled:opacity-40 cursor-pointer"
+          >
+            <Bug className="w-3.5 h-3.5" />
+            {isDe ? 'Falsche Übersetzung melden' : 'Report a wrong translation'}
+          </button>
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -434,6 +441,23 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
           </div>
         </div>
       </div>
+      {reporting && activeDiagram && (
+        <TranslationReportDialog
+          report={{
+            diagrams: scope === 'project' && hasMultipleDiagrams ? project.diagrams : [activeDiagram],
+            activeDiagramId: activeDiagram.id,
+            style: project.globalStyle,
+            python: pythonCode,
+            warnings,
+            options: {
+              scope: scope === 'project' && hasMultipleDiagrams ? 'project' : 'diagram',
+              asFunction: asFunction || needsFunction,
+              switchStyle,
+            },
+          }}
+          onClose={() => setReporting(false)}
+        />
+      )}
     </div>
   );
 };

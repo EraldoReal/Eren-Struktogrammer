@@ -13,6 +13,7 @@ import { ProjectTabs } from './components/ProjectTabs';
 import { PythonExportModal } from './components/PythonExportModal';
 import { PythonEditorSidebar } from './components/PythonEditorSidebar';
 import { applyWindowMode, startWindowMode, type StartWindowMode } from './platform/windowMode';
+import { DesktopOnlyModal } from './components/DesktopOnly';
 import { PythonWindowBridge } from './components/PythonWindowBridge';
 import { closePythonWindow, openPythonWindow } from './components/pythonWindow';
 import { pythonEditorAvailable } from './engine/pythonRun/availability';
@@ -165,7 +166,15 @@ export const App: React.FC = () => {
     );
   };
   // while the editor lives in its own window, the toolbar button brings that window to the front
-  const togglePythonEditor = () => (pythonPoppedOut ? popOutPython() : setPythonEditorOpen((v) => !v));
+  // The website only advertises the Python features – they live in the desktop app.
+  const [desktopOnlyOpen, setDesktopOnlyOpen] = useState(false);
+  const inDesktopApp = getPlatformAdapter().isDesktop;
+  const openPythonExport = () => (inDesktopApp ? setPythonExportOpen(true) : setDesktopOnlyOpen(true));
+  const togglePythonEditor = () => {
+    if (!inDesktopApp) setDesktopOnlyOpen(true);
+    else if (pythonPoppedOut) popOutPython();
+    else setPythonEditorOpen((v) => !v);
+  };
   const [shareModalMode, setShareModalMode] = useState<'create' | 'open' | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -771,7 +780,7 @@ export const App: React.FC = () => {
         <MenuBar
           onOpenSettings={() => setSettingsOpen(true)}
           onOpenPrint={() => setPrintOpen(true)}
-          onOpenPythonExport={IS_EXAM_EDITION ? undefined : () => setPythonExportOpen(true)}
+          onOpenPythonExport={IS_EXAM_EDITION ? undefined : openPythonExport}
           pythonEditorOpen={pythonEditorOpen || pythonPoppedOut}
           onTogglePythonEditor={pythonEditorAvailable() ? togglePythonEditor : undefined}
           onOpenHelp={(tab = 'elements') => {
@@ -806,7 +815,7 @@ export const App: React.FC = () => {
           onOpenPrint={() => setPrintOpen(true)}
           operatorsOpen={operatorsOpen}
           onToggleOperators={() => setOperatorsOpen((v) => !v)}
-          onOpenPython={IS_EXAM_EDITION ? undefined : () => setPythonExportOpen(true)}
+          onOpenPython={IS_EXAM_EDITION ? undefined : openPythonExport}
           pythonEditorOpen={pythonEditorOpen || pythonPoppedOut}
           onTogglePythonEditor={pythonEditorAvailable() ? togglePythonEditor : undefined}
           onNotify={showToast}
@@ -885,6 +894,12 @@ export const App: React.FC = () => {
       {/* Modals */}
       <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <PrintModal isOpen={printOpen} onClose={() => setPrintOpen(false)} />
+      <DesktopOnlyModal
+        isOpen={desktopOnlyOpen}
+        onClose={() => setDesktopOnlyOpen(false)}
+        isDe={appLanguage === 'de'}
+        isDark={isDark}
+      />
       <PythonExportModal
         isOpen={!IS_EXAM_EDITION && pythonExportOpen && !examMode}
         onClose={() => setPythonExportOpen(false)}

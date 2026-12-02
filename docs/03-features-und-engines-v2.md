@@ -61,7 +61,7 @@ Im Python-Dialog liegt unter dem Code eine Konsole wie in Thonny (**Ausführen**
 - **Interpreter:** Pyodide (fest gepinnt in `package.json`) läuft in einem Web Worker. `scripts/pyodide-assets.mjs` liefert die Dateien im Dev-Server aus und kopiert sie nur beim `tauri build` der Standard-Edition nach `dist/pyodide/` – nie in den Website- oder Prüfungs-Build. Kein CDN, offline.
 - **`input()`:** `src/engine/pythonRun/runner.py` macht nur die Funktionen, die (indirekt) `input` aufrufen, zu Coroutinen; Programme ohne Eingabe laufen unverändert. Keine COOP/COEP-Header nötig. Wo der Umbau nicht greift (`input` in Klassen oder `lambda`, als Wert weitergereicht, in Generatoren), wird das Programm nach jeder Eingabe mit gleichem Zufalls-Startwert neu abgespielt, ohne Ausgaben zu wiederholen. (`SharedArrayBuffer` gibt es in der macOS-Webview nicht.)
 - **Schutz:** Stopp beendet den Worker hart; Abbruch nach 30 s Rechenzeit (Wartezeit auf Eingaben zählt nicht) und nach 5.000 Zeilen / 200.000 Zeichen Ausgabe zwischen zwei Eingaben.
-- **Website:** Statt der Konsole erscheint der Hinweis, die Desktop-App herunterzuladen.
+- **Website:** „In Python umwandeln“ und „Python-Editor“ sind sichtbar, aber ausgegraut; Überfahren zeigt den Hinweis, ein Klick das Download-Pop-up (`DesktopOnly.tsx`). Auch die Umwandlung gibt es damit nur in der Desktop-App.
 - **Tests:** `pythonRun/runner.test.ts` führt `runner.py` mit echtem `python3` aus und vergleicht mit der normalen Konsole; `runSession.test.ts` prüft Stopp, Zeitlimit und Eingabe-Ablauf.
 
 ## 7c. Python-Editor (Seitenleiste, nur Standard-Edition)
@@ -71,10 +71,13 @@ Eigener Editor mit Konsole neben dem Struktogramm: Toolbar-Button **Python-Edito
 - **Speichern:** `pythonCode` im Projekt (`.stgp`), außerhalb der Struktogramm-Undo-Historie; `.py` öffnen/speichern.
 - **Prüfungsmodus:** Editor bleibt nutzbar, ohne Autovervollständigung und ohne „.py öffnen“. Er arbeitet auf einem eigenen Prüfungs-Puffer (`pythonEditorStore.ts`, in `localStorage`), der bei jedem **Einschalten** geleert wird und einen Neustart übersteht; der Startzeitpunkt steht in der Kopfzeile. Code aus Dateien oder Links wird nie in den Puffer übernommen. Alles Getippte landet sofort (und spätestens beim Ausschalten des Modus) als `examPythonCode` in den bearbeiteten Projekten; Projekte mit eigenem Prüfungs-Code, in denen nicht getippt wurde, bleiben unangetastet. Der Code ist außerhalb der Prüfung schreibgeschützt über den Reiter **Prüfungs-Code** lesbar.
 - **Grenzen:** Einfügen aus der Zwischenablage wird nicht verhindert; in der Standard-App kann man den Prüfungsmodus selbst ausschalten.
-- **Web:** nur Download-Hinweis. **Prüfungs-Edition:** nicht vorhanden.
+- **Web:** ausgegraut mit Download-Pop-up. **Prüfungs-Edition:** nicht vorhanden.
 
 ## 7d. Fenster beim Start (Desktop)
-Die Desktop-Apps starten standardmäßig im **Vollbild**; unter **Einstellungen → Fenster beim Start** wählbar: Vollbild, Maximiert, Normales Fenster (`platform/windowMode.ts`, wirkt auch sofort beim Speichern).
+Die Desktop-Apps starten standardmäßig **maximiert**; unter **Einstellungen → Fenster beim Start** wählbar: Maximiert, Vollbild, Normales Fenster (`platform/windowMode.ts`, wirkt auch sofort beim Speichern).
+
+## 7e. „Falsche Übersetzung melden“
+Knopf unten links im Python-Fenster. Schickt mit Einwilligung Beschreibung, die umgewandelten Struktogramme (als öffnbares `.stgp`, ohne Dateipfade), Python-Code, Warnungen und Optionen als `type: "translation"` an die Bug-Report-API (`utils/translationReport.ts`, Anhang max. 200.000 Zeichen).
 
 ## 8. Native Prüfungsversion (`Eren Struktogrammer Prüfung`)
 Eigenständiger nativer Desktop-Build für macOS Universal (`.dmg`) und Windows (`.exe`) auf **derselben Codebasis ohne Duplikation** — gedacht für Klassenarbeiten und Schulrechner:
