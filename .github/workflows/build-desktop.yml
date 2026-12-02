@@ -14,18 +14,28 @@ jobs:
   draft:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-22.04
+    outputs:
+      release_id: ${{ steps.create.outputs.release_id }}
     steps:
       - name: Create the draft release
+        id: create
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
         run: |
-          gh release view "${{ github.ref_name }}" >/dev/null 2>&1 || \
-            gh release create "${{ github.ref_name }}" --draft --verify-tag \
-              --title "Eren Struktogrammer ${{ github.ref_name }}" --notes "Siehe Änderungen in der Versionshistorie."
+          set -euo pipefail
+          find_id() { gh api "repos/$GH_REPO/releases?per_page=50" --jq "[.[] | select(.tag_name==\"$TAG\")][0].id // empty"; }
+          id="$(find_id)"
+          if [ -z "$id" ]; then
+            id="$(gh api --method POST "repos/$GH_REPO/releases" -f tag_name="$TAG" -F draft=true \
+              -f name="Eren Struktogrammer $TAG" -f body="Siehe Änderungen in der Versionshistorie." --jq .id)"
+          fi
+          echo "release_id=$id" >> "$GITHUB_OUTPUT"
 
   build:
     needs: draft
+    if: ${{ !cancelled() && needs.draft.result != 'failure' }}
     strategy:
       fail-fast: false
       matrix:
@@ -68,6 +78,8 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
+          # without the id the action does not find the draft and opens a second one
+          releaseId: ${{ needs.draft.outputs.release_id }}
           tagName: ${{ github.ref_name }}
           releaseName: 'Eren Struktogrammer ${{ github.ref_name }}'
           releaseBody: 'Siehe Änderungen in der Versionshistorie.'
@@ -97,6 +109,7 @@ jobs:
 
   build-exam:
     needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     strategy:
       fail-fast: false
       matrix:
