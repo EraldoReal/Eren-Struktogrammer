@@ -9,6 +9,26 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '3.0.0',
+    date: '2026-12-02',
+    titleDe: 'Python ausführen, eigener Python-Editor & automatische Update-Hinweise',
+    titleEn: 'Run Python, built-in Python Editor & automatic update notices',
+    changesDe: [
+      'Python direkt in der Desktop-App ausführen: Konsole mit Ausgabe, Eingaben über input(), Stopp-Knopf und markierter Fehlerzeile – komplett offline.',
+      'Eigener Python-Editor neben dem Struktogramm: mit Autovervollständigung, vergrößerbar oder im eigenen Fenster, im Projekt mitgespeichert. Im Prüfungsmodus startet er leer und ohne Vorschläge.',
+      'Bessere Übersetzung nach Python: Ganzzahl-Division, mehrdimensionale Felder, Java-Schreibweisen und neue Formulierungen. Falsche Übersetzungen lassen sich direkt melden.',
+      'Die App startet maximiert (in den Einstellungen änderbar), sucht beim Start nach Updates und zeigt nach jedem Update, was neu ist.',
+      'Menüs schließen sich beim Klick ins Freie. Python-Umwandlung und -Editor gibt es nur noch in der Desktop-App; Downloads laufen über GitHub. Die Website trägt jetzt das Logo der App.',
+    ],
+    changesEn: [
+      'Run Python right inside the desktop app: console with output, input(), a stop button and the failing line highlighted – fully offline.',
+      'A Python editor next to your structogram: with autocompletion, maximisable or in its own window, saved inside the project. In Exam Mode it starts empty and without suggestions.',
+      'Better translation to Python: integer division, multi-dimensional arrays, Java notations and new phrasings. Wrong translations can be reported directly.',
+      'The app starts maximised (adjustable in the settings), checks for updates at start-up and shows what is new after each update.',
+      'Menus close when you click elsewhere. Python conversion and editor are now desktop-only; downloads are served by GitHub. The website now shows the app logo.',
+    ],
+  },
+  {
     version: '2.2.1',
     date: '2026-12-01',
     titleDe: 'App-Identifier-Migration auf app.best-tools.struktogrammer',

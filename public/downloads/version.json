@@ -1,6 +1,6 @@
 {
-  "version": "2.2.1",
+  "version": "3.0.0",
   "macUrl": "https://github.com/EraldoReal/Eren-Struktogrammer/releases/latest/download/Eren-Struktogrammer-macOS.dmg",
   "winUrl": "https://github.com/EraldoReal/Eren-Struktogrammer/releases/latest/download/Eren-Struktogrammer-Windows.exe",
-  "notes": "Release v2.2.1: Eigener App-Identifier (app.best-tools.struktogrammer) sowie neue native Prüfungsversion für macOS & Windows."
+  "notes": "Release v3.0.0: Python in der App ausführen, eigener Python-Editor, bessere Übersetzung und automatische Update-Hinweise."
 }

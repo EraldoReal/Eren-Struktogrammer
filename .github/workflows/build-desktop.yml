@@ -10,7 +10,22 @@ permissions:
   contents: write
 
 jobs:
+  # Created once up front: parallel builds would otherwise each open their own draft.
+  draft:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view "${{ github.ref_name }}" >/dev/null 2>&1 || \
+            gh release create "${{ github.ref_name }}" --draft --verify-tag \
+              --title "Eren Struktogrammer ${{ github.ref_name }}" --notes "Siehe Änderungen in der Versionshistorie."
+
   build:
+    needs: draft
     strategy:
       fail-fast: false
       matrix:
@@ -141,8 +156,23 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-22.04
     steps:
-      - name: Publish the release
+      - name: Verify installers and updater manifest, then publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-        run: gh release edit "${{ github.ref_name }}" --draft=false --latest
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release download "$TAG" --pattern latest.json
+          # draft assets can carry temporary "untagged-…" addresses
+          sed -i -E "s#/releases/download/untagged-[^/]+/#/releases/download/$TAG/#g" latest.json
+          test "$(jq -r .version latest.json)" = "${TAG#v}"
+          test "$(jq '.platforms | length' latest.json)" -ge 3
+          gh release upload "$TAG" latest.json --clobber
+          assets="$(gh release view "$TAG" --json assets --jq '.assets[].name')"
+          for name in Eren-Struktogrammer-macOS.dmg Eren-Struktogrammer-Windows.exe \
+                      Eren-Struktogrammer-Pruefung-macOS.dmg Eren-Struktogrammer-Pruefung-Windows.exe; do
+            grep -qx "$name" <<<"$assets"
+          done
+          gh release edit "$TAG" --draft=false --latest

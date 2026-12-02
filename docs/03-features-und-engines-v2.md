@@ -79,6 +79,9 @@ Die Desktop-Apps starten standardmäßig **maximiert**; unter **Einstellungen �
 ## 7e. „Falsche Übersetzung melden“
 Knopf unten links im Python-Fenster. Schickt mit Einwilligung Beschreibung, die umgewandelten Struktogramme (als öffnbares `.stgp`, ohne Dateipfade), Python-Code, Warnungen und Optionen als `type: "translation"` an die Bug-Report-API (`utils/translationReport.ts`, Anhang max. 200.000 Zeichen).
 
+## 7f. Hinweise beim Start (Desktop, nicht Prüfungs-Edition)
+Nach einem Update erscheint einmalig **„Willkommen in Version X“** mit den Einträgen aus `src/data/changelog.ts` seit der zuletzt gesehenen Version. Danach prüft die App auf ein neueres GitHub-Release und bietet **Jetzt aktualisieren** oder **Überspringen** (diese Version nicht mehr anbieten) an; abschaltbar unter Einstellungen → „Beim Start nach Updates suchen“.
+
 ## 8. Native Prüfungsversion (`Eren Struktogrammer Prüfung`)
 Eigenständiger nativer Desktop-Build für macOS Universal (`.dmg`) und Windows (`.exe`) auf **derselben Codebasis ohne Duplikation** — gedacht für Klassenarbeiten und Schulrechner:
 

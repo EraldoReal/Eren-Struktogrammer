@@ -219,6 +219,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                 </div>
               )}
 
+              {getPlatformAdapter().isDesktop && !IS_EXAM_EDITION && (
+                <label className="flex items-center gap-2 text-xs cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={draftApp.checkUpdatesOnStart !== false}
+                    onChange={(e) => setDraftApp((prev) => ({ ...prev, checkUpdatesOnStart: e.target.checked }))}
+                    className="w-3.5 h-3.5 accent-blue-600"
+                  />
+                  {draftApp.language === 'de' ? 'Beim Start nach Updates suchen' : 'Check for updates at start-up'}
+                </label>
+              )}
+
               {/* Default If Branch Labels */}
               <div
                 className={`rounded-lg border p-3.5 space-y-3 ${

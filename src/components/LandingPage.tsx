@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { AppLogo } from './AppLogo';
 import {
   AlertTriangle,
   Apple,
@@ -247,9 +248,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <header className="sticky top-0 z-30 border-b border-slate-300 bg-white/95 backdrop-blur-xs">
         <div className="max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 h-12 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center justify-center w-6 h-6 rounded bg-blue-600 text-white font-bold text-xs">
-              E
-            </span>
+            <AppLogo className="w-6 h-6" />
             <span className="font-semibold text-sm text-slate-900">
               Eren Struktogrammer
             </span>
@@ -383,8 +382,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     : 'Desktop App Notice (Identifier Migration): '}
                 </strong>
                 {isDe
-                  ? 'Wir haben den App-Identifier auf app.best-tools.struktogrammer umgestellt. Falls du bereits eine ältere Desktop-Version installiert hast, bitte diese einmalig deinstallieren und die aktuelle Version v2.2.1 neu installieren.'
-                  : 'We migrated the desktop app identifier to app.best-tools.struktogrammer. If you already have an older desktop build installed, please uninstall it once and reinstall v2.2.1.'}
+                  ? 'Wir haben den App-Identifier auf app.best-tools.struktogrammer umgestellt. Falls du noch eine Desktop-Version vor v2.2.1 installiert hast, bitte diese einmalig deinstallieren und die aktuelle Version neu installieren.'
+                  : 'We migrated the desktop app identifier to app.best-tools.struktogrammer. If you still have a desktop build older than v2.2.1 installed, please uninstall it once and install the current version.'}
               </p>
             </div>
             <button
@@ -428,14 +427,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               {isDe ? (
                 <>
                   Die moderne Alternative zum klassischen <strong>HuS Struktogrammer</strong>:
-                  identische Logik ohne Code-Generierung, dafür mit gestochen scharfem
+                  identische DIN-66261-Logik, dafür mit gestochen scharfem
                   Vektor-Rendering, integrierter &amp; erweiterbarer{' '}
                   <strong>Operatorenliste</strong>, 1-Klick-Screenshot und nativen Apps.
                 </>
               ) : (
                 <>
                   A modern replacement for the classic <strong>HuS Struktogrammer</strong>:
-                  clean DIN 66261 logic without code generation, crisp vector rendering,
+                  clean DIN 66261 logic, crisp vector rendering,
                   customizable <strong>operator templates</strong>, 1-click screenshots,
                   and native desktop apps.
                 </>

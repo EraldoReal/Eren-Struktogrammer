@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { AppLogo } from './AppLogo';
 import { Check, ChevronRight } from 'lucide-react';
 import { confirmAction } from '../utils/confirm';
 import { useEditorStore } from '../store/editorStore';
@@ -305,9 +306,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
     >
       {/* App Title Badge */}
       <div className="flex items-center gap-1.5 pr-3 mr-1 border-r border-slate-200 dark:border-slate-800 font-semibold text-slate-800 dark:text-slate-100">
-        <span className="inline-flex items-center justify-center w-4 h-4 rounded bg-blue-600 text-white text-[10px] font-bold">
-          E
-        </span>
+        <AppLogo className="w-4 h-4" />
         <span className="hidden sm:inline">
           {IS_EXAM_EDITION
             ? `${t.app.title} · ${isDe ? 'Prüfung' : 'Exam'}`

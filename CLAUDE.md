@@ -1,13 +1,13 @@
 # Eren Struktogrammer (Strukto Online) — Projekt-Kontext
 
 Plattformübergreifender Editor für **Nassi-Shneiderman-Struktogramme nach DIN 66261** (Web-App unter `https://strukto.best-tools.app` sowie native Desktop-Apps für macOS Universal, Windows & Linux via Tauri v2).
-Aktueller Stand: **v2.2.1** · Lizenz: **PolyForm Noncommercial License 1.0.0** (Source-Available, keine kommerzielle Nutzung durch Dritte).
+Aktueller Stand: **v3.0.0** · Lizenz: **PolyForm Noncommercial License 1.0.0** (Source-Available, keine kommerzielle Nutzung durch Dritte).
 
 ## Wichtigste Befehle
 
 ```bash
 npm run dev          # Lokaler Vite Dev-Server (Port 1420)
-npm run test         # Vitest Unit-Tests (aktuell 21 Testdateien, 274 Tests – inkl. Python-Stresstests, brauchen python3 ≥ 3.10, sonst übersprungen)
+npm run test         # Vitest Unit-Tests (aktuell 22 Testdateien, 278 Tests – inkl. Python-Stresstests, brauchen python3 ≥ 3.10, sonst übersprungen)
 npm run build        # TypeScript Check (tsc -b) + Production Web-Build (dist/)
 npm run build:exam   # Build der Prüfungs-Edition (VITE_EXAM_EDITION=true)
 npm run build:web    # Build + Prerendering der SEO-/Blog-Seiten (für den Web-Deploy verwenden!)

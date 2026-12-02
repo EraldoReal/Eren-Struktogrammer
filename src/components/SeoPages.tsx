@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AppLogo } from './AppLogo';
 import { ArrowLeft, ArrowRight, BarChart3, Check } from 'lucide-react';
 import { OPERATOR_CATEGORIES, OPERATORS_LIST } from '../data/operators';
 import { renderDiagramToSvgString } from '../engine/svgExport';
@@ -113,9 +114,7 @@ export const SeoSubPage: React.FC<SeoPageProps> = ({
               onClick={() => onNavigate('/')}
               className="inline-flex items-center gap-2 font-semibold text-sm text-slate-900 hover:text-blue-600 cursor-pointer"
             >
-              <span className="inline-flex items-center justify-center w-6 h-6 rounded bg-blue-600 text-white font-bold text-xs">
-                E
-              </span>
+              <AppLogo className="w-6 h-6" />
               <span className="truncate">Eren Struktogrammer</span>
             </button>
           </div>

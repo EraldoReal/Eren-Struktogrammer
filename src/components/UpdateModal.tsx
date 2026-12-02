@@ -9,6 +9,9 @@ import { useEditorStore } from '../store/editorStore';
 export interface UpdateModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Update found by the start-up check; shown right away, with the choice to skip it. */
+  offer?: Update | null;
+  onSkip?: () => void;
 }
 
 interface UpdateCheckResult {
@@ -18,7 +21,7 @@ interface UpdateCheckResult {
   notes: string;
 }
 
-export const UpdateModal: React.FC<UpdateModalProps> = ({ isOpen, onClose }) => {
+export const UpdateModal: React.FC<UpdateModalProps> = ({ isOpen, onClose, offer, onSkip }) => {
   const theme = useEditorStore((s) => s.appSettings.theme);
   const language = useEditorStore((s) => s.appSettings.language);
   const isDark =
@@ -40,7 +43,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ isOpen, onClose }) => 
     setStatus('checking');
     setErrorMsg('');
     try {
-      const found = await check();
+      const found = offer ?? (await check());
       setUpdate(found);
       if (found) {
         setResult({
@@ -143,7 +146,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ isOpen, onClose }) => 
           {status === 'checking' && (
             <div className="flex items-center gap-3 py-4 justify-center text-slate-500 dark:text-slate-400">
               <Loader2 className="w-5 h-5 animate-spin text-blue-500" />
-              <span>Suche nach neuer Version auf strukto.best-tools.app…</span>
+              <span>Suche nach neuer Version…</span>
             </div>
           )}
 
@@ -203,10 +206,11 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ isOpen, onClose }) => 
                   <div className="flex justify-end gap-2">
                     <button
                       type="button"
-                      onClick={onClose}
+                      onClick={offer && onSkip ? onSkip : onClose}
+                      title={offer ? 'Für diese Version nicht mehr fragen' : undefined}
                       className="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
                     >
-                      Später
+                      {offer ? 'Überspringen' : 'Später'}
                     </button>
                     <button
                       type="button"

@@ -24,6 +24,8 @@ import { BugReportModal } from './components/BugReportModal';
 import { StatusBar } from './components/StatusBar';
 import { Toolbar } from './components/Toolbar';
 import { UpdateModal } from './components/UpdateModal';
+import { WhatsNewModal } from './components/WhatsNewModal';
+import { useStartupNotices } from './components/useStartupNotices';
 import { WorkspaceCanvas } from './components/WorkspaceCanvas';
 import type { DiagramNode, InsertionTarget, NodeType } from './model/types';
 import { getPlatformAdapter, isTauriEnvironment } from './platform/adapter';
@@ -210,6 +212,8 @@ export const App: React.FC = () => {
     appliedWindowMode.current = windowMode;
     void applyWindowMode(windowMode, atStartup).catch(() => undefined);
   }, [settingsLoaded, windowMode]);
+
+  const notices = useStartupNotices(settingsLoaded);
 
   // Load persisted settings on mount (auto-detect DE vs international EN on first web visit)
   useEffect(() => {
@@ -912,8 +916,19 @@ export const App: React.FC = () => {
       {!IS_EXAM_EDITION && (
         <>
           <UpdateModal
-            isOpen={updateOpen}
-            onClose={() => setUpdateOpen(false)}
+            isOpen={updateOpen || notices.offer !== null}
+            offer={updateOpen ? null : notices.offer}
+            onSkip={notices.skipOffer}
+            onClose={() => {
+              setUpdateOpen(false);
+              notices.dismissOffer();
+            }}
+          />
+          <WhatsNewModal
+            releases={notices.welcome}
+            version={__APP_VERSION__}
+            isDe={appLanguage === 'de'}
+            onClose={notices.closeWelcome}
           />
           <BugReportModal
             isOpen={bugReportOpen}

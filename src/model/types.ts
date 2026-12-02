@@ -142,6 +142,11 @@ export interface AppSettings {
   language: 'de' | 'en';
   theme: 'light' | 'dark' | 'system';
   uiScale?: number;
+  /** Desktop app: release whose welcome screen was already shown. */
+  lastSeenVersion?: string;
+  /** Desktop app: update the user chose to skip at start-up. */
+  skippedUpdateVersion?: string;
+  checkUpdatesOnStart?: boolean;
   /** Desktop app: how the main window opens. */
   startWindowMode?: 'fullscreen' | 'maximized' | 'window';
   defaultTrueLabel: string;
