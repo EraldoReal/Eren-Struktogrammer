@@ -1,9 +1,9 @@
-# 05 · Roadmap & Ideen für künftige Versionen (v2.1+)
+# 05 · Roadmap & Ideen für künftige Versionen (v2.3+)
 
-Gesammelte Ideen, die als nächste Ausbaustufen sinnvoll auf Version 2.0 aufbauen können:
+Gesammelte Ideen, die als nächste Ausbaustufen sinnvoll auf dem aktuellen Stand aufbauen können:
 
-## 1. Code-Generator (Pseudocode, Python & Java Export)
-- Aus der vorhandenen DIN-66261-Struktur und dem Scope-Wissen aus `variableContext.ts` direkt lauffähigen **Python-**, **Java-**, **C#-** oder **Pseudocode** generieren und per 1-Klick in die Zwischenablage kopieren.
+## 1. Weitere Code-Generatoren (Pseudocode, Java & C#)
+- **Python 3** ist seit v2.1.0 über `pythonExport.ts` umgesetzt; analog ließen sich aus der DIN-66261-Struktur und dem Scope-Wissen (`variableContext.ts`) auch **Java**, **C#** oder klassischer **Pseudocode** generieren.
 
 ## 2. Interaktive Schreibtischtest- / Trace-Tabelle
 - Step-by-Step-Simulation oder halbautomatische Trace-Tabelle für kleine Struktogramme (Schüler geben Eingabewerte vor und verfolgen jede Variablenänderung je Block).

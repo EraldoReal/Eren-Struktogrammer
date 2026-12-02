@@ -9,8 +9,10 @@ Aktueller Stand: **v2.2.1** · Lizenz: **PolyForm Noncommercial License 1.0.0** 
 npm run dev          # Lokaler Vite Dev-Server (Port 1420)
 npm run test         # Vitest Unit-Tests (aktuell 13 Testdateien, 169 Tests – inkl. Python-Stresstests, brauchen python3 ≥ 3.10, sonst übersprungen)
 npm run build        # TypeScript Check (tsc -b) + Production Web-Build (dist/)
+npm run build:exam   # Build der Prüfungs-Edition (VITE_EXAM_EDITION=true)
 npm run build:web    # Build + Prerendering der SEO-/Blog-Seiten (für den Web-Deploy verwenden!)
-cargo check --manifest-path src-tauri/Cargo.toml   # Rust/Tauri Check
+cargo check --manifest-path src-tauri/Cargo.toml                         # Rust/Tauri Check (Standard)
+cargo check --manifest-path src-tauri/Cargo.toml --features exam-edition # Rust/Tauri Check (Prüfungsversion)
 npm run tauri dev    # Desktop-App lokal starten
 ```
 
@@ -20,8 +22,9 @@ npm run tauri dev    # Desktop-App lokal starten
 2. **Pointer Events für iPad & Touch:** Alle Drag-, Resize-, Scale- und Pan-Interaktionen nutzen `onPointerDown` + `pointermove`/`pointerup`/`pointercancel` mit `touch-none`.
 3. **Prüfungsmodus (`examMode`):** Ist `appSettings.examMode === true`, müssen sämtliche v2-Assistenten (Suggestions, Smart-Lowercase, Struktogramm-Check) sowie der Python-Export (Menüpunkt + Dialog) strikt deaktiviert und in `SettingsModal.tsx` gesperrt sein, während `App.tsx` oben rechts das rote `! PRÜFUNG` / `! EXAM`-Banner einblendet.
 4. **Suggestions nur auf Deutsch (`language === 'de'`):** Operatoren, Datentypen und Smart-Lowercase basieren auf deutscher / BW-Abitur-Syntax und werden bei `language === 'en'` vollständig unterdrückt.
-5. **Deploy-Schutz für `/downloads/`:** Beim Web-Deploy nach `dist/` muss `downloads/` auf dem Server zwingend exkludiert bleiben (`--exclude 'downloads/'`), damit die Desktop-Installer (`.dmg`, `.exe`) und `version.json` nicht gelöscht werden.
-6. **Versionierung:** Bei jedem Release müssen `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, `public/downloads/version.json`, `CHANGELOG.md` und `src/data/changelog.ts` synchron gehalten werden.
+5. **Deploy-Schutz für `/downloads/`:** Beim Web-Deploy nach `dist/` muss `downloads/` auf dem Server zwingend exkludiert bleiben (`--exclude 'downloads/'`), damit die Desktop-Installer (Standard & Prüfungsversion `.dmg`/`.exe`) und `version.json` nicht gelöscht werden.
+6. **Versionierung:** Bei jedem Release müssen `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, `public/downloads/version.json`, `index.html`, `CHANGELOG.md` und `src/data/changelog.ts` synchron gehalten werden.
+7. **Native Prüfungsversion (`IS_EXAM_EDITION` / `exam-edition`):** Beide Desktop-Apps teilen sich exakt dieselbe Codebasis ohne Duplikation. Die Prüfungsversion (`Eren Struktogrammer Prüfung`, Bundle-ID `app.best-tools.struktogrammer.exam` vs. Standard `app.best-tools.struktogrammer`) wird über `npm run build:exam` (`src/config/edition.ts`) + `src-tauri/tauri.exam.conf.json` + Cargo-Feature `exam-edition` (`src-tauri/src/lib.rs`) gebaut. Sie erzwingt `examMode: true` (in `SettingsModal.tsx` gesperrt), deaktiviert Share-Links (`#s=` und Menü), Python-Export, v2-Assistenten, Bug-Reports, Download-Tab und den Tauri-Updater (komplett offline-only; Updates erfolgen über neue Installer).
 
 ## Weitere Kontext-Dokumente
 

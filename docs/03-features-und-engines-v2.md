@@ -53,3 +53,16 @@ Wandelt ein Struktogramm (oder das ganze Projekt) in lauffähigen **Python-3-Cod
 - **Java-/Schul-Semantik:** `"a" + n + 1` → `"a" + str(n) + str(1)`; Zahlen vor dem ersten Text werden numerisch addiert; `Einlesen:` ohne Typ erkennt den Typ aus der Verwendung (`punkte >= 50` ⇒ `int(input(…))`); Arrays, die leer deklariert werden, wachsen per Index-Zuweisung (`zahlen[i] = …` hängt an); Python-Schlüsselwörter/-Builtins als Variablennamen (`class`, `len`, `input`) werden konsistent umbenannt.
 - **Funktionen:** Struktogramme mit Parametern oder `Rückgabe` werden zwingend `def` (ein `return` außerhalb einer Funktion wäre ein Syntaxfehler). Beim Export bekommt die Datei einen lauffähigen `if __name__ == "__main__":`-Block, der die Parameter einliest. Mehrere Struktogramme eines Projekts → Hilfsfunktionen + Hauptprogramm.
 - **Tests (`npm test`):** `pythonExport.test.ts` (Basis), `pythonSyntax.test.ts` (Validator **differentiell gegen echtes Python** geprüft), `pythonExport.stress.test.ts` (Blog-/Demo-Korpus, echte Programmläufe, Fuzzing mit tausenden Zufallsdiagrammen, Performance). Die Python-Tests laufen mit `python3 ≥ 3.10` und werden ohne Python automatisch übersprungen. Längerer Dauerlauf: `PY_FUZZ_SCALE=20 PY_FUZZ_SEED=3 npx vitest run src/engine/pythonExport.stress.test.ts`.
+
+## 8. Native Prüfungsversion (`Eren Struktogrammer Prüfung`)
+Eigenständiger nativer Desktop-Build für macOS Universal (`.dmg`) und Windows (`.exe`) auf **derselben Codebasis ohne Duplikation** — gedacht für Klassenarbeiten und Schulrechner:
+
+- **Build-Steuerung:**
+  - Frontend: `npm run build:exam` (`scripts/build-exam.mjs`) setzt `VITE_EXAM_EDITION=true`, `vite.config.ts` injiziert `__IS_EXAM_EDITION__ = true` ([`src/config/edition.ts`](../src/config/edition.ts)).
+  - Tauri / Rust: `src-tauri/tauri.exam.conf.json` überschreibt per `--config` den `productName` (`"Eren Struktogrammer Prüfung"`), die Bundle-ID (`"app.best-tools.struktogrammer.exam"` → parallel zur Standard-App installierbar) sowie `createUpdaterArtifacts: false`. Das Cargo-Feature `exam-edition` ([`src-tauri/Cargo.toml`](../src-tauri/Cargo.toml), [`src-tauri/src/lib.rs`](../src-tauri/src/lib.rs)) passt zusätzlich das native macOS-Menü an.
+- **Erzwungener Prüfungsmodus & Offline-only-Verhalten:**
+  - `examMode` ist standardmäßig `true` und wird in `loadAppSettings` / `updateAppSettings` per `enforceEditionSettings()` erzwungen; in `SettingsModal.tsx` ist der Schalter ausgegraut und gesperrt.
+  - Das rote `! PRÜFUNG` / `! EXAM`-Banner oben rechts ist dauerhaft sichtbar.
+  - v2-Assistenten (Suggestions, Smart-Lowercase, Variablen-Check), Python-Code-Umwandler, 24h-Share-Links (`Link erstellen` / `Link öffnen` + `#s=`-Hash), Fehlerberichte (`BugReportModal`), der Download-Tab in `HelpModal` und das `tauri-plugin-updater`-Plugin sind deaktiviert bzw. nicht eingebunden.
+  - Die App baut dadurch **keinerlei Netzwerkanfragen** auf; Fehler- oder Feature-Updates erfolgen über neue Installer aus dem CI-Release (`Eren-Struktogrammer-Pruefung-macOS.dmg` / `.exe`), nicht über In-App-Updates.
+- **Website-Anbindung:** Auf der Landingpage ganz unten unter `#exam-edition` (keine separate Browser-Prüfungsversion nötig).

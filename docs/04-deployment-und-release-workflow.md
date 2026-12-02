@@ -4,7 +4,7 @@
 Die Produktiv-Webseite `https://strukto.best-tools.app` läuft über:
 - **Routing:** Internet → Cloudflare Edge (SSL / CDN Cache) → Cloudflare Tunnel (`public_cf_tunnel`) → Docker-Netzwerk `public_network` → Nginx (`public_web`)
 - **Web-Root auf dem Host (`ssh server`):** `/home/eren/server/public-net/sites/struktogramm/`
-- **Nginx-Konfiguration:** `/home/eren/server/public-net/nginx.conf` (inkl. `/stats/` First-Party Umami Proxy und `/api/share` Proxy)
+- **Nginx-Konfiguration:** `/home/eren/server/public-net/nginx.conf` (inkl. `/stats/` First-Party Umami Proxy sowie `/api/share`, `/api/feedback` und `/api/downloads` Proxys)
 
 ## 2. Web-App deployen
 
@@ -18,18 +18,18 @@ cargo check --manifest-path src-tauri/Cargo.toml
 rsync -avz --delete --exclude 'downloads/' dist/ server:/home/eren/server/public-net/sites/struktogramm/
 ```
 
-> **Achtung:** Niemals `--exclude 'downloads/'` vergessen, da sonst die im Ordner `downloads/` liegenden Desktop-Installer (`Eren-Struktogrammer-macOS.dmg` & `Eren-Struktogrammer-Windows.exe`) auf dem Server gelöscht werden!
+> **Achtung:** Niemals `--exclude 'downloads/'` vergessen, da sonst die im Ordner `downloads/` liegenden Desktop-Installer (`Eren-Struktogrammer-macOS.dmg`, `Eren-Struktogrammer-Windows.exe`, `Eren-Struktogrammer-Pruefung-macOS.dmg`, `Eren-Struktogrammer-Pruefung-Windows.exe`) und `version.json` auf dem Server gelöscht werden!
 
-## 3. Desktop-Releases (macOS Universal, Windows & Linux)
+## 3. Desktop-Releases (Standard & Prüfungsversion: macOS Universal, Windows & Linux)
 Der Desktop-Build wird vollautomatisch über GitHub Actions ([.github/workflows/build-desktop.yml](../.github/workflows/build-desktop.yml)) ausgeführt, sobald ein Git-Tag `v*` gepusht wird:
 
 1. **Version überall synchron aktualisieren:**
-   - `package.json` (`"version"`)
+   - `package.json` & `package-lock.json` (`"version"`)
    - `src-tauri/tauri.conf.json` (`"version"`)
    - `src-tauri/Cargo.toml` (`version`) + `cargo check` für `src-tauri/Cargo.lock`
    - `public/downloads/version.json` (`"version"`, `"notes"`)
    - `index.html` (`"softwareVersion"` im JSON-LD)
-   - `CHANGELOG.md` & `src/data/changelog.ts` (DE + EN)
+   - `CLAUDE.md`, `CHANGELOG.md` & `src/data/changelog.ts` (DE + EN)
 2. **Commit & Tag pushen:**
    ```bash
    git add -A
@@ -39,15 +39,17 @@ Der Desktop-Build wird vollautomatisch über GitHub Actions ([.github/workflows/
    git push origin vX.Y.Z
    ```
 3. **GitHub Actions Build abwarten:**
-   - Workflow baut `macos-latest` (`--target universal-apple-darwin`), `windows-latest` und `ubuntu-22.04` inkl. Signaturdateien (`.sig`) und `latest.json` für den Tauri In-App-Updater.
-   - Bestehende Desktop-Apps aktualisieren sich anschließend automatisch über **Hilfe → Nach Updates suchen…**.
-4. **Installer auf eigene Website-Download-URL spiegeln:**
+   - Job **`build`** (Standard-Edition `app.best-tools.struktogrammer`): baut `macos-latest` (`--target universal-apple-darwin`), `windows-latest` und `ubuntu-22.04` inkl. Signaturdateien (`.sig`) und `latest.json` für den Tauri In-App-Updater. Bestehende Standard-Desktop-Apps aktualisieren sich anschließend über **Hilfe → Nach Updates suchen…**.
+   - Job **`build-exam`** (Prüfungsversion `app.best-tools.struktogrammer.exam`, läuft nach `build`): baut `macos-latest` und `windows-latest` mit `--config src-tauri/tauri.exam.conf.json --features exam-edition` (`npm run build:exam`), ohne `latest.json` zu überschreiben, und lädt `Eren-Struktogrammer-Pruefung-macOS.dmg` sowie `Eren-Struktogrammer-Pruefung-Windows.exe` ans selbe Release hoch.
+4. **Alle 4 Installer auf eigene Website-Download-URL spiegeln:**
    ```bash
    mkdir -p /tmp/strukto-downloads
    cp public/downloads/version.json /tmp/strukto-downloads/
    gh release download vX.Y.Z --dir /tmp/strukto-downloads \
      --pattern "Eren.Struktogrammer_X.Y.Z_universal.dmg" \
-     --pattern "Eren.Struktogrammer_X.Y.Z_x64-setup.exe"
+     --pattern "Eren.Struktogrammer_X.Y.Z_x64-setup.exe" \
+     --pattern "Eren-Struktogrammer-Pruefung-macOS.dmg" \
+     --pattern "Eren-Struktogrammer-Pruefung-Windows.exe"
    mv /tmp/strukto-downloads/Eren.Struktogrammer_X.Y.Z_universal.dmg /tmp/strukto-downloads/Eren-Struktogrammer-macOS.dmg
    mv /tmp/strukto-downloads/Eren.Struktogrammer_X.Y.Z_x64-setup.exe /tmp/strukto-downloads/Eren-Struktogrammer-Windows.exe
    rsync -avz /tmp/strukto-downloads/ server:/home/eren/server/public-net/sites/struktogramm/downloads/
@@ -87,3 +89,10 @@ ssh server "docker restart public_feedback_api"
 - **Desktop-Builds** (`beforeBuildCommand: npm run build`) enthalten kein Prerendering.
 - **Neue Seiten:** URL in `public/sitemap.xml` eintragen – das Skript bricht ab, wenn es für eine Sitemap-URL keine Seite rendern kann. Neue SEO-Unterseiten zusätzlich in `scripts/prerender-entry.tsx` (`SEO_META`, Kopie von `PAGE_META` aus `SeoPages.tsx`) ergänzen.
 - **robots.txt:** `/stats/` (Umami-Proxy) und `/api/` sind für Crawler gesperrt, damit sie ihr Crawl-Budget für echte Inhalte nutzen.
+
+## 8. Anonyme Download-Statistiken (`/api/downloads`)
+Klicks auf die Download-Buttons im `DownloadNoticeModal` zählen über `POST https://strukto.best-tools.app/api/downloads` anonym nach App, Plattform (`mac`, `windows`, `mac-exam`, `windows-exam`) und `__APP_VERSION__`; der Link **Stats** in allen Website-Fußzeilen öffnet `DownloadStatsModal` (`GET /api/downloads?app=strukto`).
+
+- **Container:** `public_downloads_api` (compose-Service `downloads_api`, `node:22-alpine` mit `--experimental-sqlite`), nur Docker-intern auf `public_network:3102`, kein Host-Port.
+- **Server-Pfad:** `/home/eren/server/public-net/downloads-api/` (`server.mjs`, SQLite in `data/downloads.db`).
+- **Datenschutz:** Speichert ausschließlich aggregierte Zähler — keine IP-Adressen, keine Cookies, kein User-Agent (nur In-Memory-Rate-Limit).
