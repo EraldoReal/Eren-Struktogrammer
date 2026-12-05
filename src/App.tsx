@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { MovedNotice } from './components/MovedNotice';
 import { AlertCircle, CheckCircle2, X } from 'lucide-react';
 import { BlogPage } from './components/BlogPages';
 import { ContextMenu, type ContextMenuState } from './components/ContextMenu';
@@ -784,6 +785,7 @@ export const App: React.FC = () => {
       .replace(/\/+$/, '');
     return (
       <>
+        <MovedNotice />
         <BlogPage
           slug={blogSlug || undefined}
           onNavigate={navigateTo}
@@ -810,6 +812,7 @@ export const App: React.FC = () => {
   if (!isTauriEnvironment() && seoRoutes.includes(currentPath as SeoPageRoute)) {
     return (
       <>
+        <MovedNotice />
         <SeoSubPage
           route={currentPath as SeoPageRoute}
           onNavigate={navigateTo}
@@ -837,6 +840,7 @@ export const App: React.FC = () => {
   if (!isTauriEnvironment() && currentPath !== '/app') {
     return (
       <>
+        <MovedNotice />
         <LandingPage
           onLaunchEditor={handleLaunchEditor}
           onNavigate={navigateTo}
@@ -875,6 +879,7 @@ export const App: React.FC = () => {
         isDark ? 'bg-slate-950 text-slate-100' : 'bg-slate-100 text-slate-900'
       }`}
     >
+      {!examMode && <MovedNotice />}
       {/* Top Application Chrome */}
       <div className="no-print shrink-0 relative flex flex-col xl:flex-row xl:items-stretch">
         <div className="min-w-0 flex-1">
