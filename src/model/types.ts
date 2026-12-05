@@ -138,6 +138,9 @@ export interface CustomOperatorEntry {
   description?: string;
 }
 
+/** Structogram checks: hints on the elements and "Prüfen" / only "Prüfen" / neither. */
+export type StructogramCheckMode = 'on' | 'check' | 'off';
+
 export interface AppSettings {
   language: 'de' | 'en';
   theme: 'light' | 'dark' | 'system';
@@ -156,7 +159,9 @@ export interface AppSettings {
   showInsertionHints: boolean;
   enableSuggestions: boolean;
   acceptSuggestionsWithEnter: boolean;
+  /** Superseded by structogramCheckMode, still read from older settings. */
   enableVariableCheck: boolean;
+  structogramCheckMode?: StructogramCheckMode;
   examMode: boolean;
   recentFiles: string[];
   customOperators?: CustomOperatorEntry[];

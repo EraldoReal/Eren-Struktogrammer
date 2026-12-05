@@ -31,11 +31,13 @@ export function explainTodo(
   diagram: StruktogrammDocument,
   diagrams: readonly StruktogrammDocument[],
   lang: 'de' | 'en',
+  /** False when the structogram checks are switched off. */
+  withHints = true,
 ): string {
   const quoted = warning.text.replace(/\s+/g, ' ').trim();
   const head =
     lang === 'de' ? `Nicht in Python übersetzt: „${quoted}“.` : `Not translated to Python: “${quoted}”.`;
   // a concrete hint on the element says more than general advice (hints exist in German only)
-  const specific = lang === 'de' && warning.nodeId && collectDiagramHints(diagram, diagrams).has(warning.nodeId);
+  const specific = withHints && lang === 'de' && warning.nodeId && collectDiagramHints(diagram, diagrams).has(warning.nodeId);
   return specific ? head : `${head} ${ADVICE[warning.kind][lang]}`;
 }

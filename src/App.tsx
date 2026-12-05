@@ -13,6 +13,7 @@ import { ProjectTabs } from './components/ProjectTabs';
 import { PythonExportModal } from './components/PythonExportModal';
 import { PythonEditorSidebar } from './components/PythonEditorSidebar';
 import { StructogramCheckSidebar } from './components/StructogramCheckSidebar';
+import { structogramCheckMode } from './store/checkMode';
 import { applyWindowMode, startWindowMode, type StartWindowMode } from './platform/windowMode';
 import { DesktopOnlyModal } from './components/DesktopOnly';
 import { PythonWindowBridge } from './components/PythonWindowBridge';
@@ -157,9 +158,11 @@ export const App: React.FC = () => {
   }, [navigateTo]);
   const [operatorsOpen, setOperatorsOpen] = useState(false);
   const [checkOpen, setCheckOpen] = useState(false);
+  const checkMode = useEditorStore((s) => structogramCheckMode(s.appSettings));
+  const checkAvailable = !IS_EXAM_EDITION && checkMode !== 'off';
   useEffect(() => {
-    if (examMode) setCheckOpen(false);
-  }, [examMode]);
+    if (examMode || !checkAvailable) setCheckOpen(false);
+  }, [examMode, checkAvailable]);
   const [pythonEditorOpen, setPythonEditorOpen] = useState(false);
   const [pythonPoppedOut, setPythonPoppedOut] = useState(false);
 
@@ -828,7 +831,7 @@ export const App: React.FC = () => {
           pythonEditorOpen={pythonEditorOpen || pythonPoppedOut}
           onTogglePythonEditor={pythonEditorAvailable() ? togglePythonEditor : undefined}
           checkOpen={checkOpen && !examMode}
-          onToggleCheck={IS_EXAM_EDITION ? undefined : () => setCheckOpen((v) => !v)}
+          onToggleCheck={checkAvailable ? () => setCheckOpen((v) => !v) : undefined}
           onNotify={showToast}
         />
       </div>
@@ -866,8 +869,9 @@ export const App: React.FC = () => {
           )}
         </div>
         <StructogramCheckSidebar
-          isOpen={checkOpen && !examMode && appLanguage === 'de'}
+          isOpen={checkOpen && checkAvailable && !examMode && appLanguage === 'de'}
           onClose={() => setCheckOpen(false)}
+          onSwitchedOff={showToast}
         />
         <OperatorsSidebar
           isOpen={operatorsOpen}

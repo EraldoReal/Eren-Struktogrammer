@@ -25,6 +25,7 @@ import {
   collectDiagramHints,
   type StructogramHint,
 } from '../engine/structogramCheck';
+import { structogramCheckMode } from '../store/checkMode';
 import { useEditorStore } from '../store/editorStore';
 import { getTranslations } from '../store/i18n';
 import { HintBubble } from './HintViews';
@@ -170,9 +171,8 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
   const acceptSuggestionsWithEnter = useEditorStore(
     (s) => s.appSettings.acceptSuggestionsWithEnter ?? false,
   );
-  const enableVariableCheck = useEditorStore(
-    (s) => s.appSettings.enableVariableCheck ?? true,
-  );
+  const checkMode = useEditorStore((s) => structogramCheckMode(s.appSettings));
+  const enableVariableCheck = checkMode === 'on';
   const examMode = useEditorStore((s) => s.appSettings.examMode ?? false);
   const language = useEditorStore((s) => s.appSettings.language);
 
@@ -290,9 +290,9 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
   const clearReveal = useEditorStore((s) => s.clearReveal);
   const revealedNode = reveal ? layout.flatNodes.find((n) => n.id === reveal.nodeId) : undefined;
   const revealedHints = useMemo(() => {
-    if (!reveal || examMode || language !== 'de') return [];
+    if (!reveal || examMode || language !== 'de' || checkMode === 'off') return [];
     return collectDiagramHints(doc, projectDiagrams).get(reveal.nodeId) ?? [];
-  }, [reveal, examMode, language, doc, projectDiagrams]);
+  }, [reveal, examMode, language, checkMode, doc, projectDiagrams]);
 
   useEffect(() => {
     if (!reveal) return;

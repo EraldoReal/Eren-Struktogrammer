@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { X, RotateCcw, Globe, Palette, Sliders } from 'lucide-react';
 import { createDefaultAppSettings, createDefaultStyle } from '../model/defaults';
 import type { AppSettings, DiagramStyle } from '../model/types';
+import { checkModePatch, structogramCheckMode } from '../store/checkMode';
 import { useEditorStore } from '../store/editorStore';
+import { CheckModeControl } from './HintViews';
 import { getTranslations } from '../store/i18n';
 import { IS_EXAM_EDITION } from '../config/edition';
 import { getPlatformAdapter } from '../platform/adapter';
@@ -63,6 +65,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
     const defaultStyle = createDefaultStyle();
     setDraftApp({
       ...defaults,
+      ...checkModePatch('on'), // saving merges, so the optional field has to be set explicitly
       recentFiles: draftApp.recentFiles,
     });
     setDraftStyle(defaultStyle);
@@ -408,29 +411,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                     )}
                   </div>
 
-                  <div>
-                    <label
-                      className={`flex items-center gap-2.5 select-none ${
-                        draftApp.examMode ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        disabled={draftApp.examMode}
-                        checked={draftApp.examMode ? false : (draftApp.enableVariableCheck ?? true)}
-                        onChange={(e) =>
-                          setDraftApp((prev) => ({
-                            ...prev,
-                            enableVariableCheck: e.target.checked,
-                          }))
-                        }
-                        className="w-4 h-4 rounded accent-blue-600"
-                      />
-                      <span className="text-sm">{t.dialogs.enableVariableCheckLabel}</span>
-                    </label>
-                    <p className={`text-xs mt-1 pl-6 ${mutedText}`}>
-                      {t.dialogs.enableVariableCheckHint}
-                    </p>
+                  <div className={draftApp.examMode ? 'opacity-50' : ''}>
+                    <span className="text-sm block mb-1.5">{t.dialogs.checkModeLabel}</span>
+                    <CheckModeControl
+                      name="check-mode-settings"
+                      label={t.dialogs.checkModeLabel}
+                      disabled={draftApp.examMode}
+                      value={draftApp.examMode ? 'off' : structogramCheckMode(draftApp)}
+                      labels={{ on: t.dialogs.checkModeOn, check: t.dialogs.checkModeCheck, off: t.dialogs.checkModeOff }}
+                      onChange={(mode) => setDraftApp((prev) => ({ ...prev, ...checkModePatch(mode) }))}
+                    />
+                    <p className={`text-xs mt-1 ${mutedText}`}>{t.dialogs.checkModeHint}</p>
                   </div>
 
                   <div

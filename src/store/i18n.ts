@@ -131,8 +131,11 @@ export interface Translations {
     enableSuggestionsLabel: string;
     enableSuggestionsEnNote: string;
     acceptSuggestionsWithEnterLabel: string;
-    enableVariableCheckLabel: string;
-    enableVariableCheckHint: string;
+    checkModeLabel: string;
+    checkModeOn: string;
+    checkModeCheck: string;
+    checkModeOff: string;
+    checkModeHint: string;
     examModeLabel: string;
     examModeHint: string;
     backgroundColor: string;
@@ -340,8 +343,11 @@ const de: Translations = {
     enableSuggestionsLabel: 'Auto-Vervollständigung & Variablen-Vorschläge (Suggestions) aktivieren',
     enableSuggestionsEnNote: 'Vorschläge sind nur bei deutscher Programmsprache verfügbar.',
     acceptSuggestionsWithEnterLabel: 'Vorschläge auch mit Enter übernehmen (sonst nur mit Tab)',
-    enableVariableCheckLabel: 'Struktogramm-Check: Fehlerhinweise direkt am Element',
-    enableVariableCheckHint: 'Weist auf unbekannte Variablen, ungültige Zahlen und unpassende Datentypen hin (nur auf Deutsch). „Prüfen“ in der Werkzeugleiste funktioniert auch bei ausgeschalteten Hinweisen.',
+    checkModeLabel: 'Struktogramm-Prüfungen',
+    checkModeOn: 'An',
+    checkModeCheck: 'Nur beim Prüfen',
+    checkModeOff: 'Aus',
+    checkModeHint: 'Hinweise zu Variablen, Zahlen und Datentypen (nur auf Deutsch). „An“: direkt am Kasten und über „Prüfen“. „Nur beim Prüfen“: erst wenn du „Prüfen“ öffnest. „Aus“: gar nicht.',
     examModeLabel: 'Prüfungsmodus aktivieren',
     examModeHint: 'Schaltet alle v2-Hilfen (Suggestions, Smart-Lowercase, Variablen-Check) sowie den Python-Code-Umwandler für Klausuren aus und zeigt oben rechts deutlich „PRÜFUNG“ an. Der Python-Editor bleibt nutzbar: Er startet leer und ohne Autovervollständigung.',
     backgroundColor: 'Hintergrundfarbe',
@@ -551,8 +557,11 @@ const en: Translations = {
     enableSuggestionsLabel: 'Enable auto-completion & variable suggestions',
     enableSuggestionsEnNote: 'Suggestions are disabled while the language is set to English.',
     acceptSuggestionsWithEnterLabel: 'Accept suggestions with Enter as well (otherwise Tab only)',
-    enableVariableCheckLabel: 'Structogram Check: hints on the element',
-    enableVariableCheckHint: 'Points out unknown variables, invalid numbers and conflicting types (German mode only).',
+    checkModeLabel: 'Structogram checks',
+    checkModeOn: 'On',
+    checkModeCheck: 'Only on request',
+    checkModeOff: 'Off',
+    checkModeHint: 'Hints about variables, numbers and data types (German mode only). “On”: on the element and in the check list. “Only on request”: in the check list. “Off”: not at all.',
     examModeLabel: 'Enable Exam Mode',
     examModeHint: 'Disables all v2 assistant features (suggestions, smart lowercase, variable checks) and the Python code converter for exams, and displays "EXAM" at the top right. The Python editor stays usable: it starts empty and without autocompletion.',
     backgroundColor: 'Background Color',

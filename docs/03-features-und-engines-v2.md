@@ -34,7 +34,7 @@
 - **Geschützt bleiben:** Alles in Anführungszeichen (`"..."`, `„...“`, `‚...‘`, `«...»`), Operatoren vor `:`, Datentypen nach `als`, Funktionsaufrufe vor `(`, `ALL_CAPS`-Konstanten (`MWST`) und alle Wörter, bei denen der Nutzer auf **„Groß behalten“** geklickt hat (gespeichert in `sessionIgnoredUppercase`).
 
 ## 5. Struktogramm-Check (`variableCheck.ts`)
-- Optional in den Programmeinstellungen (`enableVariableCheck`, Standard `true`, aktiv bei `language === 'de' && !examMode`).
+- Optional in den Programmeinstellungen (`structogramCheckMode`, Standard „An“, aktiv bei `language === 'de' && !examMode`).
 - Prüft `Ausgabe:`, `Rückgabe:`, `Zuweisung:`, `Aufruf:`, rechte Seite von `Deklaration... = ...`, Schleifengrenzen und formale Bedingungen auf unbekannte Bezeichner.
 - Ignoriert bewusst Platzhalter (`Anweisung`, `variable als datentyp`), Strings, `Math.*`-Bibliotheksaufrufe sowie reine Prosa ohne Operatoren (`Ausgabe: Hallo Welt`).
 - Zeigt oben rechts am Element einen dezenten orangenen `!`-Badge mit Tooltip (nicht im SVG/PNG-Export enthalten) und beim Tippen unten rechts `⚠ <name>`.
@@ -42,8 +42,9 @@
 ## 5b. Fehlerhinweise, „Struktogramm prüfen“ & Sprung vom TODO (ab v3.1, noch nicht veröffentlicht)
 
 - `engine/structogramCheck.ts` ergänzt die Variablenprüfung um **ungültige Zahlen** (`12f`, `3x`) und **eindeutige Typkonflikte** (deklarierte Dezimalzahl bekommt Text). Grundregel: nur melden, wenn es sicher ist; nie den Text ändern. `12,5` ist gültig. Ein Name mit zwei verschiedenen Typen wird nicht geprüft.
-- Anzeige: Punkt am Element bzw. Plakette im Textfeld, beim Drüberfahren mit Erklärung (`HintViews.tsx`). Abschaltbar über die bestehende Einstellung `enableVariableCheck`; nur auf Deutsch, im Prüfungsmodus aus.
-- **Prüfen** (Werkzeugleiste, `StructogramCheckSidebar.tsx`): alle Hinweise des Projekts als Liste, auch bei ausgeschalteten Live-Hinweisen; im Prüfungsmodus gesperrt, in Prüfungs-Edition und englischer Oberfläche nicht vorhanden. Geprüft wird die Schreibweise, nicht die Lösung der Aufgabe.
+- Anzeige: Punkt am Element bzw. Plakette im Textfeld, beim Drüberfahren mit Erklärung (`HintViews.tsx`). Nur auf Deutsch, im Prüfungsmodus aus.
+- Schalter ohne Prüfungsmodus (`structogramCheckMode`, `store/checkMode.ts`; in den Einstellungen und oben in der Prüfliste): **An**, **Nur beim Prüfen** (nichts am Kasten) oder **Aus** (auch der Knopf verschwindet). Die alte Einstellung `enableVariableCheck: false` gilt als „Nur beim Prüfen“.
+- **Prüfen** (Werkzeugleiste, `StructogramCheckSidebar.tsx`): alle Hinweise des Projekts als Liste; im Prüfungsmodus gesperrt, in Prüfungs-Edition und englischer Oberfläche nicht vorhanden. Geprüft wird die Schreibweise, nicht die Lösung der Aufgabe.
 - **TODO → Kasten:** der Konverter liefert `todos` (Zeile → Element) und `nodeId` je Warnung. Klick im Python-Dialog schließt ihn und ruft `revealNode` auf (Fenster aufklappen, hinscrollen, markieren, Erklärung aus `engine/todoHelp.ts`). Reine Ansichtsänderung ohne Undo-Schritt.
 
 ## 6. Prüfungsmodus (`examMode`)

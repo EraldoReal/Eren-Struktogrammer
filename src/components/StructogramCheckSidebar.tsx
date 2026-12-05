@@ -1,18 +1,26 @@
 import React, { useMemo } from 'react';
 import { CheckCircle2, ListChecks, X } from 'lucide-react';
 import { collectProjectHints } from '../engine/structogramCheck.ts';
+import { checkModePatch, structogramCheckMode } from '../store/checkMode.ts';
 import { useEditorStore } from '../store/editorStore.ts';
+import { getTranslations } from '../store/i18n.ts';
+import { CheckModeControl } from './HintViews.tsx';
 
 export interface StructogramCheckSidebarProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Called after the checks were switched off here (the list and its button disappear). */
+  onSwitchedOff: (message: string) => void;
 }
 
 /** "Struktogramm prüfen": all hints of the project as a list; a click jumps to the element. */
-export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = ({ isOpen, onClose }) => {
+export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = ({ isOpen, onClose, onSwitchedOff }) => {
   const diagrams = useEditorStore((s) => s.getActiveProject().diagrams);
   const selectedNodeId = useEditorStore((s) => s.selectedNodeId);
   const revealNode = useEditorStore((s) => s.revealNode);
+  const mode = useEditorStore((s) => structogramCheckMode(s.appSettings));
+  const updateAppSettings = useEditorStore((s) => s.updateAppSettings);
+  const t = getTranslations('de').dialogs;
 
   const entries = useMemo(() => (isOpen ? collectProjectHints(diagrams) : []), [isOpen, diagrams]);
   if (!isOpen) return null;
@@ -37,6 +45,22 @@ export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = (
         >
           <X className="w-3.5 h-3.5" />
         </button>
+      </div>
+
+      <div className="px-2.5 py-2 border-b border-slate-200 dark:border-slate-800 space-y-1">
+        <CheckModeControl
+          name="check-mode-sidebar"
+          label={t.checkModeLabel}
+          value={mode}
+          labels={{ on: t.checkModeOn, check: t.checkModeCheck, off: t.checkModeOff }}
+          onChange={(next) => {
+            updateAppSettings(checkModePatch(next));
+            if (next === 'off') onSwitchedOff('Prüfungen ausgeschaltet. Wieder einschalten: Einstellungen.');
+          }}
+        />
+        <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+          {mode === 'on' ? 'Hinweise stehen auch direkt am Kasten.' : 'Hinweise erscheinen nur in dieser Liste.'}
+        </p>
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto p-2.5 space-y-2 text-xs" aria-live="polite">

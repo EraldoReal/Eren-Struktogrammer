@@ -13,6 +13,7 @@ import {
 import { explainTodo } from '../engine/todoHelp.ts';
 import { getPlatformAdapter } from '../platform/adapter.ts';
 import { extractDiagramFunctionName } from '../engine/variableContext.ts';
+import { structogramCheckMode } from '../store/checkMode.ts';
 import { useEditorStore } from '../store/editorStore.ts';
 
 export interface PythonExportModalProps {
@@ -290,7 +291,8 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
   const jumpTo = (warning: PythonExportWarning) => {
     const diagram = project.diagrams.find((d) => d.id === warning.diagramId);
     if (!diagram || !warning.nodeId) return;
-    const note = explainTodo(warning, diagram, project.diagrams, language);
+    const withHints = structogramCheckMode(useEditorStore.getState().appSettings) !== 'off';
+    const note = explainTodo(warning, diagram, project.diagrams, language, withHints);
     onClose();
     useEditorStore.getState().revealNode(diagram.id, warning.nodeId, note);
   };
