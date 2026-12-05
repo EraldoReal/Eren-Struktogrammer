@@ -28,6 +28,7 @@ import {
 import { structogramCheckMode } from '../store/checkMode';
 import { useEditorStore } from '../store/editorStore';
 import { getTranslations } from '../store/i18n';
+import { HintMarks } from './HintMarks';
 import { HintBubble } from './HintViews';
 import { SymbolPicker } from './SymbolPicker';
 
@@ -49,7 +50,7 @@ type EditTarget =
   | { kind: 'switchCase'; nodeId: string; caseKey: string; rect: Rect; fontSize: number; fontFamily: string; align: 'left' | 'center' | 'right' }
   | { kind: 'diagramTitle'; rect: Rect; fontSize: number; fontFamily: string; align: 'left' | 'center' | 'right' };
 
-function SvgTextBlock({ block }: { block: LayoutTextBlock }) {
+function SvgTextBlock({ block, ownerId }: { block: LayoutTextBlock; ownerId?: string }) {
   const lineH = Math.ceil(block.fontSize * 1.35);
   const totalTextH = block.lines.length * lineH;
 
@@ -72,6 +73,7 @@ function SvgTextBlock({ block }: { block: LayoutTextBlock }) {
 
   return (
     <text
+      data-text-of={ownerId}
       x={textX}
       y={startY}
       textAnchor={anchor}
@@ -705,7 +707,7 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
 
         {/* Text blocks */}
         {ln.textBlocks.map((tb, idx) => (
-          <SvgTextBlock key={idx} block={tb} />
+          <SvgTextBlock key={idx} block={tb} ownerId={ln.id} />
         ))}
 
         {/* Interactive double-click targets for IF true/false labels */}
@@ -791,28 +793,12 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
           />
         )}
         {hints && !(editTarget?.kind === 'nodeText' && editTarget.nodeId === ln.id) && (
-          <g
-            data-hint-badge={ln.id}
-            aria-label={hints.map((h) => h.message).join(' ')}
-            transform={`translate(${Math.max(ln.x + 4, ln.x + ln.width - 18)}, ${ln.y + 4})`}
-            style={{ cursor: 'help' }}
-            onPointerEnter={() => setOpenHint(ln.id)}
-            onPointerLeave={() => setOpenHint((id) => (id === ln.id ? null : id))}
-          >
-            <circle cx={7} cy={7} r={7} fill="#f59e0b" />
-            <text
-              x={7}
-              y={7.5}
-              textAnchor="middle"
-              dominantBaseline="central"
-              fontSize={10}
-              fontWeight="bold"
-              fill="#ffffff"
-              style={{ userSelect: 'none', pointerEvents: 'none' }}
-            >
-              !
-            </text>
-          </g>
+          <HintMarks
+            node={ln}
+            hints={hints}
+            onEnter={() => setOpenHint(ln.id)}
+            onLeave={() => setOpenHint((id) => (id === ln.id ? null : id))}
+          />
         )}
       </g>
     );
@@ -984,8 +970,8 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
         <div
           className="pointer-events-none absolute z-[75]"
           style={{
-            right: Math.max(0, (layout.width - hintedNode.x - hintedNode.width) * zoom),
-            top: (hintedNode.y + 22) * zoom,
+            left: (hintedNode.x + 8) * zoom,
+            top: (hintedNode.y + Math.min(hintedNode.height, hintedNode.headerRect?.height ?? hintedNode.height)) * zoom + 4,
           }}
         >
           <HintBubble hints={nodeHints.get(hintedNode.id)!} />

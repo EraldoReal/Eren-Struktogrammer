@@ -178,6 +178,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({
   ];
 
   const shortcutRows: Array<{ keys: string; label: string }> = [
+    { keys: 'Ctrl / Cmd + K', label: lang === 'de' ? 'Befehl suchen' : 'Search commands' },
     { keys: 'Ctrl / Cmd + Z', label: t.shortcuts.undo },
     { keys: 'Ctrl / Cmd + Shift + Z', label: t.shortcuts.redo },
     { keys: 'Ctrl / Cmd + Y', label: t.shortcuts.redo },

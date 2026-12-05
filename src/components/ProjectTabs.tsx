@@ -40,7 +40,7 @@ export const ProjectTabs: React.FC = () => {
     <div
       role="tablist"
       aria-label="Projects"
-      className="flex items-center gap-1 px-2 pt-1 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 overflow-x-auto select-none"
+      className="flex min-w-0 flex-1 items-center gap-1 ml-2 pl-3 border-l border-slate-200 dark:border-slate-700 overflow-x-auto select-none"
     >
       {projects.map((project) => {
         const isActive = project.id === activeProjectId;
@@ -58,10 +58,10 @@ export const ProjectTabs: React.FC = () => {
                 ? `${project.name} (Doppelklick zum Umbenennen)`
                 : `${project.name} (Double-click to rename)`
             }
-            className={`group flex items-center gap-1.5 px-3 py-1.5 rounded-t-md text-xs font-medium cursor-pointer border border-b-0 transition-colors max-w-[220px] ${
+            className={`group flex shrink-0 items-center gap-1.5 h-8 px-3 rounded-lg text-[13px] font-medium cursor-pointer border transition-colors max-w-[220px] ${
               isActive
-                ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 border-slate-200 dark:border-slate-700 -mb-px pb-[7px]'
-                : 'bg-slate-200/60 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 border-transparent hover:bg-slate-200 dark:hover:bg-slate-800'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border-slate-200 dark:border-slate-700'
+                : 'text-slate-600 dark:text-slate-400 border-transparent hover:bg-slate-200/70 dark:hover:bg-slate-800'
             }`}
           >
             {project.dirty && (
@@ -131,7 +131,7 @@ export const ProjectTabs: React.FC = () => {
         onClick={() => newProject()}
         title={t.menu.newProject}
         aria-label={t.menu.newProject}
-        className="flex items-center justify-center w-6 h-6 mb-1 ml-0.5 rounded text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors shrink-0"
+        className="flex items-center justify-center w-7 h-7 ml-0.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors shrink-0"
       >
         <Plus className="w-3.5 h-3.5" />
       </button>

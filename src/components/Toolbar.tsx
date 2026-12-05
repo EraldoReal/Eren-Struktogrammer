@@ -1,19 +1,12 @@
-import React, { useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   Undo2,
   Redo2,
-  ZoomIn,
-  ZoomOut,
-  LayoutGrid,
-  FileCode2,
-  Image as ImageIcon,
-  Printer,
-  Camera,
   BookOpen,
+  ChevronDown,
   ListChecks,
   Code2,
-  SquareTerminal,
-  Check,
+  Share,
   Sun,
   Moon,
   Settings,
@@ -21,18 +14,16 @@ import {
   Plus,
 } from 'lucide-react';
 import { pythonFeatureState } from '../engine/pythonRun/availability';
+import { collectProjectHints } from '../engine/structogramCheck';
 import { DesktopOnlyBubble } from './DesktopOnly';
+import { formatShortcut } from './MenuBar';
+import { ToolbarMenu, type ToolbarMenuEntry } from './ToolbarMenu';
+import { structogramCheckMode } from '../store/checkMode';
 import { useEditorStore } from '../store/editorStore';
 import { getTranslations } from '../store/i18n';
 import type { DiagramNode, InsertionTarget, NodeType } from '../model/types';
-import { layoutDiagram } from '../engine/layout';
-import { renderDiagramToSvgString } from '../engine/svgExport';
-import {
-  exportPngFile,
-  exportProjectScreenshotToClipboard,
-  exportSvgFile,
-} from '../export/exporter';
 import { getPlatformAdapter } from '../platform/adapter';
+import { exportActivePng, exportActiveSvg, screenshotProject } from '../utils/diagramActions';
 
 export interface ToolbarProps {
   onOpenSettings: () => void;
@@ -45,6 +36,7 @@ export interface ToolbarProps {
   checkOpen?: boolean;
   /** "Struktogramm prüfen" (German only, greyed out in Exam Mode). */
   onToggleCheck?: () => void;
+  onCreateShareLink?: () => void;
   onNotify?: (message: string) => void;
 }
 
@@ -193,6 +185,13 @@ function findAfterNodeTarget(
   return null;
 }
 
+/** One toolbar button; the label is hidden when the window is narrow. */
+const TOOL =
+  'relative flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium transition-colors duration-150 cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed';
+const IDLE = 'text-slate-700 dark:text-slate-200 enabled:hover:bg-blue-50 dark:enabled:hover:bg-slate-800';
+const ACTIVE = 'bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300';
+const Divider = () => <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700" />;
+
 export const Toolbar: React.FC<ToolbarProps> = ({
   onOpenSettings,
   onOpenPrint,
@@ -203,9 +202,9 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onToggleOperators,
   checkOpen = false,
   onToggleCheck,
+  onCreateShareLink,
   onNotify,
 }) => {
-  const [screenshotStatus, setScreenshotStatus] = useState<'idle' | 'copied' | 'saved'>('idle');
   const activeInsertTool = useEditorStore((s) => s.activeInsertTool);
   const setActiveInsertTool = useEditorStore((s) => s.setActiveInsertTool);
   const selectedNodeId = useEditorStore((s) => s.selectedNodeId);
@@ -215,17 +214,15 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   const redo = useEditorStore((s) => s.redo);
   const canUndo = useEditorStore((s) => s.canUndo);
   const canRedo = useEditorStore((s) => s.canRedo);
-  const setZoom = useEditorStore((s) => s.setZoom);
-  const resetView = useEditorStore((s) => s.resetView);
-  const arrangeDiagramsGrid = useEditorStore((s) => s.arrangeDiagramsGrid);
   const appSettings = useEditorStore((s) => s.appSettings);
   const updateAppSettings = useEditorStore((s) => s.updateAppSettings);
   const project = useEditorStore((s) => s.getActiveProject());
 
   const t = getTranslations(appSettings.language);
   const isDe = appSettings.language === 'de';
-  const pythonState = pythonFeatureState(appSettings.examMode ?? false);
-  // the website shows the Python buttons greyed out; clicking them offers the desktop app
+  const examMode = appSettings.examMode ?? false;
+  const pythonState = pythonFeatureState(examMode);
+  // the website shows the Python button greyed out; clicking it offers the desktop app
   const webOnly = !getPlatformAdapter().isDesktop;
   const isDark =
     appSettings.theme === 'dark' ||
@@ -237,6 +234,13 @@ export const Toolbar: React.FC<ToolbarProps> = ({
     project.diagrams.find((d) => d.id === (selectedDiagramId ?? project.activeDiagramId)) ??
     project.diagrams[0] ??
     null;
+
+  // the number on "Prüfen" only appears while hints are shown on the elements anyway
+  const countHints = Boolean(onToggleCheck) && isDe && !examMode && structogramCheckMode(appSettings) === 'on';
+  const hintCount = useMemo(
+    () => (countHints ? collectProjectHints(project.diagrams).reduce((sum, e) => sum + e.hints.length, 0) : 0),
+    [countHints, project.diagrams],
+  );
 
   const handleQuickAdd = () => {
     if (!activeDiagram) return;
@@ -255,336 +259,179 @@ export const Toolbar: React.FC<ToolbarProps> = ({
     insertNode(target, toolToAdd);
   };
 
-  const handleExportSvg = async () => {
-    if (!activeDiagram) return;
-    const svg = renderDiagramToSvgString(activeDiagram, project.globalStyle);
-    await exportSvgFile(svg, activeDiagram.name, getPlatformAdapter());
-  };
+  const exportEntries: ToolbarMenuEntry[] = [
+    { id: 'png', label: isDe ? 'Als PNG speichern' : 'Save as PNG', run: () => void exportActivePng(2) },
+    { id: 'svg', label: isDe ? 'Als SVG speichern' : 'Save as SVG', run: () => void exportActiveSvg() },
+    {
+      id: 'screenshot',
+      label: isDe ? 'Bild in die Zwischenablage' : 'Copy image to clipboard',
+      run: () => void screenshotProject(onNotify),
+    },
+    { id: 'print', label: isDe ? 'Drucken' : 'Print', hint: formatShortcut('Ctrl+P'), run: onOpenPrint },
+    ...(onCreateShareLink ? [{ id: 'share', label: isDe ? 'Link zum Teilen' : 'Share link', run: onCreateShareLink }] : []),
+  ];
 
-  const handleExportPng = async () => {
-    if (!activeDiagram) return;
-    const padding = 16;
-    const layout = layoutDiagram(activeDiagram, project.globalStyle);
-    const svg = renderDiagramToSvgString(activeDiagram, project.globalStyle, { padding });
-    await exportPngFile(
-      svg,
-      layout.width + padding * 2,
-      layout.height + padding * 2,
-      2,
-      false,
-      activeDiagram.name,
-      getPlatformAdapter()
-    );
-  };
-
-  const toggleTheme = () => {
-    updateAppSettings({ theme: isDark ? 'light' : 'dark' });
-  };
-
-  const undoDisabled = !canUndo();
-  const redoDisabled = !canRedo();
-  const zoomPercent = Math.round(project.zoom * 100);
+  const pythonEntries: ToolbarMenuEntry[] = [
+    ...(onOpenPython && pythonState !== 'absent'
+      ? [{
+          id: 'convert',
+          label: isDe ? 'In Python umwandeln' : 'Convert to Python',
+          disabled: !activeDiagram || pythonState === 'locked',
+          title: pythonState === 'locked' ? (isDe ? 'Im Prüfungsmodus gesperrt' : 'Locked in Exam Mode') : undefined,
+          run: onOpenPython,
+        }]
+      : []),
+    ...(onTogglePythonEditor
+      ? [{ id: 'editor', label: isDe ? 'Python-Editor' : 'Python editor', checked: pythonEditorOpen, run: onTogglePythonEditor }]
+      : []),
+  ];
 
   return (
-    <div
-      role="toolbar"
-      aria-label="Editor Toolbar"
-      className="flex flex-wrap items-center gap-1 gap-y-1 px-2.5 py-1.5 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 select-none"
-    >
-      {/* Pointer / Select Tool */}
-      <button
-        type="button"
-        onClick={() => setActiveInsertTool(null)}
-        title={`${t.tools.select} (Esc)`}
-        className={`flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium transition-colors ${
-          activeInsertTool === null
-            ? 'bg-blue-600 text-white shadow-sm'
-            : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800'
-        }`}
-      >
-        <MousePointer2 className="w-4 h-4" />
-      </button>
-
-      <div className="h-5 w-px bg-slate-300 dark:bg-slate-700 mx-1" />
-
-      {/* 7 DIN 66261 Element Tools */}
-      <div className="flex items-center gap-0.5">
-        {NODE_TOOL_ORDER.map((type, idx) => {
-          const isActive = activeInsertTool === type;
-          const label = t.tools[type];
-          const desc = t.tools[`${type}Desc` as keyof typeof t.tools] as string;
-          return (
-            <button
-              key={type}
-              type="button"
-              onClick={() => setActiveInsertTool(isActive ? null : type)}
-              title={`${label} (${idx + 1}) – ${desc}`}
-              className={`flex items-center gap-1.5 px-2 py-1.5 rounded text-xs font-medium transition-colors ${
-                isActive
-                  ? 'bg-blue-600 text-white shadow-sm ring-1 ring-blue-500'
-                  : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800'
-              }`}
-            >
-              <DinNodeIcon type={type} className="w-5 h-4 shrink-0" />
-              <span className="hidden xl:inline whitespace-nowrap">{label}</span>
-            </button>
-          );
-        })}
-
-        {/* Quick Add button */}
+    <div className="@container relative z-[45] min-w-0 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 select-none">
+      <div role="toolbar" aria-label={isDe ? 'Werkzeugleiste' : 'Editor toolbar'} className="flex h-12 items-center gap-1 px-3">
         <button
           type="button"
-          onClick={handleQuickAdd}
-          disabled={!activeDiagram}
-          title={
-            appSettings.language === 'de'
-              ? `Schnell einfügen (${t.tools[activeInsertTool ?? 'sequence']})`
-              : `Quick Add (${t.tools[activeInsertTool ?? 'sequence']})`
-          }
-          className="ml-0.5 flex items-center gap-1 px-2 py-1.5 rounded text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+          onClick={() => setActiveInsertTool(null)}
+          data-tip={`${t.tools.select} (Esc)`}
+          aria-label={t.tools.select}
+          aria-pressed={activeInsertTool === null}
+          className={`tip ${TOOL} ${activeInsertTool === null ? ACTIVE : IDLE}`}
         >
-          <Plus className="w-3.5 h-3.5" />
-          <span className="hidden lg:inline">
-            {appSettings.language === 'de' ? 'Einfügen' : 'Quick Add'}
-          </span>
+          <MousePointer2 className="w-4 h-4" />
         </button>
-      </div>
 
-      <div className="h-5 w-px bg-slate-300 dark:bg-slate-700 mx-1" />
-
-      {/* Undo / Redo */}
-      <button
-        type="button"
-        onClick={undo}
-        disabled={undoDisabled}
-        title={`${t.menu.undo} (Ctrl+Z)`}
-        className="p-1.5 rounded text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 disabled:opacity-35 disabled:pointer-events-none transition-colors"
-      >
-        <Undo2 className="w-4 h-4" />
-      </button>
-      <button
-        type="button"
-        onClick={redo}
-        disabled={redoDisabled}
-        title={`${t.menu.redo} (Ctrl+Y)`}
-        className="p-1.5 rounded text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 disabled:opacity-35 disabled:pointer-events-none transition-colors"
-      >
-        <Redo2 className="w-4 h-4" />
-      </button>
-
-      <div className="h-5 w-px bg-slate-300 dark:bg-slate-700 mx-1" />
-
-      {/* Zoom controls */}
-      <div className="flex items-center gap-0.5">
-        <button
-          type="button"
-          onClick={() => setZoom(project.zoom - 0.15)}
-          title={`${t.menu.zoomOut} (Ctrl+-)`}
-          className="p-1.5 rounded text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
-        >
-          <ZoomOut className="w-4 h-4" />
-        </button>
-        <button
-          type="button"
-          onClick={resetView}
-          title={`${t.menu.resetView} (Ctrl+0)`}
-          className="px-1.5 py-1 rounded text-xs font-mono tabular-nums text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 min-w-[46px] text-center transition-colors"
-        >
-          {zoomPercent}%
-        </button>
-        <button
-          type="button"
-          onClick={() => setZoom(project.zoom + 0.15)}
-          title={`${t.menu.zoomIn} (Ctrl++)`}
-          className="p-1.5 rounded text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
-        >
-          <ZoomIn className="w-4 h-4" />
-        </button>
-      </div>
-
-      <div className="h-5 w-px bg-slate-300 dark:bg-slate-700 mx-1" />
-
-      {/* Arrange Grid */}
-      <button
-        type="button"
-        onClick={() => arrangeDiagramsGrid()}
-        disabled={project.diagrams.length === 0}
-        title={t.menu.arrangeGrid}
-        className="p-1.5 rounded text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 disabled:opacity-35 disabled:pointer-events-none transition-colors"
-      >
-        <LayoutGrid className="w-4 h-4" />
-      </button>
-
-      {/* Export SVG / PNG / Print */}
-      <button
-        type="button"
-        onClick={() => void handleExportSvg()}
-        disabled={!activeDiagram}
-        title={t.menu.exportSvg}
-        className="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 disabled:opacity-35 disabled:pointer-events-none transition-colors"
-      >
-        <FileCode2 className="w-4 h-4" />
-        <span className="hidden md:inline">SVG</span>
-      </button>
-      <button
-        type="button"
-        onClick={() => void handleExportPng()}
-        disabled={!activeDiagram}
-        title={`${t.menu.exportPng} (2x)`}
-        className="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 disabled:opacity-35 disabled:pointer-events-none transition-colors"
-      >
-        <ImageIcon className="w-4 h-4" />
-        <span className="hidden md:inline">PNG</span>
-      </button>
-      <button
-        type="button"
-        onClick={onOpenPrint}
-        title={`${t.menu.print} (Ctrl+P)`}
-        className="p-1.5 rounded text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
-      >
-        <Printer className="w-4 h-4" />
-      </button>
-
-      {/* Complete Screenshot -> Clipboard */}
-      <button
-        type="button"
-        onClick={async () => {
-          const result = await exportProjectScreenshotToClipboard(
-            project,
-            getPlatformAdapter()
-          );
-          if (result === 'clipboard' || result === 'downloaded') {
-            setScreenshotStatus(result === 'clipboard' ? 'copied' : 'saved');
-            onNotify?.(
-              result === 'clipboard'
-                ? 'Screenshot aller Struktogramme in die Zwischenablage kopiert!'
-                : 'Screenshot als PNG-Datei gespeichert!'
+        {/* the seven DIN 66261 elements, names shown when there is room */}
+        <div className="flex shrink-0 items-center gap-px rounded-[10px] border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 p-0.5">
+          {NODE_TOOL_ORDER.map((type, idx) => {
+            const isActive = activeInsertTool === type;
+            const label = t.tools[type];
+            const desc = t.tools[`${type}Desc` as keyof typeof t.tools] as string;
+            return (
+              <button
+                key={type}
+                type="button"
+                onClick={() => setActiveInsertTool(isActive ? null : type)}
+                data-tip={`${label} (${idx + 1})`}
+                aria-label={`${label} (${idx + 1}) – ${desc}`}
+                aria-pressed={isActive}
+                className={`tip tip-narrow ${TOOL} h-7 px-2 ${isActive ? 'bg-blue-600 text-white' : IDLE}`}
+              >
+                <DinNodeIcon type={type} className="w-5 h-4 shrink-0" />
+                <span className="hidden @min-[1810px]:inline whitespace-nowrap">{label}</span>
+              </button>
             );
-            setTimeout(() => setScreenshotStatus('idle'), 2000);
-          }
-        }}
-        disabled={project.diagrams.length === 0}
-        title="Kompletten Screenshot aller Struktogramme in Zwischenablage kopieren"
-        className="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 disabled:opacity-35 disabled:pointer-events-none transition-colors"
-      >
-        {screenshotStatus !== 'idle' ? (
-          <>
-            <Check className="w-4 h-4 text-emerald-500" />
-            <span className="text-emerald-600 dark:text-emerald-400">
-              {screenshotStatus === 'copied' ? 'Kopiert!' : 'Gespeichert'}
-            </span>
-          </>
-        ) : (
-          <>
-            <Camera className="w-4 h-4" />
-            <span className="hidden lg:inline">Screenshot</span>
-          </>
+          })}
+          <button
+            type="button"
+            onClick={handleQuickAdd}
+            disabled={!activeDiagram}
+            data-tip={`${isDe ? 'Schnell einfügen' : 'Quick add'}: ${t.tools[activeInsertTool ?? 'sequence']}`}
+            aria-label={isDe ? 'Schnell einfügen' : 'Quick add'}
+            className={`tip ${TOOL} h-7 px-2 text-emerald-700 dark:text-emerald-300 enabled:hover:bg-emerald-50 dark:enabled:hover:bg-emerald-950/60`}
+          >
+            <Plus className="w-4 h-4" />
+          </button>
+        </div>
+
+        <Divider />
+        <button type="button" onClick={undo} disabled={!canUndo()} data-tip={`${t.menu.undo} (${formatShortcut('Ctrl+Z')})`} aria-label={t.menu.undo} className={`tip ${TOOL} ${IDLE}`}>
+          <Undo2 className="w-4 h-4" />
+        </button>
+        <button type="button" onClick={redo} disabled={!canRedo()} data-tip={`${t.menu.redo} (${formatShortcut('Ctrl+Y')})`} aria-label={t.menu.redo} className={`tip ${TOOL} ${IDLE}`}>
+          <Redo2 className="w-4 h-4" />
+        </button>
+
+        <div className="flex-1" />
+
+        {onToggleCheck && isDe && (
+          <button
+            type="button"
+            onClick={onToggleCheck}
+            disabled={examMode}
+            aria-pressed={checkOpen}
+            data-tool="check"
+            title={examMode ? 'Im Prüfungsmodus gesperrt' : 'Alle Hinweise zum Struktogramm anzeigen'}
+            className={`${TOOL} ${checkOpen ? ACTIVE : IDLE}`}
+          >
+            <ListChecks className="w-4 h-4" />
+            <span className="hidden @min-[1060px]:inline">Prüfen</span>
+            {hintCount > 0 && (
+              <span data-hint-count className="min-w-[18px] rounded-full bg-amber-400 px-1 text-center text-[11px] font-bold leading-[18px] text-amber-950 tabular-nums">
+                {hintCount}
+              </span>
+            )}
+          </button>
         )}
-      </button>
 
-      {/* Sticky Operators Sidebar Toggle */}
-      {onToggleOperators && (
+        {onToggleOperators && (
+          <button
+            type="button"
+            onClick={onToggleOperators}
+            aria-pressed={operatorsOpen}
+            data-tool="operators"
+            title={isDe ? 'Operatorenliste (BW Abitur v2.2) ein-/ausblenden' : 'Show/hide operators'}
+            className={`${TOOL} ${operatorsOpen ? ACTIVE : IDLE}`}
+          >
+            <BookOpen className="w-4 h-4" />
+            <span className="hidden @min-[1060px]:inline">{isDe ? 'Operatoren' : 'Operators'}</span>
+          </button>
+        )}
+
+        {webOnly && pythonEntries.length > 0 ? (
+          <span className="group relative inline-flex">
+            <button
+              type="button"
+              onClick={onOpenPython ?? onTogglePythonEditor}
+              disabled={pythonState === 'locked'}
+              aria-disabled="true"
+              data-tool="python"
+              className={`${TOOL} ${IDLE} opacity-40`}
+            >
+              <Code2 className="w-4 h-4" />
+              <span className="hidden @min-[1060px]:inline">Python</span>
+            </button>
+            <DesktopOnlyBubble isDe={isDe} />
+          </span>
+        ) : (
+          pythonEntries.length > 0 && (
+            <ToolbarMenu
+              entries={pythonEntries}
+              trigger={(open, toggle) => (
+                <button type="button" onClick={toggle} aria-haspopup="menu" aria-expanded={open} data-tool="python" className={`${TOOL} ${open || pythonEditorOpen ? ACTIVE : IDLE}`}>
+                  <Code2 className="w-4 h-4" />
+                  <span className="hidden @min-[1060px]:inline">Python</span>
+                  <ChevronDown className="w-3.5 h-3.5 opacity-60" />
+                </button>
+              )}
+            />
+          )
+        )}
+
+        <ToolbarMenu
+          entries={exportEntries}
+          trigger={(open, toggle) => (
+            <button type="button" onClick={toggle} aria-haspopup="menu" aria-expanded={open} data-tool="export" className={`${TOOL} bg-blue-600 text-white enabled:hover:bg-blue-700`}>
+              <Share className="w-4 h-4" />
+              <span className="hidden @min-[1060px]:inline">{isDe ? 'Exportieren' : 'Export'}</span>
+              <ChevronDown className="w-3.5 h-3.5 opacity-80" />
+            </button>
+          )}
+        />
+
+        <Divider />
         <button
           type="button"
-          onClick={onToggleOperators}
-          aria-pressed={operatorsOpen}
-          title="Operatorenliste (BW Abitur v2.2) ein-/ausblenden"
-          className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-medium transition-colors ${
-            operatorsOpen
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800'
-          }`}
+          onClick={() => updateAppSettings({ theme: isDark ? 'light' : 'dark' })}
+          data-tip={isDark ? t.menu.themeLight : t.menu.themeDark}
+          aria-label={isDark ? t.menu.themeLight : t.menu.themeDark}
+          className={`tip tip-end ${TOOL} ${IDLE}`}
         >
-          <BookOpen className="w-4 h-4" />
-          <span className="hidden md:inline">Operatoren</span>
+          {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
         </button>
-      )}
-
-      {onToggleCheck && isDe && (
-        <button
-          type="button"
-          onClick={onToggleCheck}
-          disabled={appSettings.examMode}
-          aria-pressed={checkOpen}
-          title={appSettings.examMode ? 'Im Prüfungsmodus gesperrt' : 'Alle Hinweise zum Struktogramm anzeigen'}
-          className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-medium transition-colors disabled:opacity-35 disabled:hover:bg-transparent disabled:cursor-not-allowed ${
-            checkOpen
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800'
-          }`}
-        >
-          <ListChecks className="w-4 h-4" />
-          <span className="hidden md:inline">Prüfen</span>
+        <button type="button" onClick={onOpenSettings} data-tip={t.menu.appSettings} aria-label={t.menu.appSettings} className={`tip tip-end ${TOOL} ${IDLE}`}>
+          <Settings className="w-4 h-4" />
         </button>
-      )}
-
-      {/* Eigener Python-Editor (auch im Prüfungsmodus) */}
-      {onTogglePythonEditor && (
-        <span className="group relative inline-flex">
-        <button
-          type="button"
-          onClick={onTogglePythonEditor}
-          aria-pressed={pythonEditorOpen}
-          aria-disabled={webOnly}
-          title={webOnly ? undefined : isDe ? 'Python-Editor ein-/ausblenden' : 'Show/hide Python editor'}
-          className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-medium transition-colors ${webOnly ? 'opacity-40 ' : ''}${
-            pythonEditorOpen
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800'
-          }`}
-        >
-          <SquareTerminal className="w-4 h-4" />
-          <span className="hidden md:inline">{isDe ? 'Python-Editor' : 'Python editor'}</span>
-        </button>
-        {webOnly && <DesktopOnlyBubble isDe={isDe} />}
-        </span>
-      )}
-
-      {/* Python: Code ansehen & ausführen (im Prüfungsmodus ausgegraut) */}
-      {onOpenPython && pythonState !== 'absent' && (
-        <span className="group relative inline-flex">
-        <button
-          type="button"
-          onClick={onOpenPython}
-          disabled={!activeDiagram || pythonState === 'locked'}
-          aria-disabled={webOnly || pythonState === 'locked'}
-          title={
-            webOnly && pythonState !== 'locked'
-              ? undefined
-              : pythonState === 'locked'
-              ? isDe
-                ? 'Im Prüfungsmodus gesperrt'
-                : 'Locked in Exam Mode'
-              : t.menu.exportPython
-          }
-          className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 disabled:opacity-35 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors ${webOnly ? 'opacity-40' : ''}`}
-        >
-          <Code2 className="w-4 h-4" />
-          <span className="hidden md:inline">{isDe ? 'In Python umwandeln' : 'To Python'}</span>
-        </button>
-        {webOnly && pythonState !== 'locked' && <DesktopOnlyBubble isDe={isDe} />}
-        </span>
-      )}
-
-      <div className="flex-1" />
-
-      {/* Theme Toggle & Settings */}
-      <button
-        type="button"
-        onClick={toggleTheme}
-        title={isDark ? t.menu.themeLight : t.menu.themeDark}
-        className="p-1.5 rounded text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
-      >
-        {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-      </button>
-      <button
-        type="button"
-        onClick={onOpenSettings}
-        title={t.menu.appSettings}
-        className="p-1.5 rounded text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
-      >
-        <Settings className="w-4 h-4" />
-      </button>
+      </div>
     </div>
   );
 };

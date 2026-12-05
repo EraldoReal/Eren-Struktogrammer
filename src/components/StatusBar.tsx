@@ -1,5 +1,5 @@
 import React from 'react';
-import { X } from 'lucide-react';
+import { LayoutGrid, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { useEditorStore } from '../store/editorStore';
 import { getTranslations } from '../store/i18n';
 import type { DiagramNode } from '../model/types';
@@ -32,7 +32,12 @@ function countNodes(nodes: readonly DiagramNode[]): number {
   return total;
 }
 
+const BAR_BUTTON = 'flex h-6 items-center gap-1 rounded-md px-1.5 cursor-pointer hover:bg-slate-200/80 dark:hover:bg-slate-800';
+
 export const StatusBar: React.FC = () => {
+  const setZoom = useEditorStore((s) => s.setZoom);
+  const resetView = useEditorStore((s) => s.resetView);
+  const arrangeDiagramsGrid = useEditorStore((s) => s.arrangeDiagramsGrid);
   const activeInsertTool = useEditorStore((s) => s.activeInsertTool);
   const setActiveInsertTool = useEditorStore((s) => s.setActiveInsertTool);
   const selectedDiagramId = useEditorStore((s) => s.selectedDiagramId);
@@ -52,7 +57,7 @@ export const StatusBar: React.FC = () => {
   const zoomPercent = Math.round(project.zoom * 100);
 
   return (
-    <footer className="flex items-center justify-between gap-4 px-3 h-7 bg-slate-100 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300 select-none">
+    <footer className="flex items-center justify-between gap-4 px-3 h-8 bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 select-none">
       {/* Left: Insertion tool hint or ready state */}
       <div className="flex items-center gap-2 min-w-0">
         {activeInsertTool ? (
@@ -94,15 +99,27 @@ export const StatusBar: React.FC = () => {
           </>
         )}
 
-        <span className="tabular-nums font-mono">
-          {t.status.zoom}: {zoomPercent}%
-        </span>
+        <div role="group" aria-label={t.status.zoom} className="flex items-center gap-0.5">
+          <button type="button" onClick={() => arrangeDiagramsGrid()} className={BAR_BUTTON} title={t.menu.arrangeGrid}>
+            <LayoutGrid className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">{isDe ? 'Anordnen' : 'Arrange'}</span>
+          </button>
+          <button type="button" onClick={() => setZoom(project.zoom - 0.15)} className={BAR_BUTTON} title={t.menu.zoomOut} aria-label={t.menu.zoomOut}>
+            <ZoomOut className="w-3.5 h-3.5" />
+          </button>
+          <button type="button" onClick={resetView} className={`${BAR_BUTTON} min-w-[46px] justify-center tabular-nums`} title={t.menu.resetView} data-zoom>
+            {zoomPercent} %
+          </button>
+          <button type="button" onClick={() => setZoom(project.zoom + 0.15)} className={BAR_BUTTON} title={t.menu.zoomIn} aria-label={t.menu.zoomIn}>
+            <ZoomIn className="w-3.5 h-3.5" />
+          </button>
+        </div>
 
-        <span className="text-slate-400 dark:text-slate-600">|</span>
-
-        <span className="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-[10px] font-medium uppercase tracking-wide">
-          {isDesktop ? 'Desktop' : 'Web'}
-        </span>
+        {!isDesktop && (
+          <span className="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-[10px] font-medium uppercase tracking-wide">
+            Web
+          </span>
+        )}
       </div>
     </footer>
   );

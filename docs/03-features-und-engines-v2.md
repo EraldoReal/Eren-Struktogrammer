@@ -47,6 +47,15 @@
 - **Prüfen** (Werkzeugleiste, `StructogramCheckSidebar.tsx`): alle Hinweise des Projekts als Liste; im Prüfungsmodus gesperrt, in Prüfungs-Edition und englischer Oberfläche nicht vorhanden. Geprüft wird die Schreibweise, nicht die Lösung der Aufgabe.
 - **TODO → Kasten:** der Konverter liefert `todos` (Zeile → Element) und `nodeId` je Warnung. Klick im Python-Dialog schließt ihn und ruft `revealNode` auf (Fenster aufklappen, hinscrollen, markieren, Erklärung aus `engine/todoHelp.ts`). Reine Ansichtsänderung ohne Undo-Schritt.
 
+## 5c. Neue Desktop-Oberfläche (Branch `feature/neue-oberflaeche`, noch nicht veröffentlicht)
+
+- Eine Zeile für Logo, Menüs, Projekt-Tabs und Befehlssuche; **eine** Werkzeugleiste. Bausteinnamen erst ab 1810 px Leistenbreite (darunter Tooltip), rechte Beschriftungen ab 1060 px (Container-Queries).
+- „Exportieren“ (PNG, SVG, Zwischenablage, Drucken, Link) und „Python“ als Aufklappmenüs (`ToolbarMenu.tsx`); Zoom und „Anordnen“ in der Statusleiste. Menüs müssen über den Seitenleisten liegen (z-Index der Leiste 45).
+- **Befehlssuche** ⌘K / Strg+K (`CommandPalette.tsx`, `utils/commands.ts`): Befehlsliste in `App.tsx`; gesperrte Funktionen (Prüfungsmodus/-edition) werden gar nicht aufgeführt.
+- Hinweise: Randstreifen und Wellenlinie (`HintMarks.tsx`, misst die SVG-Textpositionen) statt des orangen Punkts.
+- Startbild für unberührte Projekte und beim allerersten Start der Desktop-App die Wahl Hell/Dunkel (`StartScreens.tsx`).
+- Prüfungs-Banner: ab 1280 px großer Block rechts neben beiden Leisten, darunter roter Streifen über die ganze Breite.
+
 ## 6. Prüfungsmodus (`examMode`)
 - Aktivierung in **Optionen → Programmeinstellungen… → Allgemein** (`examMode: true`).
 - Deaktiviert und sperrt dort alle v2-Assistenten (`enableSuggestions`, `acceptSuggestionsWithEnter`, `enableVariableCheck`) sowie im Editor auch Smart-Lowercase (`applySmartLowercase*`), ohne die gespeicherten Präferenzen für später zu überschreiben.

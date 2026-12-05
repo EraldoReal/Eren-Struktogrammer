@@ -23,6 +23,8 @@ export interface StructogramHint {
   label: string;
   /** One or two sentences explaining the problem. */
   message: string;
+  /** The text that is wrong, as written in the element (it gets underlined). */
+  token: string;
 }
 
 export interface NodeHints {
@@ -222,6 +224,7 @@ function invalidNumbers(expression: string, info: DiagramInfo): StructogramHint[
     hints.push({
       kind: 'invalidNumber',
       label: token,
+      token,
       message:
         `„${token}“ ist keine gültige Zahl.` +
         (product && variable ? ` Zum Malnehmen schreibe ${product[1]} * ${variable}.` : ''),
@@ -296,6 +299,7 @@ function typeHints(lhs: string, rhs: string, info: DiagramInfo): StructogramHint
     hints.push({
       kind: 'typeMismatch',
       label: `${name}: Typ`,
+      token: value,
       message: `„${name}“ ist ${TYPE_LABEL[type]}, du weist aber ${given} zu.`,
     });
   }
@@ -334,7 +338,7 @@ function unknownHint(name: string, text: string, known: ReadonlySet<string>, inf
       break;
     }
   }
-  return { kind: 'unknownVariable', label: name, message };
+  return { kind: 'unknownVariable', label: name, token: name, message };
 }
 
 // ---------------------------------------------------------------------------

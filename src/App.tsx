@@ -13,6 +13,14 @@ import { ProjectTabs } from './components/ProjectTabs';
 import { PythonExportModal } from './components/PythonExportModal';
 import { PythonEditorSidebar } from './components/PythonEditorSidebar';
 import { StructogramCheckSidebar } from './components/StructogramCheckSidebar';
+import { CommandPalette } from './components/CommandPalette';
+import { EmptyProject, FirstStart } from './components/StartScreens';
+import { formatShortcut } from './components/MenuBar';
+import { NODE_TOOL_ORDER } from './components/Toolbar';
+import { getTranslations } from './store/i18n';
+import type { Command } from './utils/commands';
+import { exportActivePng, exportActiveSvg, screenshotProject } from './utils/diagramActions';
+import { isPristineProject } from './utils/pristineProject';
 import { structogramCheckMode } from './store/checkMode';
 import { applyWindowMode, startWindowMode, type StartWindowMode } from './platform/windowMode';
 import { DesktopOnlyModal } from './components/DesktopOnly';
@@ -158,6 +166,10 @@ export const App: React.FC = () => {
   }, [navigateTo]);
   const [operatorsOpen, setOperatorsOpen] = useState(false);
   const [checkOpen, setCheckOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  // start screen of an untouched project; remembered per project for this session
+  const [startedProjects, setStartedProjects] = useState<ReadonlySet<string>>(new Set());
+  const [firstStart, setFirstStart] = useState(false);
   const checkMode = useEditorStore((s) => structogramCheckMode(s.appSettings));
   const checkAvailable = !IS_EXAM_EDITION && checkMode !== 'off';
   useEffect(() => {
@@ -221,11 +233,17 @@ export const App: React.FC = () => {
     void applyWindowMode(windowMode, atStartup).catch(() => undefined);
   }, [settingsLoaded, windowMode]);
 
-  const notices = useStartupNotices(settingsLoaded);
+  const notices = useStartupNotices(settingsLoaded && !firstStart);
 
   // Load persisted settings on mount (auto-detect DE vs international EN on first web visit)
   useEffect(() => {
-    void loadAppSettings().then(() => {
+    // asked once: only when the desktop app has never saved any settings
+    const adapter = getPlatformAdapter();
+    const neverUsed = adapter.isDesktop ? adapter.loadSettings().then((saved) => !saved, () => false) : Promise.resolve(false);
+    void neverUsed.then(async (fresh) => {
+      await loadAppSettings();
+      setFirstStart(fresh);
+    }).then(() => {
       setSettingsLoaded(true);
       if (!isTauriEnvironment() && typeof window !== 'undefined') {
         if (
@@ -471,6 +489,17 @@ export const App: React.FC = () => {
         return;
       }
 
+      // ⌘K / Ctrl+K: command search (not in the Python editor, where it edits text)
+      if (
+        (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' &&
+        !(e.target instanceof HTMLElement && e.target.closest('.cm-editor')) &&
+        !document.querySelector('[aria-modal="true"]')
+      ) {
+        e.preventDefault();
+        setPaletteOpen(true);
+        return;
+      }
+
       // Skip shortcuts while editing text or inside form controls
       if (state.editingNodeId !== null || isEditableTarget(e.target)) {
         return;
@@ -671,6 +700,56 @@ export const App: React.FC = () => {
     []
   );
 
+  const activeProject = useEditorStore((s) => s.getActiveProject());
+  const activeInsertTool = useEditorStore((s) => s.activeInsertTool);
+  const markStarted = useCallback((projectId: string) => setStartedProjects((old) => new Set(old).add(projectId)), []);
+  const showStartScreen = isPristineProject(activeProject) && !startedProjects.has(activeProject.id) && !activeInsertTool;
+  // choosing an element in the toolbar is a start, too
+  useEffect(() => {
+    if (activeInsertTool) markStarted(useEditorStore.getState().activeProjectId);
+  }, [activeInsertTool, markStarted]);
+
+  const buildCommands = (): Command[] => {
+    const state = useEditorStore.getState();
+    const t = getTranslations(appLanguage);
+    const isDe = appLanguage === 'de';
+    const text = (de: string, en: string) => (isDe ? de : en);
+    const command = (id: string, label: string, run: () => void, shortcut?: string, keywords?: string): Command => ({ id, label, run, shortcut, keywords });
+    const list: Command[] = [
+      command('new-project', t.menu.newProject, () => state.newProject(), 'Ctrl+N'),
+      command('new-diagram', text('Neues Struktogramm', 'New structogram'), () => state.addDiagram(), 'Ctrl+Shift+N', 'diagramm'),
+      command('open', t.menu.openProject, () => void state.openProjectFile(), 'Ctrl+O', 'datei file'),
+      command('save', text('Projekt speichern', 'Save project'), () => void state.saveProjectFile(false), 'Ctrl+S'),
+      command('save-as', text('Projekt speichern unter', 'Save project as'), () => void state.saveProjectFile(true), 'Ctrl+Shift+S'),
+      ...NODE_TOOL_ORDER.map((type, i) => command(`insert-${type}`, `${text('Einfügen', 'Insert')}: ${t.tools[type]}`, () => state.setActiveInsertTool(type), String(i + 1), 'baustein element')),
+      command('undo', t.menu.undo, () => state.undo(), 'Ctrl+Z'),
+      command('redo', t.menu.redo, () => state.redo(), 'Ctrl+Y'),
+      command('arrange', t.menu.arrangeGrid, () => state.arrangeDiagramsGrid(), undefined, 'anordnen raster'),
+      command('zoom-in', t.menu.zoomIn, () => state.setZoom(state.getActiveProject().zoom + 0.15), 'Ctrl++', 'zoom'),
+      command('zoom-out', t.menu.zoomOut, () => state.setZoom(state.getActiveProject().zoom - 0.15), 'Ctrl+-', 'zoom'),
+      command('zoom-reset', t.menu.resetView, () => state.resetView(), 'Ctrl+0', 'zoom'),
+      command('png', text('Als PNG speichern', 'Save as PNG'), () => void exportActivePng(2), undefined, 'bild export'),
+      command('svg', text('Als SVG speichern', 'Save as SVG'), () => void exportActiveSvg(), undefined, 'bild export vektor'),
+      command('screenshot', text('Bild in die Zwischenablage', 'Copy image to clipboard'), () => void screenshotProject(showToast), undefined, 'screenshot export'),
+      command('print', text('Drucken', 'Print'), () => setPrintOpen(true), 'Ctrl+P', 'pdf'),
+      command('operators', text('Operatoren ein- oder ausblenden', 'Show or hide operators'), () => setOperatorsOpen((v) => !v)),
+      command('theme', isDark ? t.menu.themeLight : t.menu.themeDark, () => state.updateAppSettings({ theme: isDark ? 'light' : 'dark' }), undefined, 'hell dunkel dark light'),
+      command('settings', t.menu.appSettings, () => setSettingsOpen(true), 'Ctrl+,'),
+      command('shortcuts', t.menu.shortcuts, () => { setHelpTab('shortcuts'); setHelpOpen(true); }, 'F1', 'hilfe help'),
+    ];
+    if (checkAvailable && !examMode && isDe) list.push(command('check', 'Struktogramm prüfen', () => setCheckOpen(true), undefined, 'hinweise fehler'));
+    if (pythonEditorAvailable()) list.push(command('python-editor', text('Python-Editor ein- oder ausblenden', 'Show or hide Python editor'), togglePythonEditor));
+    if (!IS_EXAM_EDITION) {
+      if (!examMode) list.push(command('python', text('In Python umwandeln', 'Convert to Python'), openPythonExport, undefined, 'code export'));
+      list.push(
+        command('share', text('Link zum Teilen erstellen', 'Create share link'), () => setShareModalMode('create'), undefined, 'teilen share'),
+        command('share-open', text('Geteilten Link öffnen', 'Open shared link'), () => setShareModalMode('open'), undefined, 'share'),
+        command('bug', text('Fehler melden', 'Report a bug'), () => setBugReportOpen(true), undefined, 'bug feedback'),
+      );
+    }
+    return list;
+  };
+
   const handleOpenNodeStyle = useCallback((diagramId: string, nodeId: string) => {
     setNodeStyleTarget({ diagramId, nodeId });
   }, []);
@@ -788,23 +867,49 @@ export const App: React.FC = () => {
       }`}
     >
       {/* Top Application Chrome */}
-      <div className="no-print shrink-0 relative">
-        <MenuBar
-          onOpenSettings={() => setSettingsOpen(true)}
-          onOpenPrint={() => setPrintOpen(true)}
-          onOpenPythonExport={IS_EXAM_EDITION ? undefined : openPythonExport}
-          pythonEditorOpen={pythonEditorOpen || pythonPoppedOut}
-          onTogglePythonEditor={pythonEditorAvailable() ? togglePythonEditor : undefined}
-          onOpenHelp={(tab = 'elements') => {
-            setHelpTab(IS_EXAM_EDITION && tab === 'download' ? 'elements' : tab);
-            setHelpOpen(true);
-          }}
-          onOpenUpdate={IS_EXAM_EDITION ? undefined : () => setUpdateOpen(true)}
-          onReportBug={IS_EXAM_EDITION ? undefined : () => setBugReportOpen(true)}
-          onCreateShareLink={IS_EXAM_EDITION ? undefined : () => setShareModalMode('create')}
-          onOpenShareLink={IS_EXAM_EDITION ? undefined : () => setShareModalMode('open')}
-        />
-        <ProjectTabs />
+      <div className="no-print shrink-0 relative flex flex-col xl:flex-row xl:items-stretch">
+        <div className="min-w-0 flex-1">
+          <div className="relative z-[46] flex h-11 items-center gap-2 px-3 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
+            <MenuBar
+              onOpenSettings={() => setSettingsOpen(true)}
+              onOpenPrint={() => setPrintOpen(true)}
+              onOpenPythonExport={IS_EXAM_EDITION ? undefined : openPythonExport}
+              pythonEditorOpen={pythonEditorOpen || pythonPoppedOut}
+              onTogglePythonEditor={pythonEditorAvailable() ? togglePythonEditor : undefined}
+              onOpenHelp={(tab = 'elements') => {
+                setHelpTab(IS_EXAM_EDITION && tab === 'download' ? 'elements' : tab);
+                setHelpOpen(true);
+              }}
+              onOpenUpdate={IS_EXAM_EDITION ? undefined : () => setUpdateOpen(true)}
+              onReportBug={IS_EXAM_EDITION ? undefined : () => setBugReportOpen(true)}
+              onCreateShareLink={IS_EXAM_EDITION ? undefined : () => setShareModalMode('create')}
+              onOpenShareLink={IS_EXAM_EDITION ? undefined : () => setShareModalMode('open')}
+            />
+            <ProjectTabs />
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              data-tool="search"
+              className="ml-2 flex h-8 shrink-0 items-center gap-6 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-[13px] text-slate-500 dark:text-slate-400 cursor-pointer hover:border-blue-500"
+            >
+              <span className="hidden md:inline">{appLanguage === 'de' ? 'Befehl suchen' : 'Search commands'}</span>
+              <kbd className="font-sans text-[11px]">{formatShortcut('Ctrl+K')}</kbd>
+            </button>
+          </div>
+          <Toolbar
+            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenPrint={() => setPrintOpen(true)}
+            operatorsOpen={operatorsOpen}
+            onToggleOperators={() => setOperatorsOpen((v) => !v)}
+            onOpenPython={IS_EXAM_EDITION ? undefined : openPythonExport}
+            pythonEditorOpen={pythonEditorOpen || pythonPoppedOut}
+            onTogglePythonEditor={pythonEditorAvailable() ? togglePythonEditor : undefined}
+            checkOpen={checkOpen && !examMode}
+            onToggleCheck={checkAvailable ? () => setCheckOpen((v) => !v) : undefined}
+            onCreateShareLink={IS_EXAM_EDITION ? undefined : () => setShareModalMode('create')}
+            onNotify={showToast}
+          />
+        </div>
         {examMode && (
           <div
             title={
@@ -812,28 +917,18 @@ export const App: React.FC = () => {
                 ? 'Prüfungsmodus aktiv – alle v2-Hilfen sind deaktiviert'
                 : 'Exam Mode active – all v2 assistant features are disabled'
             }
-            className="pointer-events-none select-none absolute top-1 right-1.5 z-50 h-[60px] min-w-[190px] sm:min-w-[230px] px-5 rounded-xl bg-red-600 text-white border-2 border-red-800 shadow-lg flex items-center justify-center gap-3"
+            // a red strip across the top in narrow windows, a large block beside both bars in wide ones
+            data-exam-banner
+            className="pointer-events-none select-none order-first xl:order-last shrink-0 h-9 xl:h-auto xl:m-1.5 xl:min-w-[230px] px-5 xl:rounded-xl bg-red-600 text-white border-red-800 border-b-2 xl:border-2 shadow-lg flex items-center justify-center gap-3"
           >
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white text-red-600 font-black text-2xl leading-none shrink-0 shadow-xs">
+            <span className="inline-flex items-center justify-center w-6 h-6 xl:w-9 xl:h-9 rounded-full bg-white text-red-600 font-black text-base xl:text-2xl leading-none shrink-0 shadow-xs">
               !
             </span>
-            <span className="text-xl sm:text-2xl font-black uppercase tracking-wider leading-none">
+            <span className="text-lg xl:text-2xl font-black uppercase tracking-wider leading-none">
               {appLanguage === 'de' ? 'Prüfung' : 'Exam'}
             </span>
           </div>
         )}
-        <Toolbar
-          onOpenSettings={() => setSettingsOpen(true)}
-          onOpenPrint={() => setPrintOpen(true)}
-          operatorsOpen={operatorsOpen}
-          onToggleOperators={() => setOperatorsOpen((v) => !v)}
-          onOpenPython={IS_EXAM_EDITION ? undefined : openPythonExport}
-          pythonEditorOpen={pythonEditorOpen || pythonPoppedOut}
-          onTogglePythonEditor={pythonEditorAvailable() ? togglePythonEditor : undefined}
-          checkOpen={checkOpen && !examMode}
-          onToggleCheck={checkAvailable ? () => setCheckOpen((v) => !v) : undefined}
-          onNotify={showToast}
-        />
       </div>
 
       {/* Error Banner */}
@@ -861,6 +956,14 @@ export const App: React.FC = () => {
             onContextMenuNode={handleContextMenuNode}
             onContextMenuCanvas={handleContextMenuCanvas}
           />
+          {showStartScreen && (
+            <EmptyProject
+              isDe={appLanguage === 'de'}
+              shortcutOpen={formatShortcut('Ctrl+O')}
+              onStart={() => markStarted(activeProject.id)}
+              onOpen={() => void useEditorStore.getState().openProjectFile()}
+            />
+          )}
           {toastMessage && (
             <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-900/95 dark:bg-slate-800/95 text-white text-xs font-medium shadow-lg border border-slate-700">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -911,6 +1014,13 @@ export const App: React.FC = () => {
       />
 
       {/* Modals */}
+      <CommandPalette
+        isOpen={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        commands={paletteOpen ? buildCommands() : []}
+        isDe={appLanguage === 'de'}
+      />
+      {firstStart && <FirstStart onDone={() => setFirstStart(false)} />}
       <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <PrintModal isOpen={printOpen} onClose={() => setPrintOpen(false)} />
       <DesktopOnlyModal

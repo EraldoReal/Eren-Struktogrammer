@@ -94,10 +94,10 @@ export const PythonWorkspace: React.FC<PythonWorkspaceProps> = (props) => {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80">
+      <div className="flex h-11 shrink-0 items-center justify-between gap-2 px-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
         <div className="flex items-center gap-1.5 min-w-0">
           <SquareTerminal className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-          <h2 className="text-xs font-semibold truncate">{isDe ? 'Python-Editor' : 'Python editor'}</h2>
+          <h2 className="text-[13px] font-semibold truncate">{isDe ? 'Python-Editor' : 'Python editor'}</h2>
           {started && (
             <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-red-600 text-white whitespace-nowrap">
               {isDe ? `Prüfungs-Code seit ${started}` : `Exam code since ${started}`}

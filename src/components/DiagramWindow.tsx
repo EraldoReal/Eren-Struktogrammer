@@ -254,7 +254,6 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
       : doc;
 
   const headerIconSize = Math.max(10, Math.round(14 * zoom));
-  const dotSize = Math.max(5, Math.round(8 * zoom));
 
   return (
     <div
@@ -267,7 +266,7 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
       }}
       onPointerDown={handleWindowPointerDown}
       onContextMenu={(e) => e.stopPropagation()}
-      className={`pointer-events-auto rounded-xl border bg-white dark:bg-slate-900 shadow-lg transition-shadow ${
+      className={`group/win pointer-events-auto rounded-xl border bg-white dark:bg-slate-900 shadow-lg transition-shadow ${
         isActive
           ? 'border-blue-500/70 ring-2 ring-blue-500/25 shadow-xl'
           : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
@@ -279,12 +278,8 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
         style={{
           padding: `${Math.max(4, Math.round(8 * zoom))}px ${Math.max(6, Math.round(12 * zoom))}px`,
         }}
-        className={`flex items-center justify-between gap-2 select-none touch-none cursor-grab active:cursor-grabbing border-b ${
-          doc.minimized ? 'rounded-xl border-b-0' : 'rounded-t-xl'
-        } ${
-          isActive
-            ? 'bg-slate-50 dark:bg-slate-800/90 border-slate-200 dark:border-slate-700'
-            : 'bg-slate-100/80 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700/80'
+        className={`flex items-center justify-between gap-2 select-none touch-none cursor-grab active:cursor-grabbing ${
+          doc.minimized ? 'rounded-xl' : 'rounded-t-xl'
         }`}
       >
         <div
@@ -295,12 +290,6 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
             setIsRenaming(true);
           }}
         >
-          <span
-            style={{ width: dotSize, height: dotSize }}
-            className={`rounded-full shrink-0 ${
-              isActive ? 'bg-blue-500' : 'bg-slate-400 dark:bg-slate-500'
-            }`}
-          />
           {isRenaming ? (
             <input
               ref={renameInputRef}
@@ -326,7 +315,7 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
               <span
                 title={doc.name}
                 style={{ fontSize: Math.max(9, Math.round(12 * zoom)) }}
-                className="font-semibold text-slate-800 dark:text-slate-100 truncate"
+                className={`font-semibold truncate ${isActive ? 'text-slate-800 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400'}`}
               >
                 {doc.name}
               </span>
@@ -351,8 +340,13 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
           )}
         </div>
 
-        {/* Window Action Buttons */}
-        <div className="flex items-center gap-0.5 shrink-0">
+        {/* Window Action Buttons: quiet until the window is used; always there on touch screens */}
+        <div
+          data-window-actions
+          className={`flex items-center gap-0.5 shrink-0 transition-opacity duration-150 group-hover/win:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 ${
+            doc.minimized ? '' : 'opacity-0'
+          }`}
+        >
           <button
             type="button"
             onClick={handleExportSvg}

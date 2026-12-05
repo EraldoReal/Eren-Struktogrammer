@@ -96,7 +96,7 @@ const IS_MAC =
   typeof navigator !== 'undefined' &&
   /Mac|iPod|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
 
-function formatShortcut(shortcut: string): string {
+export function formatShortcut(shortcut: string): string {
   if (!IS_MAC) return shortcut;
   return shortcut.replace(/Ctrl\+/g, '⌘').replace(/Shift\+/g, '⇧');
 }
@@ -302,16 +302,12 @@ export const MenuBar: React.FC<MenuBarProps> = ({
     <div
       ref={barRef}
       role="menubar"
-      className="relative z-40 flex items-center gap-0.5 px-2 h-8 bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-xs select-none"
+      className="relative z-40 flex shrink-0 items-center gap-0.5 text-xs select-none"
     >
       {/* App Title Badge */}
-      <div className="flex items-center gap-1.5 pr-3 mr-1 border-r border-slate-200 dark:border-slate-800 font-semibold text-slate-800 dark:text-slate-100">
-        <AppLogo className="w-4 h-4" />
-        <span className="hidden sm:inline">
-          {IS_EXAM_EDITION
-            ? `${t.app.title} · ${isDe ? 'Prüfung' : 'Exam'}`
-            : t.app.title}
-        </span>
+      <div title={t.app.title} className="flex items-center gap-1.5 mr-2 font-semibold text-slate-800 dark:text-slate-100">
+        <AppLogo className="w-[22px] h-[22px]" />
+        {IS_EXAM_EDITION && <span>{isDe ? 'Prüfung' : 'Exam'}</span>}
       </div>
 
       {menuDefs.map(({ key, label }) => {
@@ -332,7 +328,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                   setPngSubmenuOpen(false);
                 }
               }}
-              className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
+              className={`px-2 py-1.5 rounded-md text-[13px] font-medium transition-colors ${
                 isOpen
                   ? 'bg-blue-600 text-white'
                   : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
