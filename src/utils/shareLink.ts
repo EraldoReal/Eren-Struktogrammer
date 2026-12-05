@@ -1,8 +1,8 @@
 import { serializeProject } from '../model/serializer.ts';
 import type { ProjectDocument } from '../model/types.ts';
 
-export const SHARE_API_BASE = 'https://strukto.best-tools.app/api/share';
-export const SHARE_APP_ORIGIN = 'https://strukto.best-tools.app';
+export const SHARE_API_BASE = 'https://struktogrammer.dev/api/share';
+export const SHARE_APP_ORIGIN = 'https://struktogrammer.dev';
 
 export interface CreatedShareLink {
   id: string;

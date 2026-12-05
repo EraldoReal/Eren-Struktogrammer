@@ -1,3 +1,5 @@
+// Keep first: takes over browser storage from the old address before any store reads it.
+import { leavingOldAddress } from './utils/domainMoveBoot';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource/inter/400.css';
@@ -15,8 +17,10 @@ import './index.css';
 const windowLabel = (window as { __TAURI_INTERNALS__?: { metadata?: { currentWindow?: { label?: string } } } })
   .__TAURI_INTERNALS__?.metadata?.currentWindow?.label;
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    {windowLabel === PYTHON_WINDOW_LABEL ? <PythonWindowApp /> : <App />}
-  </StrictMode>
-);
+if (!leavingOldAddress) {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      {windowLabel === PYTHON_WINDOW_LABEL ? <PythonWindowApp /> : <App />}
+    </StrictMode>
+  );
+}

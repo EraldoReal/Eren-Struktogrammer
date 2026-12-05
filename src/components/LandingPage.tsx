@@ -1246,7 +1246,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <a
-              href="https://strukto.best-tools.app"
+              href="https://struktogrammer.dev"
               className="group flex flex-col justify-between gap-4 p-4 sm:p-5 rounded-lg border border-blue-500 bg-white hover:shadow-sm transition-all"
             >
               <div className="space-y-2">
@@ -1265,7 +1265,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </p>
               </div>
               <div className="flex items-center justify-between text-xs font-mono text-blue-600 pt-1">
-                <span>strukto.best-tools.app</span>
+                <span>struktogrammer.dev</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
               </div>
             </a>

@@ -21,6 +21,6 @@ Ziel ist es, Schülerinnen, Schülern, Studierenden und Lehrkräften ein sofort 
 - **Urheber:** Eren Kazokoglu (`EraldoReal`).
 
 ## 5. Wichtige URLs
-- **Live Web-App & Landingpage:** `https://strukto.best-tools.app` (Editor direkt unter `/app`, englisch `/en`, Blog `/blog`)
+- **Live Web-App & Landingpage:** `https://struktogrammer.dev` (Editor direkt unter `/app`, englisch `/en`, Blog `/blog`)
 - **GitHub Repository & Releases:** `https://github.com/EraldoReal/Eren-Struktogrammer`
-- **Desktop Version-Manifest:** `https://strukto.best-tools.app/downloads/version.json`
+- **Desktop Version-Manifest:** `https://struktogrammer.dev/downloads/version.json`

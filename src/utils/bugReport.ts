@@ -107,7 +107,7 @@ export function buildMailtoUrl(input: BugReportInput, diag: BugReportDiagnostics
   return truncateToFit(buildBugReportBody(input, diag), build, MAX_MAILTO_LENGTH, note);
 }
 
-export const BUG_REPORT_API = 'https://strukto.best-tools.app/api/feedback';
+export const BUG_REPORT_API = 'https://struktogrammer.dev/api/feedback';
 
 /** Posts a report to our own feedback API (stored server-side, no account needed). */
 export async function postFeedback(payload: Record<string, unknown>, lang: 'de' | 'en'): Promise<{ id: number }> {

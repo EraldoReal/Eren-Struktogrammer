@@ -1,4 +1,4 @@
-export const DOWNLOADS_API_URL = 'https://strukto.best-tools.app/api/downloads';
+export const DOWNLOADS_API_URL = 'https://struktogrammer.dev/api/downloads';
 
 export type DownloadPlatform = 'mac' | 'windows' | 'mac-exam' | 'windows-exam';
 

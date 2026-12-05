@@ -183,15 +183,15 @@ export const ShareModal: React.FC<ShareModalProps> = ({ mode, onClose }) => {
             <form onSubmit={handleOpen} className="space-y-3">
               <p className="text-xs text-slate-600 dark:text-slate-300">
                 {isDe
-                  ? 'Füge einen geteilten Struktogrammer-Link (https://strukto.best-tools.app/#s=...) oder den Code (ID.KEY) ein:'
-                  : 'Paste a shared Struktogrammer link (https://strukto.best-tools.app/#s=...) or code (ID.KEY):'}
+                  ? 'Füge einen geteilten Struktogrammer-Link (https://struktogrammer.dev/#s=...) oder den Code (ID.KEY) ein:'
+                  : 'Paste a shared Struktogrammer link (https://struktogrammer.dev/#s=...) or code (ID.KEY):'}
               </p>
               <input
                 type="text"
                 autoFocus
                 value={inputLink}
                 onChange={(e) => setInputLink(e.target.value)}
-                placeholder="https://strukto.best-tools.app/#s=A7K9M2...."
+                placeholder="https://struktogrammer.dev/#s=A7K9M2...."
                 className="w-full px-3 py-2 text-xs font-mono rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
               {error && (

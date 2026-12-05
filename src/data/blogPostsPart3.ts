@@ -269,7 +269,7 @@ export const BLOG_POSTS_PART_3: BlogPost[] = [
       {
         heading: 'Läuft auf jedem Schulgerät',
         paragraphs: [
-          'Öffne einfach https://strukto.best-tools.app/app im Safari- oder Chrome-Browser. Alle Daten bleiben im lokalen Gerätespeicher und können jederzeit als .stgp- oder .stgr-Datei gesichert werden.',
+          'Öffne einfach https://struktogrammer.dev/app im Safari- oder Chrome-Browser. Alle Daten bleiben im lokalen Gerätespeicher und können jederzeit als .stgp- oder .stgr-Datei gesichert werden.',
         ],
       },
     ],
@@ -277,7 +277,7 @@ export const BLOG_POSTS_PART_3: BlogPost[] = [
       {
         heading: 'Works on Any School Device',
         paragraphs: [
-          'Open https://strukto.best-tools.app/app in Safari or Chrome — zero installation required.',
+          'Open https://struktogrammer.dev/app in Safari or Chrome — zero installation required.',
         ],
       },
     ],
@@ -372,7 +372,7 @@ export const BLOG_POSTS_PART_3: BlogPost[] = [
     metaTitleDe: 'ERM, SQL & Struktogramme verbinden – Best-Tools Informatik Suite',
     metaTitleEn: 'Connecting ERM, SQL & Structograms in the Best-Tools Suite',
     metaDescriptionDe:
-      'Wie Datenmodellierung (erm.best-tools.app), Datenbankabfragen (sql.best-tools.app) und Programmlogik (strukto.best-tools.app) im Informatik-Projekt zusammenwirken.',
+      'Wie Datenmodellierung (erm.best-tools.app), Datenbankabfragen (sql.best-tools.app) und Programmlogik (struktogrammer.dev) im Informatik-Projekt zusammenwirken.',
     metaDescriptionEn:
       'See how ER modeling, SQL queries, and DIN 66261 algorithm design fit together in one free educational suite.',
     excerptDe:
@@ -383,7 +383,7 @@ export const BLOG_POSTS_PART_3: BlogPost[] = [
       {
         heading: 'Alle drei Säulen der Schul-Informatik',
         paragraphs: [
-          '1. Datenstruktur planen mit dem ERM-Editor (erm.best-tools.app). 2. Tabellen und JOIN-Abfragen üben im SQL-Trainer (sql.best-tools.app). 3. Die Verarbeitungslogik der Anwendung sauber als Struktogramm entwerfen mit Eren Struktogrammer (strukto.best-tools.app).',
+          '1. Datenstruktur planen mit dem ERM-Editor (erm.best-tools.app). 2. Tabellen und JOIN-Abfragen üben im SQL-Trainer (sql.best-tools.app). 3. Die Verarbeitungslogik der Anwendung sauber als Struktogramm entwerfen mit Eren Struktogrammer (struktogrammer.dev).',
         ],
       },
     ],
@@ -391,7 +391,7 @@ export const BLOG_POSTS_PART_3: BlogPost[] = [
       {
         heading: 'Three Core Pillars of Computer Science',
         paragraphs: [
-          'Combine data modeling (erm.best-tools.app), SQL practice (sql.best-tools.app), and algorithm design (strukto.best-tools.app).',
+          'Combine data modeling (erm.best-tools.app), SQL practice (sql.best-tools.app), and algorithm design (struktogrammer.dev).',
         ],
       },
     ],

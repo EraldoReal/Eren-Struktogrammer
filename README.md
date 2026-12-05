@@ -2,7 +2,7 @@
 
 Moderner, plattformübergreifender Editor für **Nassi-Shneiderman-Struktogramme nach DIN 66261** — als kostenlose Web-App sowie als native Desktop-App für **macOS, Windows und Linux** (ohne Java).
 
-🌐 **Live Web-App & Downloads:** [https://strukto.best-tools.app](https://strukto.best-tools.app)
+🌐 **Live Web-App & Downloads:** [https://struktogrammer.dev](https://struktogrammer.dev)
 
 ## Features
 - **Alle 7 DIN-66261-Elemente:** Sequenz, Unterprogramm (doppelte Seitenlinien), Zweifachverzweigung, Fallunterscheidung, Kopf-, Fuß- und Zählschleife.

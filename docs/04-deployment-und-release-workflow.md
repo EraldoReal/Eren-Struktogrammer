@@ -1,7 +1,7 @@
 # 04 · Deployment, Builds & Server-Setup
 
 ## 1. Web-Architektur auf dem Homeserver (`Server 01`)
-Die Produktiv-Webseite `https://strukto.best-tools.app` läuft über:
+Die Produktiv-Webseite `https://struktogrammer.dev` läuft über:
 - **Routing:** Internet → Cloudflare Edge (SSL / CDN Cache) → Cloudflare Tunnel (`public_cf_tunnel`) → Docker-Netzwerk `public_network` → Nginx (`public_web`)
 - **Web-Root auf dem Host (`ssh server`):** `/home/eren/server/public-net/sites/struktogramm/`
 - **Nginx-Konfiguration:** `/home/eren/server/public-net/nginx.conf` (inkl. `/stats/` First-Party Umami Proxy sowie `/api/share`, `/api/feedback` und `/api/downloads` Proxys)
@@ -53,11 +53,11 @@ Unter `sites/struktogramm/downloads/` liegen noch ältere Installer, falls exter
 Bei neuen Blogposts in `src/data/blogPostsPart*.ts` anschließend `public/sitemap.xml` aktualisieren (aktuell 55 zweisprachige Artikel + 9 Kern-/SEO-Seiten = 119 URLs).
 
 ## 6. Bug-Report-API (`/api/feedback`)
-„Hilfe → Fehler melden…“ (Editor) bzw. „Fehler melden“ (Footer der Landingpage) schickt Berichte per `POST https://strukto.best-tools.app/api/feedback` an einen eigenen kleinen Dienst – kein GitHub-Konto nötig. E-Mail, GitHub-Issue und „Text kopieren“ bleiben als Alternativen im Dialog.
+„Hilfe → Fehler melden…“ (Editor) bzw. „Fehler melden“ (Footer der Landingpage) schickt Berichte per `POST https://struktogrammer.dev/api/feedback` an einen eigenen kleinen Dienst – kein GitHub-Konto nötig. E-Mail, GitHub-Issue und „Text kopieren“ bleiben als Alternativen im Dialog.
 
 - **Container:** `public_feedback_api` (compose-Service `feedback_api`, `node:22-alpine`), nur Docker-intern auf `public_network:3101`, kein Host-Port. Getrennt von der Share-API.
 - **Code:** Quelle liegt in [`server/feedback-api/`](../server/feedback-api/), auf dem Server unter `/home/eren/server/public-net/feedback-api/` (`server.mjs`, `list.mjs`, SQLite in `data/feedback.db`).
-- **Nginx:** `location /api/feedback` im `strukto.best-tools.app`-Block (`client_max_body_size 256k`).
+- **Nginx:** `location /api/feedback` im `struktogrammer.dev`-Block (`client_max_body_size 256k`).
 - **Schutz:** 5 Berichte/Stunde pro IP, 300/Tag global, Honeypot-Feld `website`, Längenlimits, CORS nur für strukto/erm/sql, Tauri und localhost. IPs werden nicht gespeichert; Berichte werden nach 12 Monaten automatisch gelöscht (siehe Datenschutzhinweis in `HelpModal.tsx`).
 
 ```bash
@@ -85,7 +85,7 @@ ssh server "docker restart public_feedback_api"
 - **robots.txt:** `/stats/` (Umami-Proxy) und `/api/` sind für Crawler gesperrt, damit sie ihr Crawl-Budget für echte Inhalte nutzen.
 
 ## 8. Anonyme Download-Statistiken (`/api/downloads`)
-Klicks auf die Download-Buttons im `DownloadNoticeModal` zählen über `POST https://strukto.best-tools.app/api/downloads` anonym nach App, Plattform (`mac`, `windows`, `mac-exam`, `windows-exam`) und `__APP_VERSION__`; der Link **Stats** in allen Website-Fußzeilen öffnet `DownloadStatsModal` (`GET /api/downloads?app=strukto`).
+Klicks auf die Download-Buttons im `DownloadNoticeModal` zählen über `POST https://struktogrammer.dev/api/downloads` anonym nach App, Plattform (`mac`, `windows`, `mac-exam`, `windows-exam`) und `__APP_VERSION__`; der Link **Stats** in allen Website-Fußzeilen öffnet `DownloadStatsModal` (`GET /api/downloads?app=strukto`).
 
 - **Container:** `public_downloads_api` (compose-Service `downloads_api`, `node:22-alpine` mit `--experimental-sqlite`), nur Docker-intern auf `public_network:3102`, kein Host-Port.
 - **Server-Pfad:** `/home/eren/server/public-net/downloads-api/` (`server.mjs`, SQLite in `data/downloads.db`).

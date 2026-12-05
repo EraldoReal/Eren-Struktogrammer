@@ -9,7 +9,7 @@ import { SeoSubPage, type SeoPageRoute } from '../src/components/SeoPages';
 import { BLOG_POSTS, getBlogPostBySlug } from '../src/data/blogPosts';
 import { useEditorStore } from '../src/store/editorStore';
 
-export const SITE_ORIGIN = 'https://strukto.best-tools.app';
+export const SITE_ORIGIN = 'https://struktogrammer.dev';
 
 // Copied verbatim from src/components/SeoPages.tsx (PAGE_META) – keep in sync.
 const SEO_META: Record<SeoPageRoute, { title: string; description: string }> = {

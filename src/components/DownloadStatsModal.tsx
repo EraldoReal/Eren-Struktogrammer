@@ -119,8 +119,8 @@ export const DownloadStatsModal: React.FC<DownloadStatsModalProps> = ({
               </h2>
               <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
                 {isDe
-                  ? 'Desktop-Installer über strukto.best-tools.app'
-                  : 'Desktop installers via strukto.best-tools.app'}
+                  ? 'Desktop-Installer über struktogrammer.dev'
+                  : 'Desktop installers via struktogrammer.dev'}
               </p>
             </div>
           </div>

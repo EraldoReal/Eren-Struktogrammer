@@ -17,7 +17,7 @@ import { createServer } from 'vite';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
-const ORIGIN = 'https://strukto.best-tools.app';
+const ORIGIN = 'https://struktogrammer.dev';
 const SKIP = new Set(['/', '/app']);
 
 const esc = (s) =>

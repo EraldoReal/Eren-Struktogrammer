@@ -1,806 +1,806 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://strukto.best-tools.app/</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en" />
+    <loc>https://struktogrammer.dev/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en" />
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en" />
+    <loc>https://struktogrammer.dev/en</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en" />
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
-  <url><loc>https://strukto.best-tools.app/din-66261</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://strukto.best-tools.app/operatorenliste-abitur</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://strukto.best-tools.app/hus-struktogrammer-alternative</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://strukto.best-tools.app/faq</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://struktogrammer.dev/din-66261</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://struktogrammer.dev/operatorenliste-abitur</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://struktogrammer.dev/hus-struktogrammer-alternative</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://struktogrammer.dev/faq</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url>
-    <loc>https://strukto.best-tools.app/blog</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog" />
+    <loc>https://struktogrammer.dev/blog</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog" />
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog" />
+    <loc>https://struktogrammer.dev/en/blog</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog" />
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/struktogramm-erstellen-anleitung</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-erstellen-anleitung" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-erstellen-anleitung" />
+    <loc>https://struktogrammer.dev/blog/struktogramm-erstellen-anleitung</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-erstellen-anleitung" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-erstellen-anleitung" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/struktogramm-erstellen-anleitung</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-erstellen-anleitung" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-erstellen-anleitung" />
+    <loc>https://struktogrammer.dev/en/blog/struktogramm-erstellen-anleitung</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-erstellen-anleitung" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-erstellen-anleitung" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/struktogramm-schleifen-erklaert</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-schleifen-erklaert" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-schleifen-erklaert" />
+    <loc>https://struktogrammer.dev/blog/struktogramm-schleifen-erklaert</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-schleifen-erklaert" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-schleifen-erklaert" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/struktogramm-schleifen-erklaert</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-schleifen-erklaert" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-schleifen-erklaert" />
+    <loc>https://struktogrammer.dev/en/blog/struktogramm-schleifen-erklaert</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-schleifen-erklaert" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-schleifen-erklaert" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/struktogramm-verzweigung-switch-case</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-verzweigung-switch-case" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-verzweigung-switch-case" />
+    <loc>https://struktogrammer.dev/blog/struktogramm-verzweigung-switch-case</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-verzweigung-switch-case" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-verzweigung-switch-case" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/struktogramm-verzweigung-switch-case</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-verzweigung-switch-case" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-verzweigung-switch-case" />
+    <loc>https://struktogrammer.dev/en/blog/struktogramm-verzweigung-switch-case</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-verzweigung-switch-case" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-verzweigung-switch-case" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/besser-als-nassi-online-editoren</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/besser-als-nassi-online-editoren" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/besser-als-nassi-online-editoren" />
+    <loc>https://struktogrammer.dev/blog/besser-als-nassi-online-editoren</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/besser-als-nassi-online-editoren" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/besser-als-nassi-online-editoren" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/besser-als-nassi-online-editoren</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/besser-als-nassi-online-editoren" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/besser-als-nassi-online-editoren" />
+    <loc>https://struktogrammer.dev/en/blog/besser-als-nassi-online-editoren</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/besser-als-nassi-online-editoren" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/besser-als-nassi-online-editoren" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/vergleich-eren-struktogrammer-vs-hus</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/vergleich-eren-struktogrammer-vs-hus" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/vergleich-eren-struktogrammer-vs-hus" />
+    <loc>https://struktogrammer.dev/blog/vergleich-eren-struktogrammer-vs-hus</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/vergleich-eren-struktogrammer-vs-hus" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/vergleich-eren-struktogrammer-vs-hus" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/vergleich-eren-struktogrammer-vs-hus</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/vergleich-eren-struktogrammer-vs-hus" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/vergleich-eren-struktogrammer-vs-hus" />
+    <loc>https://struktogrammer.dev/en/blog/vergleich-eren-struktogrammer-vs-hus</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/vergleich-eren-struktogrammer-vs-hus" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/vergleich-eren-struktogrammer-vs-hus" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/struktogramm-vs-programmablaufplan-pap</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-vs-programmablaufplan-pap" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-vs-programmablaufplan-pap" />
+    <loc>https://struktogrammer.dev/blog/struktogramm-vs-programmablaufplan-pap</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-vs-programmablaufplan-pap" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-vs-programmablaufplan-pap" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/struktogramm-vs-programmablaufplan-pap</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-vs-programmablaufplan-pap" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-vs-programmablaufplan-pap" />
+    <loc>https://struktogrammer.dev/en/blog/struktogramm-vs-programmablaufplan-pap</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-vs-programmablaufplan-pap" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-vs-programmablaufplan-pap" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/informatik-abitur-struktogramme-tipps</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/informatik-abitur-struktogramme-tipps" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/informatik-abitur-struktogramme-tipps" />
+    <loc>https://struktogrammer.dev/blog/informatik-abitur-struktogramme-tipps</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/informatik-abitur-struktogramme-tipps" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/informatik-abitur-struktogramme-tipps" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/informatik-abitur-struktogramme-tipps</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/informatik-abitur-struktogramme-tipps" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/informatik-abitur-struktogramme-tipps" />
+    <loc>https://struktogrammer.dev/en/blog/informatik-abitur-struktogramme-tipps</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/informatik-abitur-struktogramme-tipps" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/informatik-abitur-struktogramme-tipps" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/unterprogramme-und-arrays-im-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/unterprogramme-und-arrays-im-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/unterprogramme-und-arrays-im-struktogramm" />
+    <loc>https://struktogrammer.dev/blog/unterprogramme-und-arrays-im-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/unterprogramme-und-arrays-im-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/unterprogramme-und-arrays-im-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/unterprogramme-und-arrays-im-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/unterprogramme-und-arrays-im-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/unterprogramme-und-arrays-im-struktogramm" />
+    <loc>https://struktogrammer.dev/en/blog/unterprogramme-und-arrays-im-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/unterprogramme-und-arrays-im-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/unterprogramme-und-arrays-im-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/struktogramm-in-python-java-umwandeln</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-in-python-java-umwandeln" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-in-python-java-umwandeln" />
+    <loc>https://struktogrammer.dev/blog/struktogramm-in-python-java-umwandeln</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-in-python-java-umwandeln" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-in-python-java-umwandeln" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/struktogramm-in-python-java-umwandeln</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-in-python-java-umwandeln" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-in-python-java-umwandeln" />
+    <loc>https://struktogrammer.dev/en/blog/struktogramm-in-python-java-umwandeln</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-in-python-java-umwandeln" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-in-python-java-umwandeln" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/sortieralgorithmen-bubblesort-selectionsort-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/sortieralgorithmen-bubblesort-selectionsort-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/sortieralgorithmen-bubblesort-selectionsort-struktogramm" />
+    <loc>https://struktogrammer.dev/blog/sortieralgorithmen-bubblesort-selectionsort-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/sortieralgorithmen-bubblesort-selectionsort-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/sortieralgorithmen-bubblesort-selectionsort-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/sortieralgorithmen-bubblesort-selectionsort-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/sortieralgorithmen-bubblesort-selectionsort-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/sortieralgorithmen-bubblesort-selectionsort-struktogramm" />
+    <loc>https://struktogrammer.dev/en/blog/sortieralgorithmen-bubblesort-selectionsort-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/sortieralgorithmen-bubblesort-selectionsort-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/sortieralgorithmen-bubblesort-selectionsort-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/rekursion-im-struktogramm-erklaert</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/rekursion-im-struktogramm-erklaert" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/rekursion-im-struktogramm-erklaert" />
+    <loc>https://struktogrammer.dev/blog/rekursion-im-struktogramm-erklaert</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/rekursion-im-struktogramm-erklaert" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/rekursion-im-struktogramm-erklaert" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/rekursion-im-struktogramm-erklaert</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/rekursion-im-struktogramm-erklaert" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/rekursion-im-struktogramm-erklaert" />
+    <loc>https://struktogrammer.dev/en/blog/rekursion-im-struktogramm-erklaert</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/rekursion-im-struktogramm-erklaert" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/rekursion-im-struktogramm-erklaert" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/struktogramm-exportieren-svg-png-pdf-word</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-exportieren-svg-png-pdf-word" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-exportieren-svg-png-pdf-word" />
+    <loc>https://struktogrammer.dev/blog/struktogramm-exportieren-svg-png-pdf-word</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-exportieren-svg-png-pdf-word" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-exportieren-svg-png-pdf-word" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/struktogramm-exportieren-svg-png-pdf-word</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-exportieren-svg-png-pdf-word" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-exportieren-svg-png-pdf-word" />
+    <loc>https://struktogrammer.dev/en/blog/struktogramm-exportieren-svg-png-pdf-word</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-exportieren-svg-png-pdf-word" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-exportieren-svg-png-pdf-word" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/structorizer-nsd-dateien-konvertieren-oeffnen</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/structorizer-nsd-dateien-konvertieren-oeffnen" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/structorizer-nsd-dateien-konvertieren-oeffnen" />
+    <loc>https://struktogrammer.dev/blog/structorizer-nsd-dateien-konvertieren-oeffnen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/structorizer-nsd-dateien-konvertieren-oeffnen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/structorizer-nsd-dateien-konvertieren-oeffnen" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/structorizer-nsd-dateien-konvertieren-oeffnen</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/structorizer-nsd-dateien-konvertieren-oeffnen" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/structorizer-nsd-dateien-konvertieren-oeffnen" />
+    <loc>https://struktogrammer.dev/en/blog/structorizer-nsd-dateien-konvertieren-oeffnen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/structorizer-nsd-dateien-konvertieren-oeffnen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/structorizer-nsd-dateien-konvertieren-oeffnen" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/struktogramm-typische-fehler-vermeiden</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-typische-fehler-vermeiden" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-typische-fehler-vermeiden" />
+    <loc>https://struktogrammer.dev/blog/struktogramm-typische-fehler-vermeiden</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-typische-fehler-vermeiden" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-typische-fehler-vermeiden" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/struktogramm-typische-fehler-vermeiden</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-typische-fehler-vermeiden" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-typische-fehler-vermeiden" />
+    <loc>https://struktogrammer.dev/en/blog/struktogramm-typische-fehler-vermeiden</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-typische-fehler-vermeiden" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-typische-fehler-vermeiden" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/binaere-suche-struktogramm-erklaert</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/binaere-suche-struktogramm-erklaert" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/binaere-suche-struktogramm-erklaert" />
+    <loc>https://struktogrammer.dev/blog/binaere-suche-struktogramm-erklaert</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/binaere-suche-struktogramm-erklaert" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/binaere-suche-struktogramm-erklaert" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/binaere-suche-struktogramm-erklaert</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/binaere-suche-struktogramm-erklaert" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/binaere-suche-struktogramm-erklaert" />
+    <loc>https://struktogrammer.dev/en/blog/binaere-suche-struktogramm-erklaert</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/binaere-suche-struktogramm-erklaert" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/binaere-suche-struktogramm-erklaert" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/selectionsort-als-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/selectionsort-als-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/selectionsort-als-struktogramm" />
+    <loc>https://struktogrammer.dev/blog/selectionsort-als-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/selectionsort-als-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/selectionsort-als-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/selectionsort-als-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/selectionsort-als-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/selectionsort-als-struktogramm" />
+    <loc>https://struktogrammer.dev/en/blog/selectionsort-als-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/selectionsort-als-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/selectionsort-als-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/insertionsort-als-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/insertionsort-als-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/insertionsort-als-struktogramm" />
+    <loc>https://struktogrammer.dev/blog/insertionsort-als-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/insertionsort-als-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/insertionsort-als-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/insertionsort-als-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/insertionsort-als-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/insertionsort-als-struktogramm" />
+    <loc>https://struktogrammer.dev/en/blog/insertionsort-als-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/insertionsort-als-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/insertionsort-als-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/ggt-euklidischer-algorithmus-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/ggt-euklidischer-algorithmus-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/ggt-euklidischer-algorithmus-struktogramm" />
+    <loc>https://struktogrammer.dev/blog/ggt-euklidischer-algorithmus-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/ggt-euklidischer-algorithmus-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/ggt-euklidischer-algorithmus-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/ggt-euklidischer-algorithmus-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/ggt-euklidischer-algorithmus-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/ggt-euklidischer-algorithmus-struktogramm" />
+    <loc>https://struktogrammer.dev/en/blog/ggt-euklidischer-algorithmus-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/ggt-euklidischer-algorithmus-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/ggt-euklidischer-algorithmus-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/primzahl-pruefung-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/primzahl-pruefung-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/primzahl-pruefung-struktogramm" />
+    <loc>https://struktogrammer.dev/blog/primzahl-pruefung-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/primzahl-pruefung-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/primzahl-pruefung-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/primzahl-pruefung-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/primzahl-pruefung-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/primzahl-pruefung-struktogramm" />
+    <loc>https://struktogrammer.dev/en/blog/primzahl-pruefung-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/primzahl-pruefung-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/primzahl-pruefung-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/fibonacci-folge-iterativ-rekursiv-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/fibonacci-folge-iterativ-rekursiv-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/fibonacci-folge-iterativ-rekursiv-struktogramm" />
+    <loc>https://struktogrammer.dev/blog/fibonacci-folge-iterativ-rekursiv-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/fibonacci-folge-iterativ-rekursiv-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/fibonacci-folge-iterativ-rekursiv-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/fibonacci-folge-iterativ-rekursiv-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/fibonacci-folge-iterativ-rekursiv-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/fibonacci-folge-iterativ-rekursiv-struktogramm" />
+    <loc>https://struktogrammer.dev/en/blog/fibonacci-folge-iterativ-rekursiv-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/fibonacci-folge-iterativ-rekursiv-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/fibonacci-folge-iterativ-rekursiv-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/schaltjahr-berechnung-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/schaltjahr-berechnung-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/schaltjahr-berechnung-struktogramm" />
+    <loc>https://struktogrammer.dev/blog/schaltjahr-berechnung-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/schaltjahr-berechnung-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/schaltjahr-berechnung-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/schaltjahr-berechnung-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/schaltjahr-berechnung-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/schaltjahr-berechnung-struktogramm" />
+    <loc>https://struktogrammer.dev/en/blog/schaltjahr-berechnung-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/schaltjahr-berechnung-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/schaltjahr-berechnung-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/durchschnitt-summe-minmax-array-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/durchschnitt-summe-minmax-array-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/durchschnitt-summe-minmax-array-struktogramm" />
+    <loc>https://struktogrammer.dev/blog/durchschnitt-summe-minmax-array-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/durchschnitt-summe-minmax-array-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/durchschnitt-summe-minmax-array-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/durchschnitt-summe-minmax-array-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/durchschnitt-summe-minmax-array-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/durchschnitt-summe-minmax-array-struktogramm" />
+    <loc>https://struktogrammer.dev/en/blog/durchschnitt-summe-minmax-array-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/durchschnitt-summe-minmax-array-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/durchschnitt-summe-minmax-array-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/zweidimensionale-arrays-matrizen-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/zweidimensionale-arrays-matrizen-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/zweidimensionale-arrays-matrizen-struktogramm" />
+    <loc>https://struktogrammer.dev/blog/zweidimensionale-arrays-matrizen-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/zweidimensionale-arrays-matrizen-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/zweidimensionale-arrays-matrizen-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/zweidimensionale-arrays-matrizen-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/zweidimensionale-arrays-matrizen-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/zweidimensionale-arrays-matrizen-struktogramm" />
+    <loc>https://struktogrammer.dev/en/blog/zweidimensionale-arrays-matrizen-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/zweidimensionale-arrays-matrizen-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/zweidimensionale-arrays-matrizen-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/zeichenketten-strings-palindrome-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/zeichenketten-strings-palindrome-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/zeichenketten-strings-palindrome-struktogramm" />
+    <loc>https://struktogrammer.dev/blog/zeichenketten-strings-palindrome-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/zeichenketten-strings-palindrome-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/zeichenketten-strings-palindrome-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/zeichenketten-strings-palindrome-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/zeichenketten-strings-palindrome-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/zeichenketten-strings-palindrome-struktogramm" />
+    <loc>https://struktogrammer.dev/en/blog/zeichenketten-strings-palindrome-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/zeichenketten-strings-palindrome-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/zeichenketten-strings-palindrome-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/geldautomat-pin-pruefung-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/geldautomat-pin-pruefung-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/geldautomat-pin-pruefung-struktogramm" />
+    <loc>https://struktogrammer.dev/blog/geldautomat-pin-pruefung-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/geldautomat-pin-pruefung-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/geldautomat-pin-pruefung-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/geldautomat-pin-pruefung-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/geldautomat-pin-pruefung-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/geldautomat-pin-pruefung-struktogramm" />
+    <loc>https://struktogrammer.dev/en/blog/geldautomat-pin-pruefung-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/geldautomat-pin-pruefung-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/geldautomat-pin-pruefung-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/taschenrechner-menue-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/taschenrechner-menue-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/taschenrechner-menue-struktogramm" />
+    <loc>https://struktogrammer.dev/blog/taschenrechner-menue-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/taschenrechner-menue-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/taschenrechner-menue-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/taschenrechner-menue-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/taschenrechner-menue-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/taschenrechner-menue-struktogramm" />
+    <loc>https://struktogrammer.dev/en/blog/taschenrechner-menue-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/taschenrechner-menue-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/taschenrechner-menue-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/verschachtelte-schleifen-verstehen-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/verschachtelte-schleifen-verstehen-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/verschachtelte-schleifen-verstehen-struktogramm" />
+    <loc>https://struktogrammer.dev/blog/verschachtelte-schleifen-verstehen-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/verschachtelte-schleifen-verstehen-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/verschachtelte-schleifen-verstehen-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/verschachtelte-schleifen-verstehen-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/verschachtelte-schleifen-verstehen-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/verschachtelte-schleifen-verstehen-struktogramm" />
+    <loc>https://struktogrammer.dev/en/blog/verschachtelte-schleifen-verstehen-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/verschachtelte-schleifen-verstehen-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/verschachtelte-schleifen-verstehen-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/struktogramm-in-c-cpp-csharp-uebersetzen</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-in-c-cpp-csharp-uebersetzen" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-in-c-cpp-csharp-uebersetzen" />
+    <loc>https://struktogrammer.dev/blog/struktogramm-in-c-cpp-csharp-uebersetzen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-in-c-cpp-csharp-uebersetzen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-in-c-cpp-csharp-uebersetzen" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/struktogramm-in-c-cpp-csharp-uebersetzen</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-in-c-cpp-csharp-uebersetzen" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-in-c-cpp-csharp-uebersetzen" />
+    <loc>https://struktogrammer.dev/en/blog/struktogramm-in-c-cpp-csharp-uebersetzen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-in-c-cpp-csharp-uebersetzen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-in-c-cpp-csharp-uebersetzen" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/struktogramm-in-javascript-typescript-umwandeln</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-in-javascript-typescript-umwandeln" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-in-javascript-typescript-umwandeln" />
+    <loc>https://struktogrammer.dev/blog/struktogramm-in-javascript-typescript-umwandeln</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-in-javascript-typescript-umwandeln" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-in-javascript-typescript-umwandeln" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/struktogramm-in-javascript-typescript-umwandeln</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-in-javascript-typescript-umwandeln" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-in-javascript-typescript-umwandeln" />
+    <loc>https://struktogrammer.dev/en/blog/struktogramm-in-javascript-typescript-umwandeln</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-in-javascript-typescript-umwandeln" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-in-javascript-typescript-umwandeln" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/struktogramm-in-php-uebersetzen</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-in-php-uebersetzen" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-in-php-uebersetzen" />
+    <loc>https://struktogrammer.dev/blog/struktogramm-in-php-uebersetzen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-in-php-uebersetzen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-in-php-uebersetzen" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/struktogramm-in-php-uebersetzen</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-in-php-uebersetzen" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-in-php-uebersetzen" />
+    <loc>https://struktogrammer.dev/en/blog/struktogramm-in-php-uebersetzen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-in-php-uebersetzen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-in-php-uebersetzen" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/ihk-fachinformatiker-ap1-ap2-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/ihk-fachinformatiker-ap1-ap2-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/ihk-fachinformatiker-ap1-ap2-struktogramm" />
+    <loc>https://struktogrammer.dev/blog/ihk-fachinformatiker-ap1-ap2-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/ihk-fachinformatiker-ap1-ap2-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/ihk-fachinformatiker-ap1-ap2-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/ihk-fachinformatiker-ap1-ap2-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/ihk-fachinformatiker-ap1-ap2-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/ihk-fachinformatiker-ap1-ap2-struktogramm" />
+    <loc>https://struktogrammer.dev/en/blog/ihk-fachinformatiker-ap1-ap2-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/ihk-fachinformatiker-ap1-ap2-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/ihk-fachinformatiker-ap1-ap2-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/informatik-abi-baden-wuerttemberg-operatoren</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/informatik-abi-baden-wuerttemberg-operatoren" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/informatik-abi-baden-wuerttemberg-operatoren" />
+    <loc>https://struktogrammer.dev/blog/informatik-abi-baden-wuerttemberg-operatoren</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/informatik-abi-baden-wuerttemberg-operatoren" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/informatik-abi-baden-wuerttemberg-operatoren" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/informatik-abi-baden-wuerttemberg-operatoren</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/informatik-abi-baden-wuerttemberg-operatoren" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/informatik-abi-baden-wuerttemberg-operatoren" />
+    <loc>https://struktogrammer.dev/en/blog/informatik-abi-baden-wuerttemberg-operatoren</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/informatik-abi-baden-wuerttemberg-operatoren" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/informatik-abi-baden-wuerttemberg-operatoren" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/struktogramm-fuer-lehrkraefte-arbeitsblaetter</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-fuer-lehrkraefte-arbeitsblaetter" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-fuer-lehrkraefte-arbeitsblaetter" />
+    <loc>https://struktogrammer.dev/blog/struktogramm-fuer-lehrkraefte-arbeitsblaetter</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-fuer-lehrkraefte-arbeitsblaetter" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-fuer-lehrkraefte-arbeitsblaetter" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/struktogramm-fuer-lehrkraefte-arbeitsblaetter</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-fuer-lehrkraefte-arbeitsblaetter" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-fuer-lehrkraefte-arbeitsblaetter" />
+    <loc>https://struktogrammer.dev/en/blog/struktogramm-fuer-lehrkraefte-arbeitsblaetter</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-fuer-lehrkraefte-arbeitsblaetter" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-fuer-lehrkraefte-arbeitsblaetter" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/struktogramm-ipad-chromebook-ohne-installation</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-ipad-chromebook-ohne-installation" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-ipad-chromebook-ohne-installation" />
+    <loc>https://struktogrammer.dev/blog/struktogramm-ipad-chromebook-ohne-installation</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-ipad-chromebook-ohne-installation" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-ipad-chromebook-ohne-installation" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/struktogramm-ipad-chromebook-ohne-installation</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-ipad-chromebook-ohne-installation" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-ipad-chromebook-ohne-installation" />
+    <loc>https://struktogrammer.dev/en/blog/struktogramm-ipad-chromebook-ohne-installation</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-ipad-chromebook-ohne-installation" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-ipad-chromebook-ohne-installation" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/struktogramm-vs-pseudocode-vergleich</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-vs-pseudocode-vergleich" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-vs-pseudocode-vergleich" />
+    <loc>https://struktogrammer.dev/blog/struktogramm-vs-pseudocode-vergleich</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-vs-pseudocode-vergleich" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-vs-pseudocode-vergleich" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/struktogramm-vs-pseudocode-vergleich</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-vs-pseudocode-vergleich" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-vs-pseudocode-vergleich" />
+    <loc>https://struktogrammer.dev/en/blog/struktogramm-vs-pseudocode-vergleich</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-vs-pseudocode-vergleich" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-vs-pseudocode-vergleich" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/struktogramm-vs-uml-aktivitaetsdiagramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-vs-uml-aktivitaetsdiagramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-vs-uml-aktivitaetsdiagramm" />
+    <loc>https://struktogrammer.dev/blog/struktogramm-vs-uml-aktivitaetsdiagramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-vs-uml-aktivitaetsdiagramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-vs-uml-aktivitaetsdiagramm" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/struktogramm-vs-uml-aktivitaetsdiagramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-vs-uml-aktivitaetsdiagramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-vs-uml-aktivitaetsdiagramm" />
+    <loc>https://struktogrammer.dev/en/blog/struktogramm-vs-uml-aktivitaetsdiagramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-vs-uml-aktivitaetsdiagramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-vs-uml-aktivitaetsdiagramm" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/struktogramm-datenbank-schleifen-sql-erm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-datenbank-schleifen-sql-erm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-datenbank-schleifen-sql-erm" />
+    <loc>https://struktogrammer.dev/blog/struktogramm-datenbank-schleifen-sql-erm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-datenbank-schleifen-sql-erm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-datenbank-schleifen-sql-erm" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/struktogramm-datenbank-schleifen-sql-erm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-datenbank-schleifen-sql-erm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-datenbank-schleifen-sql-erm" />
+    <loc>https://struktogrammer.dev/en/blog/struktogramm-datenbank-schleifen-sql-erm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-datenbank-schleifen-sql-erm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-datenbank-schleifen-sql-erm" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/zeitkomplexitaet-big-o-im-struktogramm-erkennen</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/zeitkomplexitaet-big-o-im-struktogramm-erkennen" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/zeitkomplexitaet-big-o-im-struktogramm-erkennen" />
+    <loc>https://struktogrammer.dev/blog/zeitkomplexitaet-big-o-im-struktogramm-erkennen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/zeitkomplexitaet-big-o-im-struktogramm-erkennen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/zeitkomplexitaet-big-o-im-struktogramm-erkennen" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/zeitkomplexitaet-big-o-im-struktogramm-erkennen</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/zeitkomplexitaet-big-o-im-struktogramm-erkennen" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/zeitkomplexitaet-big-o-im-struktogramm-erkennen" />
+    <loc>https://struktogrammer.dev/en/blog/zeitkomplexitaet-big-o-im-struktogramm-erkennen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/zeitkomplexitaet-big-o-im-struktogramm-erkennen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/zeitkomplexitaet-big-o-im-struktogramm-erkennen" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/tracertabelle-schreibtischtest-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/tracertabelle-schreibtischtest-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/tracertabelle-schreibtischtest-struktogramm" />
+    <loc>https://struktogrammer.dev/blog/tracertabelle-schreibtischtest-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/tracertabelle-schreibtischtest-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/tracertabelle-schreibtischtest-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/tracertabelle-schreibtischtest-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/tracertabelle-schreibtischtest-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/tracertabelle-schreibtischtest-struktogramm" />
+    <loc>https://struktogrammer.dev/en/blog/tracertabelle-schreibtischtest-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/tracertabelle-schreibtischtest-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/tracertabelle-schreibtischtest-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/struktogramm-barrierefrei-drucken-dark-mode</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-barrierefrei-drucken-dark-mode" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-barrierefrei-drucken-dark-mode" />
+    <loc>https://struktogrammer.dev/blog/struktogramm-barrierefrei-drucken-dark-mode</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-barrierefrei-drucken-dark-mode" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-barrierefrei-drucken-dark-mode" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/struktogramm-barrierefrei-drucken-dark-mode</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-barrierefrei-drucken-dark-mode" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-barrierefrei-drucken-dark-mode" />
+    <loc>https://struktogrammer.dev/en/blog/struktogramm-barrierefrei-drucken-dark-mode</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-barrierefrei-drucken-dark-mode" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-barrierefrei-drucken-dark-mode" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/struktogrammer-v2-neuheiten-ueberblick</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogrammer-v2-neuheiten-ueberblick" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogrammer-v2-neuheiten-ueberblick" />
+    <loc>https://struktogrammer.dev/blog/struktogrammer-v2-neuheiten-ueberblick</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogrammer-v2-neuheiten-ueberblick" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogrammer-v2-neuheiten-ueberblick" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/struktogrammer-v2-neuheiten-ueberblick</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogrammer-v2-neuheiten-ueberblick" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogrammer-v2-neuheiten-ueberblick" />
+    <loc>https://struktogrammer.dev/en/blog/struktogrammer-v2-neuheiten-ueberblick</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogrammer-v2-neuheiten-ueberblick" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogrammer-v2-neuheiten-ueberblick" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/vs-code-autovervollstaendigung-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/vs-code-autovervollstaendigung-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/vs-code-autovervollstaendigung-struktogramm" />
+    <loc>https://struktogrammer.dev/blog/vs-code-autovervollstaendigung-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/vs-code-autovervollstaendigung-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/vs-code-autovervollstaendigung-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/vs-code-autovervollstaendigung-struktogramm</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/vs-code-autovervollstaendigung-struktogramm" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/vs-code-autovervollstaendigung-struktogramm" />
+    <loc>https://struktogrammer.dev/en/blog/vs-code-autovervollstaendigung-struktogramm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/vs-code-autovervollstaendigung-struktogramm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/vs-code-autovervollstaendigung-struktogramm" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/variablen-tracking-und-gueltigkeitsbereich</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/variablen-tracking-und-gueltigkeitsbereich" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/variablen-tracking-und-gueltigkeitsbereich" />
+    <loc>https://struktogrammer.dev/blog/variablen-tracking-und-gueltigkeitsbereich</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/variablen-tracking-und-gueltigkeitsbereich" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/variablen-tracking-und-gueltigkeitsbereich" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/variablen-tracking-und-gueltigkeitsbereich</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/variablen-tracking-und-gueltigkeitsbereich" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/variablen-tracking-und-gueltigkeitsbereich" />
+    <loc>https://struktogrammer.dev/en/blog/variablen-tracking-und-gueltigkeitsbereich</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/variablen-tracking-und-gueltigkeitsbereich" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/variablen-tracking-und-gueltigkeitsbereich" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/smart-lowercase-variablennamen-formatieren</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/smart-lowercase-variablennamen-formatieren" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/smart-lowercase-variablennamen-formatieren" />
+    <loc>https://struktogrammer.dev/blog/smart-lowercase-variablennamen-formatieren</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/smart-lowercase-variablennamen-formatieren" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/smart-lowercase-variablennamen-formatieren" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/smart-lowercase-variablennamen-formatieren</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/smart-lowercase-variablennamen-formatieren" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/smart-lowercase-variablennamen-formatieren" />
+    <loc>https://struktogrammer.dev/en/blog/smart-lowercase-variablennamen-formatieren</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/smart-lowercase-variablennamen-formatieren" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/smart-lowercase-variablennamen-formatieren" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/struktogramm-check-unbekannte-variablen-erkennen</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-check-unbekannte-variablen-erkennen" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-check-unbekannte-variablen-erkennen" />
+    <loc>https://struktogrammer.dev/blog/struktogramm-check-unbekannte-variablen-erkennen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-check-unbekannte-variablen-erkennen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-check-unbekannte-variablen-erkennen" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/struktogramm-check-unbekannte-variablen-erkennen</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-check-unbekannte-variablen-erkennen" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-check-unbekannte-variablen-erkennen" />
+    <loc>https://struktogrammer.dev/en/blog/struktogramm-check-unbekannte-variablen-erkennen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-check-unbekannte-variablen-erkennen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-check-unbekannte-variablen-erkennen" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/pruefungsmodus-schule-abitur-klausuren</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/pruefungsmodus-schule-abitur-klausuren" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/pruefungsmodus-schule-abitur-klausuren" />
+    <loc>https://struktogrammer.dev/blog/pruefungsmodus-schule-abitur-klausuren</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/pruefungsmodus-schule-abitur-klausuren" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/pruefungsmodus-schule-abitur-klausuren" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/pruefungsmodus-schule-abitur-klausuren</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/pruefungsmodus-schule-abitur-klausuren" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/pruefungsmodus-schule-abitur-klausuren" />
+    <loc>https://struktogrammer.dev/en/blog/pruefungsmodus-schule-abitur-klausuren</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/pruefungsmodus-schule-abitur-klausuren" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/pruefungsmodus-schule-abitur-klausuren" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/unterprogramme-und-funktionen-mit-parametern</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/unterprogramme-und-funktionen-mit-parametern" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/unterprogramme-und-funktionen-mit-parametern" />
+    <loc>https://struktogrammer.dev/blog/unterprogramme-und-funktionen-mit-parametern</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/unterprogramme-und-funktionen-mit-parametern" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/unterprogramme-und-funktionen-mit-parametern" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/unterprogramme-und-funktionen-mit-parametern</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/unterprogramme-und-funktionen-mit-parametern" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/unterprogramme-und-funktionen-mit-parametern" />
+    <loc>https://struktogrammer.dev/en/blog/unterprogramme-und-funktionen-mit-parametern</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/unterprogramme-und-funktionen-mit-parametern" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/unterprogramme-und-funktionen-mit-parametern" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/struktogramm-auf-dem-ipad-und-tablet</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-auf-dem-ipad-und-tablet" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-auf-dem-ipad-und-tablet" />
+    <loc>https://struktogrammer.dev/blog/struktogramm-auf-dem-ipad-und-tablet</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-auf-dem-ipad-und-tablet" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-auf-dem-ipad-und-tablet" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/struktogramm-auf-dem-ipad-und-tablet</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/struktogramm-auf-dem-ipad-und-tablet" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/struktogramm-auf-dem-ipad-und-tablet" />
+    <loc>https://struktogrammer.dev/en/blog/struktogramm-auf-dem-ipad-und-tablet</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-auf-dem-ipad-und-tablet" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-auf-dem-ipad-und-tablet" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/tabellenkopf-und-parameter-direkt-bearbeiten</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/tabellenkopf-und-parameter-direkt-bearbeiten" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/tabellenkopf-und-parameter-direkt-bearbeiten" />
+    <loc>https://struktogrammer.dev/blog/tabellenkopf-und-parameter-direkt-bearbeiten</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/tabellenkopf-und-parameter-direkt-bearbeiten" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/tabellenkopf-und-parameter-direkt-bearbeiten" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/tabellenkopf-und-parameter-direkt-bearbeiten</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/tabellenkopf-und-parameter-direkt-bearbeiten" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/tabellenkopf-und-parameter-direkt-bearbeiten" />
+    <loc>https://struktogrammer.dev/en/blog/tabellenkopf-und-parameter-direkt-bearbeiten</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/tabellenkopf-und-parameter-direkt-bearbeiten" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/tabellenkopf-und-parameter-direkt-bearbeiten" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/deklaration-initialisierung-und-aufruf-ketten</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/deklaration-initialisierung-und-aufruf-ketten" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/deklaration-initialisierung-und-aufruf-ketten" />
+    <loc>https://struktogrammer.dev/blog/deklaration-initialisierung-und-aufruf-ketten</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/deklaration-initialisierung-und-aufruf-ketten" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/deklaration-initialisierung-und-aufruf-ketten" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/deklaration-initialisierung-und-aufruf-ketten</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/deklaration-initialisierung-und-aufruf-ketten" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/deklaration-initialisierung-und-aufruf-ketten" />
+    <loc>https://struktogrammer.dev/en/blog/deklaration-initialisierung-und-aufruf-ketten</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/deklaration-initialisierung-und-aufruf-ketten" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/deklaration-initialisierung-und-aufruf-ketten" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/daten-austausch-24h-share-links-schule</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/daten-austausch-24h-share-links-schule" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/daten-austausch-24h-share-links-schule" />
+    <loc>https://struktogrammer.dev/blog/daten-austausch-24h-share-links-schule</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/daten-austausch-24h-share-links-schule" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/daten-austausch-24h-share-links-schule" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/daten-austausch-24h-share-links-schule</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/daten-austausch-24h-share-links-schule" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/daten-austausch-24h-share-links-schule" />
+    <loc>https://struktogrammer.dev/en/blog/daten-austausch-24h-share-links-schule</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/daten-austausch-24h-share-links-schule" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/daten-austausch-24h-share-links-schule" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/rekursion-im-struktogramm-beispiel</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/rekursion-im-struktogramm-beispiel" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/rekursion-im-struktogramm-beispiel" />
+    <loc>https://struktogrammer.dev/blog/rekursion-im-struktogramm-beispiel</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/rekursion-im-struktogramm-beispiel" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/rekursion-im-struktogramm-beispiel" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/rekursion-im-struktogramm-beispiel</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/rekursion-im-struktogramm-beispiel" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/rekursion-im-struktogramm-beispiel" />
+    <loc>https://struktogrammer.dev/en/blog/rekursion-im-struktogramm-beispiel</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/rekursion-im-struktogramm-beispiel" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/rekursion-im-struktogramm-beispiel" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/arrays-und-listen-im-struktogramm-durchlaufen</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/arrays-und-listen-im-struktogramm-durchlaufen" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/arrays-und-listen-im-struktogramm-durchlaufen" />
+    <loc>https://struktogrammer.dev/blog/arrays-und-listen-im-struktogramm-durchlaufen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/arrays-und-listen-im-struktogramm-durchlaufen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/arrays-und-listen-im-struktogramm-durchlaufen" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/arrays-und-listen-im-struktogramm-durchlaufen</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/arrays-und-listen-im-struktogramm-durchlaufen" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/arrays-und-listen-im-struktogramm-durchlaufen" />
+    <loc>https://struktogrammer.dev/en/blog/arrays-und-listen-im-struktogramm-durchlaufen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/arrays-und-listen-im-struktogramm-durchlaufen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/arrays-und-listen-im-struktogramm-durchlaufen" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/klassenarbeit-vorbereitung-struktogramme-pruefen</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/klassenarbeit-vorbereitung-struktogramme-pruefen" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/klassenarbeit-vorbereitung-struktogramme-pruefen" />
+    <loc>https://struktogrammer.dev/blog/klassenarbeit-vorbereitung-struktogramme-pruefen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/klassenarbeit-vorbereitung-struktogramme-pruefen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/klassenarbeit-vorbereitung-struktogramme-pruefen" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/klassenarbeit-vorbereitung-struktogramme-pruefen</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/klassenarbeit-vorbereitung-struktogramme-pruefen" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/klassenarbeit-vorbereitung-struktogramme-pruefen" />
+    <loc>https://struktogrammer.dev/en/blog/klassenarbeit-vorbereitung-struktogramme-pruefen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/klassenarbeit-vorbereitung-struktogramme-pruefen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/klassenarbeit-vorbereitung-struktogramme-pruefen" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/blog/eigene-operatoren-und-schulstandards-anpassen</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/eigene-operatoren-und-schulstandards-anpassen" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/eigene-operatoren-und-schulstandards-anpassen" />
+    <loc>https://struktogrammer.dev/blog/eigene-operatoren-und-schulstandards-anpassen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/eigene-operatoren-und-schulstandards-anpassen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/eigene-operatoren-und-schulstandards-anpassen" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://strukto.best-tools.app/en/blog/eigene-operatoren-und-schulstandards-anpassen</loc>
-    <xhtml:link rel="alternate" hreflang="de" href="https://strukto.best-tools.app/blog/eigene-operatoren-und-schulstandards-anpassen" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://strukto.best-tools.app/en/blog/eigene-operatoren-und-schulstandards-anpassen" />
+    <loc>https://struktogrammer.dev/en/blog/eigene-operatoren-und-schulstandards-anpassen</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/eigene-operatoren-und-schulstandards-anpassen" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/eigene-operatoren-und-schulstandards-anpassen" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
-  <url><loc>https://strukto.best-tools.app/app</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://struktogrammer.dev/app</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>

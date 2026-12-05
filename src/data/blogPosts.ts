@@ -475,7 +475,7 @@ export const BLOG_POSTS_PART_1: BlogPost[] = [
           headers: ['Kriterium', 'Klassischer HuS Struktogrammer', 'Eren Struktogrammer'],
           rows: [
             ['Java-Installation nötig?', 'Ja (JRE erforderlich)', 'Nein – 100 % ohne Java'],
-            ['Browser-Version (iPad / Chromebook)', 'Nicht verfügbar', 'Sofort unter strukto.best-tools.app'],
+            ['Browser-Version (iPad / Chromebook)', 'Nicht verfügbar', 'Sofort unter struktogrammer.dev'],
             ['macOS (Apple Silicon M1–M4)', 'Eingeschränkt / veraltet', 'Natives Universal-Bundle (ARM + Intel)'],
             ['Dateiformate', '.stgp / .stgr', '.stgp / .stgr + Structorizer (.nsd) + XML/JSON'],
             ['UI & Barrierefreiheit', 'Feste Schriftgröße, kein Dark Mode', 'Dark/Light/System + stufenloser UI-Zoom'],
@@ -500,7 +500,7 @@ export const BLOG_POSTS_PART_1: BlogPost[] = [
           headers: ['Criteria', 'Classic HuS', 'Eren Struktogrammer'],
           rows: [
             ['Java required?', 'Yes', 'No'],
-            ['Runs in browser?', 'No', 'Yes (strukto.best-tools.app)'],
+            ['Runs in browser?', 'No', 'Yes (struktogrammer.dev)'],
             ['File formats', '.stgp / .stgr', '.stgp / .stgr + .nsd + XML/JSON'],
             ['Dark Mode & Zoom', 'No', 'Yes'],
           ],

@@ -66,8 +66,8 @@ export const BlogPage: React.FC<BlogPageProps> = ({
     }
 
     const canonicalUrl = post
-      ? `https://strukto.best-tools.app${basePath}/${post.slug}`
-      : `https://strukto.best-tools.app${basePath}`;
+      ? `https://struktogrammer.dev${basePath}/${post.slug}`
+      : `https://struktogrammer.dev${basePath}`;
     const canonicalEl = document.querySelector('link[rel="canonical"]');
     if (canonicalEl) canonicalEl.setAttribute('href', canonicalUrl);
 
