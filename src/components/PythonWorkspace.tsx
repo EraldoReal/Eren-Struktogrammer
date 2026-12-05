@@ -88,7 +88,7 @@ export const PythonWorkspace: React.FC<PythonWorkspaceProps> = (props) => {
   };
 
   const tab = (active: boolean) =>
-    `px-2 py-0.5 rounded text-[11px] cursor-pointer ${active ? 'bg-blue-600 text-white font-medium' : 'text-slate-500 hover:bg-slate-200/70 dark:hover:bg-slate-800'}`;
+    `px-2 py-0.5 rounded text-[0.6875rem] cursor-pointer ${active ? 'bg-blue-600 text-white font-medium' : 'text-slate-500 hover:bg-slate-200/70 dark:hover:bg-slate-800'}`;
   const openLabel = isDe ? '.py-Datei öffnen' : 'Open .py file';
   const saveLabel = isDe ? 'Als .py speichern' : 'Save as .py';
 
@@ -97,9 +97,9 @@ export const PythonWorkspace: React.FC<PythonWorkspaceProps> = (props) => {
       <div className="flex h-11 shrink-0 items-center justify-between gap-2 px-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
         <div className="flex items-center gap-1.5 min-w-0">
           <SquareTerminal className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-          <h2 className="text-[13px] font-semibold truncate">{isDe ? 'Python-Editor' : 'Python editor'}</h2>
+          <h2 className="text-[0.8125rem] font-semibold truncate">{isDe ? 'Python-Editor' : 'Python editor'}</h2>
           {started && (
-            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-red-600 text-white whitespace-nowrap">
+            <span className="text-[0.625rem] font-semibold px-1.5 py-0.5 rounded bg-red-600 text-white whitespace-nowrap">
               {isDe ? `Prüfungs-Code seit ${started}` : `Exam code since ${started}`}
             </span>
           )}
@@ -123,7 +123,7 @@ export const PythonWorkspace: React.FC<PythonWorkspaceProps> = (props) => {
           {isDesktop && (
             <button type="button" className={iconButton} onClick={reportingErrors(savePy)} title={saveLabel} aria-label={saveLabel}>
               <Save className="w-3.5 h-3.5" />
-              <span className="text-[10px] font-mono">.py</span>
+              <span className="text-[0.625rem] font-mono">.py</span>
             </button>
           )}
           {props.actions}
@@ -140,7 +140,7 @@ export const PythonWorkspace: React.FC<PythonWorkspaceProps> = (props) => {
         </div>
       ) : (
         <>
-          <div className="flex items-center justify-between gap-3 px-2.5 py-1 border-b border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="flex items-center justify-between gap-3 px-2.5 py-1 border-b border-slate-200 dark:border-slate-800 text-[0.6875rem] text-slate-500 dark:text-slate-400">
             <span className="truncate">
               {doc.viewingExamWork
                 ? isDe ? 'In der Prüfung geschrieben · schreibgeschützt' : 'Written during the exam · read-only'
@@ -155,7 +155,7 @@ export const PythonWorkspace: React.FC<PythonWorkspaceProps> = (props) => {
             )}
           </div>
           {fileError && (
-            <div role="alert" className="px-2.5 py-1 bg-red-600 text-white text-[11px] break-words">
+            <div role="alert" className="px-2.5 py-1 bg-red-600 text-white text-[0.6875rem] break-words">
               {fileError}
             </div>
           )}

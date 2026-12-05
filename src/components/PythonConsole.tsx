@@ -237,7 +237,7 @@ const DesktopConsole = forwardRef<PythonConsoleHandle, PythonConsoleProps>(funct
         onClick={() => {
           if (!window.getSelection()?.toString()) inputRef.current?.focus();
         }}
-        className="flex-1 min-h-0 overflow-auto px-3 py-2 font-mono text-[14px] leading-[1.6] select-text"
+        className="flex-1 min-h-0 overflow-auto px-3 py-2 font-mono text-[0.875rem] leading-[1.6] select-text"
       >
         {entries.length === 0 && !running && (
           <span className="text-slate-400">

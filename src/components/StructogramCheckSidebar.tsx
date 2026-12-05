@@ -30,12 +30,12 @@ export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = (
   return (
     <aside
       aria-label="Struktogramm prüfen"
-      className="no-print relative shrink-0 h-full w-[300px] order-1 flex flex-col border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 z-30"
+      className="no-print relative shrink-0 h-full w-[18.75rem] order-1 flex flex-col border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 z-30"
     >
       <div className="flex h-11 shrink-0 items-center justify-between gap-2 px-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
         <div className="flex items-center gap-1.5 min-w-0">
           <ListChecks className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-          <h2 className="text-[13px] font-semibold truncate">Struktogramm prüfen</h2>
+          <h2 className="text-[0.8125rem] font-semibold truncate">Struktogramm prüfen</h2>
         </div>
         <button
           type="button"
@@ -58,7 +58,7 @@ export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = (
             if (next === 'off') onSwitchedOff('Prüfungen ausgeschaltet. Wieder einschalten: Einstellungen.');
           }}
         />
-        <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+        <p className="text-[0.6875rem] leading-snug text-slate-500 dark:text-slate-400">
           {mode === 'on' ? 'Hinweise stehen auch direkt am Kasten.' : 'Hinweise erscheinen nur in dieser Liste.'}
         </p>
       </div>
@@ -87,7 +87,7 @@ export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = (
                         : 'border-slate-200 dark:border-slate-700'
                     }`}
                   >
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                    <div className="text-[0.6875rem] text-slate-500 dark:text-slate-400 truncate">
                       {entry.diagramName} · <span className="font-mono">{entry.nodeText.replace(/\s+/g, ' ')}</span>
                     </div>
                     {entry.hints.map((h) => (
@@ -104,7 +104,7 @@ export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = (
         )}
       </div>
 
-      <p className="px-2.5 py-2 border-t border-slate-200 dark:border-slate-800 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+      <p className="px-2.5 py-2 border-t border-slate-200 dark:border-slate-800 text-[0.6875rem] leading-snug text-slate-500 dark:text-slate-400">
         Geprüft werden Variablen, Zahlen und Datentypen. Ob die Aufgabe richtig gelöst ist, kann die Prüfung nicht erkennen.
       </p>
     </aside>

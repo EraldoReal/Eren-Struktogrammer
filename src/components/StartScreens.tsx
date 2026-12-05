@@ -19,17 +19,17 @@ export const EmptyProject: React.FC<{
     className="no-print absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 overflow-auto bg-slate-100 dark:bg-slate-950 p-6 text-center text-slate-900 dark:text-slate-100"
   >
     <h2 className="text-lg font-semibold">{isDe ? 'Womit fängst du an?' : 'How do you want to start?'}</h2>
-    <p className="text-[13px] text-slate-500 dark:text-slate-400">
+    <p className="text-[0.8125rem] text-slate-500 dark:text-slate-400">
       {isDe ? 'Wähle oben einen Baustein oder:' : 'Pick an element above, or:'}
     </p>
     <div className="mt-1 flex flex-wrap justify-center gap-3">
       <button type="button" className={CHOICE} onClick={onStart}>
         <FilePlus2 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-        <span className="text-[13px] font-semibold">{isDe ? 'Leeres Struktogramm' : 'Empty structogram'}</span>
+        <span className="text-[0.8125rem] font-semibold">{isDe ? 'Leeres Struktogramm' : 'Empty structogram'}</span>
       </button>
       <button type="button" className={CHOICE} onClick={onOpen}>
         <FolderOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-        <span className="text-[13px] font-semibold">{isDe ? 'Datei öffnen' : 'Open a file'}</span>
+        <span className="text-[0.8125rem] font-semibold">{isDe ? 'Datei öffnen' : 'Open a file'}</span>
         <span className="text-xs text-slate-400">{shortcutOpen}</span>
       </button>
     </div>
@@ -54,7 +54,7 @@ export const FirstStart: React.FC<{ onDone: () => void }> = ({ onDone }) => {
     >
       <AppLogo className="w-14 h-14" />
       <h2 className="text-xl font-semibold">{isDe ? 'Hell oder dunkel?' : 'Light or dark?'}</h2>
-      <p className="text-[13px] text-slate-500 dark:text-slate-400">
+      <p className="text-[0.8125rem] text-slate-500 dark:text-slate-400">
         {isDe ? 'Du kannst das jederzeit in den Einstellungen ändern.' : 'You can change this at any time in the settings.'}
       </p>
       <div role="radiogroup" className="mt-1 flex gap-3">
@@ -66,7 +66,7 @@ export const FirstStart: React.FC<{ onDone: () => void }> = ({ onDone }) => {
             aria-checked={theme === option.value}
             data-theme-choice={option.value}
             onClick={() => updateAppSettings({ theme: option.value })}
-            className={`w-44 rounded-2xl border-2 p-3 text-[13px] font-semibold cursor-pointer ${
+            className={`w-44 rounded-2xl border-2 p-3 text-[0.8125rem] font-semibold cursor-pointer ${
               theme === option.value ? 'border-blue-600' : 'border-slate-200 dark:border-slate-700'
             }`}
           >
@@ -82,7 +82,7 @@ export const FirstStart: React.FC<{ onDone: () => void }> = ({ onDone }) => {
           updateAppSettings({ theme });
           onDone();
         }}
-        className="mt-2 rounded-lg bg-blue-600 px-7 py-2 text-[13px] font-semibold text-white hover:bg-blue-700 cursor-pointer"
+        className="mt-2 rounded-lg bg-blue-600 px-7 py-2 text-[0.8125rem] font-semibold text-white hover:bg-blue-700 cursor-pointer"
       >
         {isDe ? 'Weiter' : 'Continue'}
       </button>

@@ -117,7 +117,7 @@ export const DownloadStatsModal: React.FC<DownloadStatsModalProps> = ({
               <h2 className="text-sm font-semibold leading-tight">
                 {isDe ? 'Download-Statistiken' : 'Download Statistics'}
               </h2>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
                 {isDe
                   ? 'Desktop-Installer über strukto.best-tools.app'
                   : 'Desktop installers via strukto.best-tools.app'}
@@ -181,14 +181,14 @@ export const DownloadStatsModal: React.FC<DownloadStatsModalProps> = ({
               {/* Summary Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div className="rounded-lg border border-blue-200 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/30 p-3">
-                  <div className="flex items-center gap-1.5 text-[11px] font-medium text-blue-700 dark:text-blue-300">
+                  <div className="flex items-center gap-1.5 text-[0.6875rem] font-medium text-blue-700 dark:text-blue-300">
                     <Download className="w-3.5 h-3.5" />
                     <span>{isDe ? 'Alle Versionen' : 'All Versions'}</span>
                   </div>
                   <div className="mt-1 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
                     {formatDownloadCount(total, lang)}
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <div className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
                     {examTotal > 0
                       ? isDe
                         ? `inkl. ${formatDownloadCount(examTotal, lang)} Prüfungsversion`
@@ -200,7 +200,7 @@ export const DownloadStatsModal: React.FC<DownloadStatsModalProps> = ({
                 </div>
 
                 <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3">
-                  <div className="flex items-center justify-between text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                  <div className="flex items-center justify-between text-[0.6875rem] font-medium text-slate-600 dark:text-slate-300">
                     <span className="inline-flex items-center gap-1.5">
                       <Apple className="w-3.5 h-3.5" />
                       macOS
@@ -212,11 +212,11 @@ export const DownloadStatsModal: React.FC<DownloadStatsModalProps> = ({
                   <div className="mt-1 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
                     {formatDownloadCount(macCount, lang)}
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">.dmg Universal</div>
+                  <div className="text-[0.6875rem] text-slate-500 dark:text-slate-400">.dmg Universal</div>
                 </div>
 
                 <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3">
-                  <div className="flex items-center justify-between text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                  <div className="flex items-center justify-between text-[0.6875rem] font-medium text-slate-600 dark:text-slate-300">
                     <span className="inline-flex items-center gap-1.5">
                       <Monitor className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                       Windows
@@ -228,7 +228,7 @@ export const DownloadStatsModal: React.FC<DownloadStatsModalProps> = ({
                   <div className="mt-1 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
                     {formatDownloadCount(winCount, lang)}
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">.exe Setup</div>
+                  <div className="text-[0.6875rem] text-slate-500 dark:text-slate-400">.exe Setup</div>
                 </div>
               </div>
 
@@ -236,7 +236,7 @@ export const DownloadStatsModal: React.FC<DownloadStatsModalProps> = ({
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-200">
                   <span>{isDe ? 'Downloads nach Version' : 'Downloads by Version'}</span>
-                  <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                  <span className="text-[0.6875rem] font-normal text-slate-500 dark:text-slate-400">
                     {isDe ? `Aktuell: v${currentVersion}` : `Current: v${currentVersion}`}
                   </span>
                 </div>
@@ -260,13 +260,13 @@ export const DownloadStatsModal: React.FC<DownloadStatsModalProps> = ({
                                 v{entry.version}
                               </span>
                               {isCurrent && (
-                                <span className="px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-[10px] font-semibold">
+                                <span className="px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-[0.625rem] font-semibold">
                                   {isDe ? 'Aktuell' : 'Latest'}
                                 </span>
                               )}
                             </div>
                             <div className="flex items-center gap-3 tabular-nums">
-                              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                              <span className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
                                 Mac {formatDownloadCount(entry.mac + (entry.macExam ?? 0), lang)} · Win{' '}
                                 {formatDownloadCount(entry.windows + (entry.windowsExam ?? 0), lang)}
                               </span>
@@ -289,7 +289,7 @@ export const DownloadStatsModal: React.FC<DownloadStatsModalProps> = ({
               </div>
 
               {/* Privacy note */}
-              <div className="flex items-start gap-2 rounded-lg border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/60 dark:bg-emerald-950/20 px-3 py-2 text-[11px] text-emerald-800 dark:text-emerald-200/90">
+              <div className="flex items-start gap-2 rounded-lg border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/60 dark:bg-emerald-950/20 px-3 py-2 text-[0.6875rem] text-emerald-800 dark:text-emerald-200/90">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <span>
                   {isDe
@@ -302,7 +302,7 @@ export const DownloadStatsModal: React.FC<DownloadStatsModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between gap-3 px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 text-[11px] text-slate-500 dark:text-slate-400">
+        <div className="flex items-center justify-between gap-3 px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 text-[0.6875rem] text-slate-500 dark:text-slate-400">
           <span>
             {stats?.updatedAt
               ? isDe

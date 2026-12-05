@@ -327,7 +327,7 @@ export const HelpModal: React.FC<HelpModalProps> = ({
                     >
                       <span className="font-medium">{el.name}</span>
                       <kbd
-                        className={`px-1.5 py-0.5 text-[11px] rounded font-mono ${
+                        className={`px-1.5 py-0.5 text-[0.6875rem] rounded font-mono ${
                           isDark ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'
                         }`}
                       >

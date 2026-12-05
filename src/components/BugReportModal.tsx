@@ -264,7 +264,7 @@ export const BugReportModal: React.FC<BugReportModalProps> = ({ isOpen, onClose,
             className="absolute -left-[9999px] w-px h-px opacity-0"
           />
 
-          <details className="text-[11px] text-slate-500 dark:text-slate-400">
+          <details className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
             <summary className="cursor-pointer select-none">
               {isDe ? 'Automatisch angehängte Infos' : 'Automatically attached info'}
             </summary>
@@ -283,7 +283,7 @@ export const BugReportModal: React.FC<BugReportModalProps> = ({ isOpen, onClose,
             </ul>
           </details>
 
-          <label className="flex items-start gap-2 p-2.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300 cursor-pointer">
+          <label className="flex items-start gap-2 p-2.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-[0.6875rem] leading-relaxed text-slate-600 dark:text-slate-300 cursor-pointer">
             <input
               type="checkbox"
               checked={consent}
@@ -348,7 +348,7 @@ export const BugReportModal: React.FC<BugReportModalProps> = ({ isOpen, onClose,
             {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             <span>{isDe ? 'Bericht senden' : 'Send report'}</span>
           </button>
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[0.6875rem] text-slate-500 dark:text-slate-400">
             <span>{isDe ? 'Alternativ:' : 'Alternatively:'}</span>
             <button
               type="button"

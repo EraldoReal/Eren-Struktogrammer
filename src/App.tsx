@@ -890,10 +890,10 @@ export const App: React.FC = () => {
               type="button"
               onClick={() => setPaletteOpen(true)}
               data-tool="search"
-              className="ml-2 flex h-8 shrink-0 items-center gap-6 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-[13px] text-slate-500 dark:text-slate-400 cursor-pointer hover:border-blue-500"
+              className="ml-2 flex h-8 shrink-0 items-center gap-6 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-[0.8125rem] text-slate-500 dark:text-slate-400 cursor-pointer hover:border-blue-500"
             >
               <span className="hidden md:inline">{appLanguage === 'de' ? 'Befehl suchen' : 'Search commands'}</span>
-              <kbd className="font-sans text-[11px]">{formatShortcut('Ctrl+K')}</kbd>
+              <kbd className="font-sans text-[0.6875rem]">{formatShortcut('Ctrl+K')}</kbd>
             </button>
           </div>
           <Toolbar

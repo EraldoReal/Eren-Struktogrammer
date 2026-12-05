@@ -10,7 +10,7 @@ export const desktopOnlyText = (isDe: boolean): string =>
 export const DesktopOnlyBubble: React.FC<{ isDe: boolean }> = ({ isDe }) => (
   <span
     role="tooltip"
-    className="pointer-events-none absolute left-1/2 top-full z-50 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 dark:bg-slate-700"
+    className="pointer-events-none absolute left-1/2 top-full z-50 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-900 px-2.5 py-1.5 text-[0.6875rem] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 dark:bg-slate-700"
   >
     {desktopOnlyText(isDe)}
   </span>

@@ -76,7 +76,7 @@ export const CommandPalette: React.FC<{
             }}
             placeholder={isDe ? 'Befehl suchen, z. B. „png“' : 'Search commands, e.g. “png”'}
             aria-label={isDe ? 'Befehl suchen' : 'Search commands'}
-            className="w-full bg-transparent py-3.5 text-[15px] outline-none placeholder:text-slate-400"
+            className="w-full bg-transparent py-3.5 text-[0.9375rem] outline-none placeholder:text-slate-400"
           />
         </div>
         <ul ref={listRef} role="listbox" className="max-h-[320px] overflow-y-auto p-1.5">
@@ -88,7 +88,7 @@ export const CommandPalette: React.FC<{
               data-command={command.id}
               onPointerMove={() => setIndex(i)}
               onClick={() => run(command)}
-              className={`flex cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-2 text-[13px] ${
+              className={`flex cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-2 text-[0.8125rem] ${
                 i === active ? 'bg-blue-50 dark:bg-blue-950/60' : ''
               }`}
             >
@@ -97,7 +97,7 @@ export const CommandPalette: React.FC<{
             </li>
           ))}
           {matches.length === 0 && (
-            <li className="px-3 py-2 text-[13px] text-slate-500">{isDe ? 'Nichts gefunden' : 'Nothing found'}</li>
+            <li className="px-3 py-2 text-[0.8125rem] text-slate-500">{isDe ? 'Nichts gefunden' : 'Nothing found'}</li>
           )}
         </ul>
       </div>

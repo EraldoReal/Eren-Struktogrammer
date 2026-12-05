@@ -60,7 +60,7 @@ function look(isDark: boolean) {
   return [
     EditorView.theme(
       {
-        '&': { height: '100%', backgroundColor: c.bg, color: c.fg, fontSize: '14px' },
+        '&': { height: '100%', backgroundColor: c.bg, color: c.fg, fontSize: '0.875rem' },
         '&.cm-focused': { outline: 'none' },
         '.cm-scroller': { fontFamily: "'JetBrains Mono', ui-monospace, monospace", lineHeight: '1.6', overflow: 'auto' },
         '.cm-content': { caretColor: c.fg },

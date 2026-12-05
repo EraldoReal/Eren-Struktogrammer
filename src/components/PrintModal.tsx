@@ -335,7 +335,7 @@ export const PrintModal: React.FC<PrintModalProps> = ({ isOpen, onClose }) => {
                     className="bg-white text-slate-900 shadow-lg border border-slate-300 flex flex-col justify-between shrink-0"
                   >
                     {printSettings.headerText ? (
-                      <div className="text-[10px] text-slate-500 border-b border-slate-200 pb-1 mb-2 truncate">
+                      <div className="text-[0.625rem] text-slate-500 border-b border-slate-200 pb-1 mb-2 truncate">
                         {printSettings.headerText}
                       </div>
                     ) : (
@@ -350,7 +350,7 @@ export const PrintModal: React.FC<PrintModalProps> = ({ isOpen, onClose }) => {
                     />
 
                     {(printSettings.footerText || printSettings.showPageNumbers) && (
-                      <div className="flex items-center justify-between text-[10px] text-slate-500 border-t border-slate-200 pt-1 mt-2">
+                      <div className="flex items-center justify-between text-[0.625rem] text-slate-500 border-t border-slate-200 pt-1 mt-2">
                         <span className="truncate">{printSettings.footerText}</span>
                         {printSettings.showPageNumbers && (
                           <span>

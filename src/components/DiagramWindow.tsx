@@ -264,6 +264,7 @@ export const DiagramWindow: React.FC<DiagramWindowProps> = ({
         zIndex: doc.zIndex,
         minWidth: doc.minimized ? Math.round(260 * zoom) : undefined,
       }}
+      data-diagram-window
       onPointerDown={handleWindowPointerDown}
       onContextMenu={(e) => e.stopPropagation()}
       className={`group/win pointer-events-auto rounded-xl border bg-white dark:bg-slate-900 shadow-lg transition-shadow ${

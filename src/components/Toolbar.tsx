@@ -187,10 +187,10 @@ function findAfterNodeTarget(
 
 /** One toolbar button; the label is hidden when the window is narrow. */
 const TOOL =
-  'relative flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium transition-colors duration-150 cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed';
+  'relative flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[0.8125rem] font-medium transition-colors duration-150 cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed';
 const IDLE = 'text-slate-700 dark:text-slate-200 enabled:hover:bg-blue-50 dark:enabled:hover:bg-slate-800';
 const ACTIVE = 'bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300';
-const Divider = () => <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700" />;
+const Divider = () => <span aria-hidden="true" className="mx-0.5 h-5 w-px shrink-0 bg-slate-200 dark:bg-slate-700" />;
 
 export const Toolbar: React.FC<ToolbarProps> = ({
   onOpenSettings,
@@ -288,7 +288,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
 
   return (
     <div className="@container relative z-[45] min-w-0 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 select-none">
-      <div role="toolbar" aria-label={isDe ? 'Werkzeugleiste' : 'Editor toolbar'} className="flex h-12 items-center gap-1 px-3">
+      <div role="toolbar" aria-label={isDe ? 'Werkzeugleiste' : 'Editor toolbar'} className="flex min-h-12 flex-wrap items-center gap-x-1 gap-y-1 px-2 py-1">
         <button
           type="button"
           onClick={() => setActiveInsertTool(null)}
@@ -317,7 +317,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
                 className={`tip tip-narrow ${TOOL} h-7 px-2 ${isActive ? 'bg-blue-600 text-white' : IDLE}`}
               >
                 <DinNodeIcon type={type} className="w-5 h-4 shrink-0" />
-                <span className="hidden @min-[1810px]:inline whitespace-nowrap">{label}</span>
+                <span className="hidden @min-[113.125rem]:inline whitespace-nowrap">{label}</span>
               </button>
             );
           })}
@@ -354,9 +354,9 @@ export const Toolbar: React.FC<ToolbarProps> = ({
             className={`${TOOL} ${checkOpen ? ACTIVE : IDLE}`}
           >
             <ListChecks className="w-4 h-4" />
-            <span className="hidden @min-[1060px]:inline">Prüfen</span>
+            <span className="hidden @min-[66.25rem]:inline">Prüfen</span>
             {hintCount > 0 && (
-              <span data-hint-count className="min-w-[18px] rounded-full bg-amber-400 px-1 text-center text-[11px] font-bold leading-[18px] text-amber-950 tabular-nums">
+              <span data-hint-count className="min-w-[1.125rem] rounded-full bg-amber-400 px-1 text-center text-[0.6875rem] font-bold leading-[1.125rem] text-amber-950 tabular-nums">
                 {hintCount}
               </span>
             )}
@@ -373,7 +373,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
             className={`${TOOL} ${operatorsOpen ? ACTIVE : IDLE}`}
           >
             <BookOpen className="w-4 h-4" />
-            <span className="hidden @min-[1060px]:inline">{isDe ? 'Operatoren' : 'Operators'}</span>
+            <span className="hidden @min-[66.25rem]:inline">{isDe ? 'Operatoren' : 'Operators'}</span>
           </button>
         )}
 
@@ -388,7 +388,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
               className={`${TOOL} ${IDLE} opacity-40`}
             >
               <Code2 className="w-4 h-4" />
-              <span className="hidden @min-[1060px]:inline">Python</span>
+              <span className="hidden @min-[66.25rem]:inline">Python</span>
             </button>
             <DesktopOnlyBubble isDe={isDe} />
           </span>
@@ -399,7 +399,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
               trigger={(open, toggle) => (
                 <button type="button" onClick={toggle} aria-haspopup="menu" aria-expanded={open} data-tool="python" className={`${TOOL} ${open || pythonEditorOpen ? ACTIVE : IDLE}`}>
                   <Code2 className="w-4 h-4" />
-                  <span className="hidden @min-[1060px]:inline">Python</span>
+                  <span className="hidden @min-[66.25rem]:inline">Python</span>
                   <ChevronDown className="w-3.5 h-3.5 opacity-60" />
                 </button>
               )}
@@ -412,7 +412,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           trigger={(open, toggle) => (
             <button type="button" onClick={toggle} aria-haspopup="menu" aria-expanded={open} data-tool="export" className={`${TOOL} bg-blue-600 text-white enabled:hover:bg-blue-700`}>
               <Share className="w-4 h-4" />
-              <span className="hidden @min-[1060px]:inline">{isDe ? 'Exportieren' : 'Export'}</span>
+              <span className="hidden @min-[66.25rem]:inline">{isDe ? 'Exportieren' : 'Export'}</span>
               <ChevronDown className="w-3.5 h-3.5 opacity-80" />
             </button>
           )}

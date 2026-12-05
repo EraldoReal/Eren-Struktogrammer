@@ -126,7 +126,7 @@ const MenuItem: React.FC<MenuItemProps> = ({
       <span className="truncate">{label}</span>
     </span>
     {shortcut && (
-      <span className="text-[11px] opacity-65 font-mono shrink-0">
+      <span className="text-[0.6875rem] opacity-65 font-mono shrink-0">
         {formatShortcut(shortcut)}
       </span>
     )}
@@ -138,7 +138,7 @@ const MenuDivider: React.FC = () => (
 );
 
 const MenuSectionLabel: React.FC<{ title: string }> = ({ title }) => (
-  <div className="px-3 pt-1.5 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+  <div className="px-3 pt-1.5 pb-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
     {title}
   </div>
 );
@@ -328,7 +328,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                   setPngSubmenuOpen(false);
                 }
               }}
-              className={`px-2 py-1.5 rounded-md text-[13px] font-medium transition-colors ${
+              className={`px-2 py-1.5 rounded-md text-[0.8125rem] font-medium transition-colors ${
                 isOpen
                   ? 'bg-blue-600 text-white'
                   : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -439,7 +439,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                                     className="w-full flex items-center justify-between gap-3 px-3 py-1.5 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-blue-600 hover:text-white transition-colors"
                                   >
                                     <span className="truncate">{fileName}</span>
-                                    <span className="text-[10px] font-mono opacity-65 shrink-0">
+                                    <span className="text-[0.625rem] font-mono opacity-65 shrink-0">
                                       {isProj ? '.stgp' : '.stgr'}
                                     </span>
                                   </button>

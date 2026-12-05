@@ -642,7 +642,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                   isDark ? 'border-slate-800 bg-slate-950/60' : 'border-slate-200 bg-slate-100'
                 }`}
               >
-                <span className={`text-[11px] uppercase tracking-wider mb-2 ${mutedText}`}>
+                <span className={`text-[0.6875rem] uppercase tracking-wider mb-2 ${mutedText}`}>
                   Preview
                 </span>
                 <div

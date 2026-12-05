@@ -70,7 +70,7 @@ const ConversionStatus: React.FC<ConversionStatusProps> = ({ warnings, isDe, isD
           ? 'Der Code ist trotzdem lauffähig – diese Stellen sind im Code mit „# TODO“ markiert. Ein Klick springt zum Kasten im Struktogramm:'
           : 'The code still runs – these spots are marked with “# TODO” in the code. Click one to jump to its element:'}
       </p>
-      <ul className="space-y-1 max-h-32 overflow-y-auto font-mono text-[11px]">
+      <ul className="space-y-1 max-h-32 overflow-y-auto font-mono text-[0.6875rem]">
         {warnings.slice(0, 50).map((w, i) => (
           <li key={`${w.diagram}-${i}`} className="break-words">
             <button
@@ -153,7 +153,7 @@ const CodePanel: React.FC<CodePanelProps> = ({ code, fileName, isDark, errorLine
         <span>{fileName}</span>
         <span>Python 3 · {lines.length}</span>
       </div>
-      <pre className="flex-1 min-h-0 py-3 text-[15px] leading-[1.65] font-mono overflow-auto select-text">
+      <pre className="flex-1 min-h-0 py-3 text-[0.9375rem] leading-[1.65] font-mono overflow-auto select-text">
         <code className="block min-w-max">
           {lines.map((line, i) => (
             <div
@@ -189,7 +189,7 @@ const CodePanel: React.FC<CodePanelProps> = ({ code, fileName, isDark, errorLine
               <span className="whitespace-pre pr-6">{highlightLine(line, isDark) || ' '}</span>
               {todoLines.has(i + 1) && (
                 <span
-                  className={`sticky right-2 ml-auto self-center shrink-0 rounded px-1.5 text-[11px] font-sans font-semibold select-none ${
+                  className={`sticky right-2 ml-auto self-center shrink-0 rounded px-1.5 text-[0.6875rem] font-sans font-semibold select-none ${
                     isDark ? 'bg-amber-700 text-white' : 'bg-amber-500 text-white'
                   }`}
                 >
@@ -362,7 +362,7 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
               <h2 className="text-sm font-semibold leading-tight">
                 {isDe ? 'In Python-Code umwandeln' : 'Convert to Python Code'}
               </h2>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
                 {isDe
                   ? 'Übersetzt DIN-66261-Struktogramme & Schul-Operatoren 1:1 in einfaches Python'
                   : 'Converts DIN 66261 structograms & operators into clean Python code'}
@@ -386,7 +386,7 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
             isDark ? 'border-slate-800 bg-slate-950/50' : 'border-slate-200 bg-white'
           }`}
         >
-          <div className="flex flex-wrap items-center gap-3 text-[11px]">
+          <div className="flex flex-wrap items-center gap-3 text-[0.6875rem]">
             {hasMultipleDiagrams && (
               <div
                 className={`inline-flex rounded-md border p-0.5 ${
@@ -475,7 +475,7 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
             type="button"
             disabled={!activeDiagram}
             onClick={() => setReporting(true)}
-            className="inline-flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 disabled:opacity-40 cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-[0.6875rem] text-slate-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 disabled:opacity-40 cursor-pointer"
           >
             <Bug className="w-3.5 h-3.5" />
             {isDe ? 'Falsche Übersetzung melden' : 'Report a wrong translation'}

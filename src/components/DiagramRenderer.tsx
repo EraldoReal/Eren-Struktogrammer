@@ -29,6 +29,7 @@ import { structogramCheckMode } from '../store/checkMode';
 import { useEditorStore } from '../store/editorStore';
 import { getTranslations } from '../store/i18n';
 import { HintMarks } from './HintMarks';
+import { placeSymbolBar } from '../utils/placeSymbolBar';
 import { HintBubble } from './HintViews';
 import { SymbolPicker } from './SymbolPicker';
 
@@ -200,10 +201,15 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
   const [autocompleteDismissed, setAutocompleteDismissed] = useState(false);
   const [activeSuggestionIdx, setActiveSuggestionIdx] = useState(0);
   const [lowercaseNotice, setLowercaseNotice] = useState<LowercaseCorrection | null>(null);
-  const [popupPlacement, setPopupPlacement] = useState<{
-    autocompleteAbove: boolean;
-    pickerAbove: boolean;
-  }>({ autocompleteAbove: false, pickerAbove: true });
+  const [autocompleteAbove, setAutocompleteAbove] = useState(false);
+  /** Position of the symbol bar relative to the text field. */
+  const [barOffset, setBarOffset] = useState<{ x: number; y: number } | null>(null);
+  const symbolBarRef = useRef<HTMLDivElement>(null);
+  // panning or zooming while editing changes where there is room
+  const view = useEditorStore((s) => {
+    const p = s.getActiveProject();
+    return `${p.panX}|${p.panY}|${p.zoom}`;
+  });
   const ignoredUppercaseRef = useRef<Set<string>>(sessionIgnoredUppercase);
   const [hasSelection, setHasSelection] = useState(false);
   const initialEditValueRef = useRef<string>('');
@@ -286,6 +292,8 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
   /** Element whose hint badge is hovered (or tapped); 'edit' is the badge of the open text field. */
   const [openHint, setOpenHint] = useState<string | null>(null);
   const hintedNode = openHint ? layout.flatNodes.find((n) => n.id === openHint) : undefined;
+  // a mark that disappears under the pointer (editing starts) never reports "pointer left"
+  useEffect(() => setOpenHint(null), [editTarget]);
 
   // Element that was jumped to from the check list or a TODO line
   const reveal = useEditorStore((s) => (s.reveal?.diagramId === doc.id ? s.reveal : null));
@@ -352,16 +360,29 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
     el.setSelectionRange(pos, pos);
   });
 
-  // Keep SymbolPicker & Autocomplete inside visible canvas viewport (never clipped under top toolbar)
+  // Autocomplete stays inside the visible window; the symbol bar goes where it hides nothing
   useLayoutEffect(() => {
-    if (!editTarget || !textareaRef.current) return;
-    const rect = textareaRef.current.getBoundingClientRect();
+    const field = textareaRef.current;
+    if (!editTarget || !field) {
+      setBarOffset(null);
+      return;
+    }
+    const rect = field.getBoundingClientRect();
     const spaceAbove = rect.top - 116;
     const spaceBelow = window.innerHeight - rect.bottom - 28;
-    const autocompleteAbove = spaceBelow < 220 && spaceAbove > spaceBelow && spaceAbove >= 140;
-    const pickerAbove = autocompleteAbove ? spaceBelow < 42 : spaceAbove >= 42;
-    setPopupPlacement({ autocompleteAbove, pickerAbove });
-  }, [editTarget, editValue, suggestions.length]);
+    setAutocompleteAbove(spaceBelow < 220 && spaceAbove > spaceBelow && spaceAbove >= 140);
+
+    const bar = symbolBarRef.current;
+    const diagram = field.closest('[data-diagram-window]');
+    const canvas = field.closest('[data-canvas]');
+    if (!bar || !diagram || !canvas) return;
+    const spot = placeSymbolBar(rect, diagram.getBoundingClientRect(), canvas.getBoundingClientRect(), {
+      width: bar.offsetWidth,
+      height: bar.offsetHeight,
+    });
+    const next = { x: Math.round(spot.x - rect.left), y: Math.round(spot.y - rect.top) };
+    setBarOffset((old) => (old && old.x === next.x && old.y === next.y ? old : next));
+  }, [editTarget, editValue, suggestions.length, view, doc.x, doc.y, doc.width, layout.width, layout.height]);
 
   // Press Enter on selected node to start inline editing
   useEffect(() => {
@@ -805,10 +826,8 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
   };
 
   const editHeightPx = editTarget ? editTarget.rect.height * zoom : 0;
-  const pickerBelowOffset = !popupPlacement.pickerAbove ? 40 : 0;
-  const autocompleteTopOffset = editTarget ? editHeightPx + 6 + pickerBelowOffset : 0;
-  const pickerBottomOffset = popupPlacement.pickerAbove ? 40 : 0;
-  const autocompleteBottomOffset = editTarget ? editHeightPx + 6 + pickerBottomOffset : 0;
+  const autocompleteTopOffset = editTarget ? editHeightPx + 6 : 0;
+  const autocompleteBottomOffset = editTarget ? editHeightPx + 6 : 0;
 
   return (
     <div className="relative inline-block select-none">
@@ -865,7 +884,7 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
                 fill="#94a3b8"
                 style={{ userSelect: 'none', pointerEvents: 'none' }}
               >
-                {t.placeholders.emptyDiagram}
+                {activeInsertTool ? '' : t.placeholders.emptyDiagram}
               </text>
             </g>
           ) : null
@@ -1021,12 +1040,14 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
         >
           {editTarget.kind !== 'diagramTitle' && (
             <div
+              ref={symbolBarRef}
+              data-symbol-bar
               style={{
                 position: 'absolute',
-                left: 0,
-                ...(popupPlacement.pickerAbove
-                  ? { bottom: editHeightPx + 6 }
-                  : { top: editHeightPx + 6 }),
+                left: barOffset?.x ?? 0,
+                top: barOffset?.y ?? -40,
+                width: 'max-content',
+                visibility: barOffset ? 'visible' : 'hidden',
                 zIndex: 60,
               }}
             >
@@ -1151,7 +1172,7 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
               onPointerEnter={() => setOpenHint('edit')}
               onPointerLeave={() => setOpenHint((id) => (id === 'edit' ? null : id))}
               style={{ position: 'absolute', right: 5, bottom: 4, zIndex: openHint === 'edit' ? 80 : 62, cursor: 'help' }}
-              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-100/95 dark:bg-amber-950/90 border border-amber-400 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-[10px] font-medium shadow-xs"
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-100/95 dark:bg-amber-950/90 border border-amber-400 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-[0.625rem] font-medium shadow-xs"
             >
               <span>⚠</span>
               <span className="max-w-[180px] truncate font-mono">
@@ -1172,7 +1193,7 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
               style={{
                 position: 'absolute',
                 left: 0,
-                ...(popupPlacement.autocompleteAbove
+                ...(autocompleteAbove
                   ? { bottom: autocompleteBottomOffset }
                   : { top: autocompleteTopOffset }),
                 zIndex: 70,
@@ -1229,7 +1250,7 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
                   >
                     <span className="flex items-center gap-2">
                       <span
-                        className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold shrink-0 ${badge.cls}`}
+                        className={`px-1.5 py-0.5 rounded text-[0.625rem] font-mono font-semibold shrink-0 ${badge.cls}`}
                       >
                         {badge.label}
                       </span>
@@ -1237,13 +1258,13 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
                         {item.label}
                       </span>
                       {item.detail && (
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                        <span className="text-[0.6875rem] text-slate-500 dark:text-slate-400 whitespace-nowrap">
                           {item.detail}
                         </span>
                       )}
                     </span>
                     {isActiveItem && (
-                      <span className="text-[10px] font-mono font-semibold text-blue-700 dark:text-blue-300 bg-blue-100/80 dark:bg-blue-900/50 px-1.5 py-0.5 rounded shrink-0">
+                      <span className="text-[0.625rem] font-mono font-semibold text-blue-700 dark:text-blue-300 bg-blue-100/80 dark:bg-blue-900/50 px-1.5 py-0.5 rounded shrink-0">
                         {acceptSuggestionsWithEnter ? 'Tab / ↵' : 'Tab ↹'}
                       </span>
                     )}
@@ -1261,12 +1282,12 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
                 position: 'absolute',
                 left: 0,
                 top:
-                  suggestions.length > 0 && !popupPlacement.autocompleteAbove
+                  suggestions.length > 0 && !autocompleteAbove
                     ? autocompleteTopOffset + Math.min(suggestions.length * 32 + 12, 268)
-                    : editHeightPx + 6 + pickerBelowOffset,
+                    : editHeightPx + 6,
                 zIndex: 65,
               }}
-              className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-slate-800 text-[11px] text-slate-700 dark:text-slate-200 shadow-sm whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-slate-800 text-[0.6875rem] text-slate-700 dark:text-slate-200 shadow-sm whitespace-nowrap"
             >
               <span>
                 <span className="underline decoration-blue-500 decoration-dashed underline-offset-2 font-mono font-semibold">

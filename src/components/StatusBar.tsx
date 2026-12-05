@@ -116,7 +116,7 @@ export const StatusBar: React.FC = () => {
         </div>
 
         {!isDesktop && (
-          <span className="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-[10px] font-medium uppercase tracking-wide">
+          <span className="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-[0.625rem] font-medium uppercase tracking-wide">
             Web
           </span>
         )}

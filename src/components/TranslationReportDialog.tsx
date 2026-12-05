@@ -110,7 +110,7 @@ export const TranslationReportDialog: React.FC<{ report: TranslationReport; onCl
               {/* Honeypot against spam bots: invisible for humans, never filled by them. */}
               <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} className="absolute -left-[9999px] w-px h-px opacity-0" />
 
-              <details className="text-[11px] text-slate-500 dark:text-slate-400">
+              <details className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
                 <summary className="cursor-pointer select-none">
                   {isDe
                     ? `Wird mitgeschickt: ${report.diagrams.length} Struktogramm(e) und der Python-Code`
@@ -120,7 +120,7 @@ export const TranslationReportDialog: React.FC<{ report: TranslationReport; onCl
                 <pre className="mt-1.5 max-h-32 overflow-auto rounded bg-slate-100 dark:bg-slate-800 p-2 font-mono">{report.python}</pre>
               </details>
 
-              <label className="flex items-start gap-2 p-2.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300 cursor-pointer">
+              <label className="flex items-start gap-2 p-2.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-[0.6875rem] leading-relaxed text-slate-600 dark:text-slate-300 cursor-pointer">
                 <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 w-3.5 h-3.5 shrink-0 accent-blue-600 cursor-pointer" />
                 <span>
                   {isDe

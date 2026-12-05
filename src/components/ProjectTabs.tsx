@@ -58,7 +58,7 @@ export const ProjectTabs: React.FC = () => {
                 ? `${project.name} (Doppelklick zum Umbenennen)`
                 : `${project.name} (Double-click to rename)`
             }
-            className={`group flex shrink-0 items-center gap-1.5 h-8 px-3 rounded-lg text-[13px] font-medium cursor-pointer border transition-colors max-w-[220px] ${
+            className={`group flex shrink-0 items-center gap-1.5 h-8 px-3 rounded-lg text-[0.8125rem] font-medium cursor-pointer border transition-colors max-w-[220px] ${
               isActive
                 ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border-slate-200 dark:border-slate-700'
                 : 'text-slate-600 dark:text-slate-400 border-transparent hover:bg-slate-200/70 dark:hover:bg-slate-800'

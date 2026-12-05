@@ -54,7 +54,7 @@ export const ToolbarMenu: React.FC<{
                 setOpen(false);
                 entry.run();
               }}
-              className="flex w-full items-center justify-between gap-6 rounded-lg px-3 py-2 text-left text-[13px] text-slate-800 dark:text-slate-100 enabled:hover:bg-blue-50 dark:enabled:hover:bg-blue-950/60 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="flex w-full items-center justify-between gap-6 rounded-lg px-3 py-2 text-left text-[0.8125rem] text-slate-800 dark:text-slate-100 enabled:hover:bg-blue-50 dark:enabled:hover:bg-blue-950/60 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               <span className={entry.checked ? 'font-semibold text-blue-700 dark:text-blue-300' : ''}>{entry.label}</span>
               {entry.hint && <span className="text-xs text-slate-400">{entry.hint}</span>}

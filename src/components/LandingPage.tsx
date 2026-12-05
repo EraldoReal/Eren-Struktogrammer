@@ -252,7 +252,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <span className="font-semibold text-sm text-slate-900">
               Eren Struktogrammer
             </span>
-            <span className="hidden sm:inline-block px-1.5 py-0.5 rounded text-[11px] font-mono bg-slate-100 text-slate-600 border border-slate-300">
+            <span className="hidden sm:inline-block px-1.5 py-0.5 rounded text-[0.6875rem] font-mono bg-slate-100 text-slate-600 border border-slate-300">
               DIN 66261 · v{__APP_VERSION__}
             </span>
           </div>
@@ -324,7 +324,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </a>
 
             {/* DE | EN Switcher */}
-            <div className="inline-flex items-center rounded-md border border-slate-300 bg-slate-100 p-0.5 text-[11px] font-mono">
+            <div className="inline-flex items-center rounded-md border border-slate-300 bg-slate-100 p-0.5 text-[0.6875rem] font-mono">
               <button
                 type="button"
                 onClick={() => {
@@ -400,7 +400,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         {/* Hero */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-6 bg-white border border-slate-300 rounded-lg p-5 sm:p-7 shadow-xs space-y-5">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-600">
+            <div className="flex flex-wrap items-center gap-2 text-[0.6875rem] font-mono text-slate-600">
               <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-300">
                 {isDe ? 'Nassi-Shneiderman-Editor' : 'Nassi-Shneiderman Editor'}
               </span>
@@ -474,19 +474,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             {/* Compact Spec Table */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-200 text-xs font-mono">
               <div>
-                <div className="text-slate-400 text-[10px]">{isDe ? 'FORMATE' : 'FORMATS'}</div>
+                <div className="text-slate-400 text-[0.625rem]">{isDe ? 'FORMATE' : 'FORMATS'}</div>
                 <div className="text-slate-800 font-medium">.stgp · .stgr · .nsd</div>
               </div>
               <div>
-                <div className="text-slate-400 text-[10px]">EXPORT</div>
+                <div className="text-slate-400 text-[0.625rem]">EXPORT</div>
                 <div className="text-slate-800 font-medium">SVG · PNG · PDF</div>
               </div>
               <div>
-                <div className="text-slate-400 text-[10px]">SHORTCUTS</div>
+                <div className="text-slate-400 text-[0.625rem]">SHORTCUTS</div>
                 <div className="text-slate-800 font-medium">{isDe ? 'Tasten 1–7 · ⌘/Ctrl' : 'Keys 1–7 · ⌘/Ctrl'}</div>
               </div>
               <div>
-                <div className="text-slate-400 text-[10px]">{isDe ? 'LIZENZ' : 'LICENSE'}</div>
+                <div className="text-slate-400 text-[0.625rem]">{isDe ? 'LIZENZ' : 'LICENSE'}</div>
                 <div className="text-slate-800 font-medium">{isDe ? 'Kostenlos · Offline' : 'Free · Offline'}</div>
               </div>
             </div>
@@ -517,7 +517,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   ? 'Alle 7 DIN-66261-Strukturelemente (Tasten 1–7)'
                   : 'All 7 DIN 66261 Control Structures (Keys 1–7)'}
               </h2>
-              <span className="text-[11px] font-mono text-slate-500">1:1 HuS-Standard</span>
+              <span className="text-[0.6875rem] font-mono text-slate-500">1:1 HuS-Standard</span>
             </div>
             <div className="border border-slate-200 rounded-md divide-y divide-slate-200 text-xs">
               {dinElements.map((el) => (
@@ -526,12 +526,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   className="flex items-center justify-between gap-3 px-3 py-2"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <kbd className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[11px] font-semibold text-slate-700 shrink-0">
+                    <kbd className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[0.6875rem] font-semibold text-slate-700 shrink-0">
                       {el.key}
                     </kbd>
                     <span className="font-semibold text-slate-800 truncate">{el.name}</span>
                   </div>
-                  <span className="font-mono text-[11px] text-slate-500 truncate">
+                  <span className="font-mono text-[0.6875rem] text-slate-500 truncate">
                     {el.syntax}
                   </span>
                 </div>
@@ -670,7 +670,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Top Split: Pitch + Interactive Next-Gen Preview */}
           <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
             <div className="lg:col-span-6 space-y-5">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-[11px] font-mono font-semibold tracking-wider uppercase">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-[0.6875rem] font-mono font-semibold tracking-wider uppercase">
                 <Sparkles className="w-3.5 h-3.5 text-blue-400" />
                 <span>
                   {isDe ? 'NEXT-GEN UPDATE · VERSION 2.0 LIVE' : 'NEXT-GEN UPDATE · VERSION 2.0 LIVE'}
@@ -696,19 +696,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="grid grid-cols-3 gap-3 pt-1 max-w-md">
                 <div className="rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-2.5">
                   <div className="text-base sm:text-lg font-extrabold text-white font-mono">6×</div>
-                  <div className="text-[11px] text-slate-400">
+                  <div className="text-[0.6875rem] text-slate-400">
                     {isDe ? 'v2 Smart-Engines' : 'v2 Smart Engines'}
                   </div>
                 </div>
                 <div className="rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-2.5">
                   <div className="text-base sm:text-lg font-extrabold text-blue-400 font-mono">250%</div>
-                  <div className="text-[11px] text-slate-400">
+                  <div className="text-[0.6875rem] text-slate-400">
                     {isDe ? 'Vektor-Zoom' : 'Vector Zoom'}
                   </div>
                 </div>
                 <div className="rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-2.5">
                   <div className="text-base sm:text-lg font-extrabold text-emerald-400 font-mono">100%</div>
-                  <div className="text-[11px] text-slate-400">
+                  <div className="text-[0.6875rem] text-slate-400">
                     {isDe ? 'Lokal & Offline' : 'Local & Offline'}
                   </div>
                 </div>
@@ -753,12 +753,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
                     <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
-                    <span className="ml-2 text-[11px] font-mono text-slate-400">
+                    <span className="ml-2 text-[0.6875rem] font-mono text-slate-400">
                       abo_berechnen(p_monate, p_preis)
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1 bg-slate-950/90 p-0.5 rounded-lg border border-slate-800 text-[11px]">
+                  <div className="flex items-center gap-1 bg-slate-950/90 p-0.5 rounded-lg border border-slate-800 text-[0.6875rem]">
                     <button
                       type="button"
                       onClick={() => setV2DemoTab('intellisense')}
@@ -812,7 +812,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                             Rückgabe: <span className="font-semibold text-blue-700">p_</span>
                             <span className="inline-block w-0.5 h-3.5 bg-blue-600 align-middle animate-pulse" />
                           </span>
-                          <span className="text-[10px] font-sans text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">
+                          <span className="text-[0.625rem] font-sans text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">
                             Ctrl+Space
                           </span>
                         </div>
@@ -823,37 +823,37 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         <div className="w-full sm:w-auto min-w-[270px] rounded-lg border border-slate-700 bg-slate-900 shadow-2xl py-1 text-xs">
                           <div className="flex items-center justify-between gap-3 px-2.5 py-1.5 bg-blue-500/15 ring-1 ring-inset ring-blue-500 text-white">
                             <span className="flex items-center gap-2 font-mono">
-                              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-orange-500/20 text-orange-300 border border-orange-500/40">
+                              <span className="px-1.5 py-0.5 rounded text-[0.625rem] font-semibold bg-orange-500/20 text-orange-300 border border-orange-500/40">
                                 Param
                               </span>
                               <span className="font-semibold">p_monate</span>
                             </span>
-                            <span className="text-[10px] font-mono text-blue-300 bg-blue-500/20 px-1.5 py-0.5 rounded">
+                            <span className="text-[0.625rem] font-mono text-blue-300 bg-blue-500/20 px-1.5 py-0.5 rounded">
                               Tab ↹
                             </span>
                           </div>
                           <div className="flex items-center gap-2 px-2.5 py-1.5 text-slate-300 font-mono">
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-orange-500/20 text-orange-300 border border-orange-500/40">
+                            <span className="px-1.5 py-0.5 rounded text-[0.625rem] font-semibold bg-orange-500/20 text-orange-300 border border-orange-500/40">
                               Param
                             </span>
                             <span>p_preis</span>
                           </div>
                           <div className="flex items-center gap-2 px-2.5 py-1.5 text-slate-300 font-mono">
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                            <span className="px-1.5 py-0.5 rounded text-[0.625rem] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
                               Var
                             </span>
                             <span>kosten</span>
-                            <span className="text-[10px] text-slate-500">Dezimalzahl</span>
+                            <span className="text-[0.625rem] text-slate-500">Dezimalzahl</span>
                           </div>
                           <div className="flex items-center gap-2 px-2.5 py-1.5 text-slate-300 font-mono">
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40">
+                            <span className="px-1.5 py-0.5 rounded text-[0.625rem] font-semibold bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40">
                               Func
                             </span>
                             <span>abo_berechnen()</span>
                           </div>
                         </div>
 
-                        <div className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-blue-500/40 bg-blue-950/70 text-[11px] text-slate-200">
+                        <div className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-blue-500/40 bg-blue-950/70 text-[0.6875rem] text-slate-200">
                           <span className="font-mono">
                             <span className="underline decoration-blue-400 decoration-dashed font-semibold">
                               kosten
@@ -883,14 +883,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                           </span>
                           <span
                             title="Unbekannte Variable: monatspreiss"
-                            className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500 text-white font-sans font-bold text-[11px] shrink-0"
+                            className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500 text-white font-sans font-bold text-[0.6875rem] shrink-0"
                           >
                             !
                           </span>
                         </div>
                         <div className="px-3 py-2 flex items-center justify-between gap-2 border-2 border-blue-500">
                           <span>Rückgabe: koosten</span>
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-100 border border-amber-400 text-amber-900 text-[10px] font-semibold">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-100 border border-amber-400 text-amber-900 text-[0.625rem] font-semibold">
                             ⚠ koosten
                           </span>
                         </div>
@@ -918,7 +918,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                           </span>
                         </div>
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[0.6875rem]">
                         <div className="rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-2 flex items-center justify-between text-slate-400">
                           <span>Suggestions</span>
                           <Lock className="w-3.5 h-3.5 text-red-400" />
@@ -1044,7 +1044,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className={`inline-block px-2 py-0.5 rounded border text-[10px] font-mono font-semibold ${feat.badgeCls}`}
+                      className={`inline-block px-2 py-0.5 rounded border text-[0.625rem] font-mono font-semibold ${feat.badgeCls}`}
                     >
                       {feat.badge}
                     </span>
@@ -1133,7 +1133,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 {isDe ? (
                   <>
                     Mit <strong>Strukto Online / Eren Struktogrammer</strong> fügst du über die
-                    Tasten <kbd className="px-1 py-0.5 bg-slate-100 border border-slate-300 rounded font-mono text-[11px]">1</kbd>–<kbd className="px-1 py-0.5 bg-slate-100 border border-slate-300 rounded font-mono text-[11px]">7</kbd> Sequenzen,
+                    Tasten <kbd className="px-1 py-0.5 bg-slate-100 border border-slate-300 rounded font-mono text-[0.6875rem]">1</kbd>–<kbd className="px-1 py-0.5 bg-slate-100 border border-slate-300 rounded font-mono text-[0.6875rem]">7</kbd> Sequenzen,
                     Unterprogramme, Verzweigungen und Schleifen per Einfügebalken ein, kopierst
                     offizielle Abitur-Operatoren aus der Seitenleiste und exportierst dein Ergebnis
                     mit einem Klick als <strong>SVG</strong>, <strong>PNG</strong> oder <strong>PDF</strong>.
@@ -1141,7 +1141,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 ) : (
                   <>
                     With <strong>Eren Struktogrammer</strong>, press keys{' '}
-                    <kbd className="px-1 py-0.5 bg-slate-100 border border-slate-300 rounded font-mono text-[11px]">1</kbd>–<kbd className="px-1 py-0.5 bg-slate-100 border border-slate-300 rounded font-mono text-[11px]">7</kbd>{' '}
+                    <kbd className="px-1 py-0.5 bg-slate-100 border border-slate-300 rounded font-mono text-[0.6875rem]">1</kbd>–<kbd className="px-1 py-0.5 bg-slate-100 border border-slate-300 rounded font-mono text-[0.6875rem]">7</kbd>{' '}
                     to insert sequences, subroutines, branches, and loops via crisp insertion bars,
                     reuse custom operator templates, and export directly to <strong>SVG</strong>,{' '}
                     <strong>PNG</strong>, or <strong>PDF</strong>.
@@ -1158,7 +1158,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <h2 className="text-base font-bold text-slate-900">
               {isDe ? 'Changelog & Versionshistorie' : 'Changelog & Release History'}
             </h2>
-            <span className="text-[11px] font-mono text-slate-500">
+            <span className="text-[0.6875rem] font-mono text-slate-500">
               {isDe ? `Aktuell: v${__APP_VERSION__}` : `Latest: v${__APP_VERSION__}`}
             </span>
           </div>
@@ -1173,7 +1173,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <span className="px-2 py-0.5 rounded text-xs font-mono font-semibold bg-blue-50 text-blue-700 border border-blue-200">
                     v{rel.version}
                   </span>
-                  <span className="text-[11px] font-mono text-slate-500">{rel.date}</span>
+                  <span className="text-[0.6875rem] font-mono text-slate-500">{rel.date}</span>
                 </div>
                 <h3 className="text-xs sm:text-sm font-semibold text-slate-900">
                   {isDe ? rel.titleDe : rel.titleEn}
@@ -1254,7 +1254,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <h3 className="text-sm sm:text-base font-bold text-blue-600">
                     Eren Struktogrammer
                   </h3>
-                  <span className="shrink-0 px-2 py-0.5 text-[11px] font-mono font-medium rounded bg-slate-100 text-slate-600 border border-slate-200">
+                  <span className="shrink-0 px-2 py-0.5 text-[0.6875rem] font-mono font-medium rounded bg-slate-100 text-slate-600 border border-slate-200">
                     DIN 66261
                   </span>
                 </div>
@@ -1281,7 +1281,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
                     {isDe ? 'ERM-Editor' : 'ERM Editor'}
                   </h3>
-                  <span className="shrink-0 px-2 py-0.5 text-[11px] font-mono font-medium rounded bg-blue-50 text-blue-700 border border-blue-200">
+                  <span className="shrink-0 px-2 py-0.5 text-[0.6875rem] font-mono font-medium rounded bg-blue-50 text-blue-700 border border-blue-200">
                     Chen &amp; Min-Max
                   </span>
                 </div>
@@ -1308,7 +1308,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
                     SQL-Trainer
                   </h3>
-                  <span className="shrink-0 px-2 py-0.5 text-[11px] font-mono font-medium rounded bg-slate-100 text-slate-600 border border-slate-200">
+                  <span className="shrink-0 px-2 py-0.5 text-[0.6875rem] font-mono font-medium rounded bg-slate-100 text-slate-600 border border-slate-200">
                     SQLite Sandbox
                   </span>
                 </div>
@@ -1332,7 +1332,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           className="bg-white border border-amber-300 rounded-lg p-5 sm:p-6 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4"
         >
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-[11px] font-mono font-semibold">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-[0.6875rem] font-mono font-semibold">
               <Lock className="w-3.5 h-3.5" />
               <span>
                 {isDe

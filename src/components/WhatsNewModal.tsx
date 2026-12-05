@@ -44,10 +44,10 @@ export const WhatsNewModal: React.FC<{
           {releases.map((r) => (
             <section key={r.version} className="space-y-2">
               <h3 className="text-sm font-semibold">
-                <span className="mr-2 rounded bg-blue-600 px-1.5 py-0.5 text-[11px] text-white">v{r.version}</span>
+                <span className="mr-2 rounded bg-blue-600 px-1.5 py-0.5 text-[0.6875rem] text-white">v{r.version}</span>
                 {isDe ? r.titleDe : r.titleEn}
               </h3>
-              <ul className="list-disc space-y-1.5 pl-5 text-[13px] leading-relaxed text-slate-700 dark:text-slate-300">
+              <ul className="list-disc space-y-1.5 pl-5 text-[0.8125rem] leading-relaxed text-slate-700 dark:text-slate-300">
                 {(isDe ? r.changesDe : r.changesEn).map((change) => (
                   <li key={change}>{change}</li>
                 ))}

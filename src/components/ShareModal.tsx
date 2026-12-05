@@ -168,7 +168,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ mode, onClose }) => {
                       )}
                     </button>
                   </div>
-                  <div className="flex items-center gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-400">
+                  <div className="flex items-center gap-1.5 text-[0.6875rem] text-emerald-700 dark:text-emerald-400">
                     <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                     <span>
                       {isDe

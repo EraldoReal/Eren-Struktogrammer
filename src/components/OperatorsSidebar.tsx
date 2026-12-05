@@ -152,7 +152,7 @@ export const OperatorsSidebar: React.FC<OperatorsSidebarProps> = ({ isOpen, onCl
       <div className="flex h-11 shrink-0 items-center justify-between gap-2 px-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
         <div className="flex items-center gap-1.5 min-w-0">
           <BookOpen className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-          <h2 className="text-[13px] font-semibold text-slate-800 dark:text-slate-100 truncate">
+          <h2 className="text-[0.8125rem] font-semibold text-slate-800 dark:text-slate-100 truncate">
             {isDe ? 'Operatoren (BW v2.2)' : 'Operators (BW v2.2)'}
           </h2>
         </div>
@@ -161,7 +161,7 @@ export const OperatorsSidebar: React.FC<OperatorsSidebarProps> = ({ isOpen, onCl
             type="button"
             onClick={() => setIsAdding((v) => !v)}
             title={isDe ? 'Eigenen Operator hinzufügen' : 'Add custom operator'}
-            className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-medium transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[0.6875rem] font-medium transition-colors cursor-pointer ${
               isAdding
                 ? 'bg-blue-600 text-white'
                 : 'bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60'
@@ -214,13 +214,13 @@ export const OperatorsSidebar: React.FC<OperatorsSidebarProps> = ({ isOpen, onCl
             <button
               type="button"
               onClick={() => setIsAdding(false)}
-              className="px-2 py-1 text-[11px] rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="px-2 py-1 text-[0.6875rem] rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
             >
               {isDe ? 'Abbrechen' : 'Cancel'}
             </button>
             <button
               type="submit"
-              className="px-2.5 py-1 text-[11px] font-medium rounded bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
+              className="px-2.5 py-1 text-[0.6875rem] font-medium rounded bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
             >
               {isDe ? 'Speichern' : 'Save'}
             </button>
@@ -250,7 +250,7 @@ export const OperatorsSidebar: React.FC<OperatorsSidebarProps> = ({ isOpen, onCl
           )}
         </div>
 
-        <div className="flex items-center gap-1 text-[10px] font-medium">
+        <div className="flex items-center gap-1 text-[0.625rem] font-medium">
           {(
             [
               { id: 'all', label: isDe ? 'Alle' : 'All' },
@@ -279,7 +279,7 @@ export const OperatorsSidebar: React.FC<OperatorsSidebarProps> = ({ isOpen, onCl
         {/* Custom Operators Section */}
         {filteredCustom.length > 0 && (
           <div className="space-y-1">
-            <h3 className="text-[10px] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400 px-0.5">
+            <h3 className="text-[0.625rem] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400 px-0.5">
               {isDe ? 'Eigene Operatoren' : 'Custom Operators'}
             </h3>
             {filteredCustom.map((op) => {
@@ -291,7 +291,7 @@ export const OperatorsSidebar: React.FC<OperatorsSidebarProps> = ({ isOpen, onCl
                   className="rounded border border-blue-200 dark:border-blue-900/60 bg-blue-50/40 dark:bg-blue-950/20 px-2 py-1 space-y-1"
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-[11px] font-medium text-slate-800 dark:text-slate-100 truncate">
+                    <span className="text-[0.6875rem] font-medium text-slate-800 dark:text-slate-100 truncate">
                       {op.title}
                     </span>
                     <div className="flex items-center gap-0.5 shrink-0">
@@ -324,7 +324,7 @@ export const OperatorsSidebar: React.FC<OperatorsSidebarProps> = ({ isOpen, onCl
                     <code
                       onClick={() => handleCopy(key, op.syntax)}
                       title={isDe ? 'Klicken zum Kopieren' : 'Click to copy'}
-                      className="flex-1 text-[11px] font-mono text-slate-800 dark:text-slate-100 truncate cursor-pointer"
+                      className="flex-1 text-[0.6875rem] font-mono text-slate-800 dark:text-slate-100 truncate cursor-pointer"
                     >
                       {op.syntax}
                     </code>
@@ -353,7 +353,7 @@ export const OperatorsSidebar: React.FC<OperatorsSidebarProps> = ({ isOpen, onCl
                   </div>
 
                   {infoOpen && op.description && (
-                    <p className="pt-0.5 text-[10px] text-slate-600 dark:text-slate-300 border-t border-blue-200/60 dark:border-blue-900/40">
+                    <p className="pt-0.5 text-[0.625rem] text-slate-600 dark:text-slate-300 border-t border-blue-200/60 dark:border-blue-900/40">
                       {op.description}
                     </p>
                   )}
@@ -373,7 +373,7 @@ export const OperatorsSidebar: React.FC<OperatorsSidebarProps> = ({ isOpen, onCl
             <button
               type="button"
               onClick={() => setIsAdding(true)}
-              className="px-2.5 py-1 rounded bg-blue-600 text-white text-[11px] font-medium hover:bg-blue-700 cursor-pointer"
+              className="px-2.5 py-1 rounded bg-blue-600 text-white text-[0.6875rem] font-medium hover:bg-blue-700 cursor-pointer"
             >
               + {isDe ? 'Ersten Operator anlegen' : 'Create first operator'}
             </button>
@@ -387,7 +387,7 @@ export const OperatorsSidebar: React.FC<OperatorsSidebarProps> = ({ isOpen, onCl
 
           return (
             <div key={cat.id} className="space-y-1">
-              <h3 className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-0.5">
+              <h3 className="text-[0.625rem] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-0.5">
                 {cat.label}
               </h3>
 
@@ -401,7 +401,7 @@ export const OperatorsSidebar: React.FC<OperatorsSidebarProps> = ({ isOpen, onCl
                     className="rounded border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 px-2 py-1 space-y-1"
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-[11px] font-medium text-slate-700 dark:text-slate-200 truncate">
+                      <span className="text-[0.6875rem] font-medium text-slate-700 dark:text-slate-200 truncate">
                         {op.title}
                       </span>
                       <button
@@ -422,7 +422,7 @@ export const OperatorsSidebar: React.FC<OperatorsSidebarProps> = ({ isOpen, onCl
                       <code
                         onClick={() => handleCopy(syntaxKey, op.syntax)}
                         title={isDe ? 'Klicken zum Kopieren' : 'Click to copy'}
-                        className="flex-1 text-[11px] font-mono text-slate-800 dark:text-slate-100 truncate cursor-pointer"
+                        className="flex-1 text-[0.6875rem] font-mono text-slate-800 dark:text-slate-100 truncate cursor-pointer"
                       >
                         {op.syntax}
                       </code>
@@ -451,7 +451,7 @@ export const OperatorsSidebar: React.FC<OperatorsSidebarProps> = ({ isOpen, onCl
                     </div>
 
                     {infoOpen && (
-                      <div className="pt-0.5 text-[10px] text-slate-600 dark:text-slate-300 space-y-0.5 border-t border-slate-200/70 dark:border-slate-800/70">
+                      <div className="pt-0.5 text-[0.625rem] text-slate-600 dark:text-slate-300 space-y-0.5 border-t border-slate-200/70 dark:border-slate-800/70">
                         <p className="leading-snug">{op.description}</p>
                         <p className="font-mono text-slate-500 dark:text-slate-400 break-all">
                           Bsp: {op.example}

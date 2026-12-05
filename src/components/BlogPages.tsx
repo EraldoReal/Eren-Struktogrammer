@@ -438,7 +438,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({
                     }}
                     className="p-3.5 rounded-md border border-slate-200 hover:border-blue-400 bg-slate-50/60 hover:bg-white transition-all space-y-1"
                   >
-                    <div className="text-[11px] font-medium text-blue-600">
+                    <div className="text-[0.6875rem] font-medium text-blue-600">
                       {isDe ? rel.categoryDe : rel.categoryEn}
                     </div>
                     <div className="text-xs sm:text-sm font-semibold text-slate-900 leading-snug">

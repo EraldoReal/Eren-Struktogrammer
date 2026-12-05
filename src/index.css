@@ -29,7 +29,7 @@
     border-radius: 6px;
     background: #0f172a;
     color: #fff;
-    font-size: 11px;
+    font-size: 0.6875rem;
     font-weight: 500;
     white-space: nowrap;
     pointer-events: none;
@@ -43,7 +43,7 @@
     transition: opacity 0.15s ease-out 0.3s;
   }
   .tip-end::after { left: auto; right: 0; transform: none; }
-  @container (min-width: 1810px) {
+  @container (min-width: 113.125rem) {
     .tip-narrow::after { display: none; }
   }
 }

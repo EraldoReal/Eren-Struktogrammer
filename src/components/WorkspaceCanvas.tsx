@@ -202,6 +202,7 @@ export const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
   return (
     <div
       ref={containerRef}
+      data-canvas
       onPointerDown={handlePointerDown}
       onContextMenu={handleContextMenu}
       className={`relative w-full h-full overflow-hidden touch-none bg-slate-200 dark:bg-slate-950 select-none ${cursorClass}`}
