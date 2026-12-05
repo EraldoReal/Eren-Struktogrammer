@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { DiagramNode, StruktogrammDocument } from '../model/types';
 import { checkNodeVariables, collectDiagramWarnings } from './variableCheck';
+import { createNode } from '../model/defaults';
 
 const seq = (id: string, text: string): DiagramNode => ({ id, type: 'sequence', text });
 const makeDoc = (
@@ -104,5 +105,23 @@ describe('variableCheck', () => {
     const w = checkNodeVariables(d, 'b', 'sequence', 'Ausgabe: preis + mwst', [d]);
     expect(w?.unknownNames).toEqual(['mwst']);
     expect(w?.message).toBe('Unbekannte Variable: mwst');
+  });
+});
+
+describe('freshly inserted boxes', () => {
+  const settings = { defaultSwitchCases: 2 };
+  const types = ['sequence', 'subroutine', 'if', 'switch', 'while', 'doWhile', 'for'] as const;
+
+  it.each(types)('reports nothing for an untouched %s box', (type) => {
+    const doc = makeDoc('neu', [createNode(type, settings)]);
+    expect(collectDiagramWarnings(doc, [doc]).size).toBe(0);
+  });
+
+  it('still checks real variables with similar names', () => {
+    const doc = makeDoc('echt', [
+      { ...createNode('switch', settings), text: 'auswahl' } as DiagramNode,
+      { ...createNode('for', settings), text: 'Für i = 1 bis m' } as DiagramNode,
+    ]);
+    expect([...collectDiagramWarnings(doc, [doc]).values()].flatMap((w) => w.unknownNames)).toEqual(['auswahl', 'm']);
   });
 });

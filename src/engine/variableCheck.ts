@@ -265,6 +265,12 @@ function collectUnknownsInExpression(
   }
 }
 
+/** Texts of freshly inserted boxes (see model/defaults.ts); nothing to report until they are edited. */
+const UNCHANGED_PLACEHOLDERS: Partial<Record<DiagramNode['type'], string>> = {
+  switch: 'Auswahl',
+  for: 'Für i = 1 bis n',
+};
+
 export function findUnknownVariablesInText(
   text: string,
   nodeType: DiagramNode['type'],
@@ -281,6 +287,7 @@ export function findUnknownVariablesInText(
     const line = rawLine.trim();
     if (!line) continue;
     if (TEMPLATE_SNIPPETS.has(line.toLowerCase())) continue;
+    if (UNCHANGED_PLACEHOLDERS[nodeType] === line) continue;
 
     // 1. For-loop headers: extract defined loop variable, check bounds expressions
     if (nodeType === 'for') {
