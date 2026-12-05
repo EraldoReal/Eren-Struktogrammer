@@ -207,7 +207,7 @@ export function extractVariablesFromNode(node: DiagramNode): ScopedVariable[] {
 
   if (node.type === 'for') {
     const forMatch = text.match(
-      /^(?:z[äa]hle\s+|f[üu]r\s+|for\s+)?([A-Za-zäöüÄÖÜß_][A-Za-zäöüÄÖÜß0-9_]*)\s*(?:=|←|:=|\bvon\b)/i,
+      /^(?:z[äa]hle\s+|f[üu]r\s+|for\s*\(\s*(?:int\s+)?|for\s+)?([A-Za-zäöüÄÖÜß_][A-Za-zäöüÄÖÜß0-9_]*)\s*(?:=|←|:=|\bvon\b)/i,
     );
     if (forMatch && isValidIdent(forMatch[1])) {
       out.push({ name: forMatch[1], source: 'forLoop' });

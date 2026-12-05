@@ -1,0 +1,88 @@
+import React, { useMemo } from 'react';
+import { CheckCircle2, ListChecks, X } from 'lucide-react';
+import { collectProjectHints } from '../engine/structogramCheck.ts';
+import { useEditorStore } from '../store/editorStore.ts';
+
+export interface StructogramCheckSidebarProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+/** "Struktogramm prüfen": all hints of the project as a list; a click jumps to the element. */
+export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = ({ isOpen, onClose }) => {
+  const diagrams = useEditorStore((s) => s.getActiveProject().diagrams);
+  const selectedNodeId = useEditorStore((s) => s.selectedNodeId);
+  const revealNode = useEditorStore((s) => s.revealNode);
+
+  const entries = useMemo(() => (isOpen ? collectProjectHints(diagrams) : []), [isOpen, diagrams]);
+  if (!isOpen) return null;
+
+  const count = entries.reduce((sum, e) => sum + e.hints.length, 0);
+
+  return (
+    <aside
+      aria-label="Struktogramm prüfen"
+      className="no-print relative shrink-0 h-full w-[300px] order-1 flex flex-col border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 z-30"
+    >
+      <div className="flex items-center justify-between px-2.5 py-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <ListChecks className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+          <h2 className="text-xs font-semibold truncate">Struktogramm prüfen</h2>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Schließen"
+          className="p-0.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 dark:hover:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+        >
+          <X className="w-3.5 h-3.5" />
+        </button>
+      </div>
+
+      <div className="flex-1 min-h-0 overflow-y-auto p-2.5 space-y-2 text-xs" aria-live="polite">
+        {count === 0 ? (
+          <div className="flex gap-2 rounded-md border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <span>Keine Hinweise gefunden.</span>
+          </div>
+        ) : (
+          <>
+            <p className="font-semibold">
+              {count} {count === 1 ? 'Hinweis' : 'Hinweise'}
+            </p>
+            <ul className="space-y-1.5">
+              {entries.map((entry) => (
+                <li key={`${entry.diagramId}-${entry.nodeId}`}>
+                  <button
+                    type="button"
+                    data-check-entry={entry.nodeId}
+                    onClick={() => revealNode(entry.diagramId, entry.nodeId)}
+                    className={`w-full text-left rounded-md border px-2.5 py-2 space-y-1 cursor-pointer transition-colors hover:border-amber-500 ${
+                      selectedNodeId === entry.nodeId
+                        ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/40'
+                        : 'border-slate-200 dark:border-slate-700'
+                    }`}
+                  >
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      {entry.diagramName} · <span className="font-mono">{entry.nodeText.replace(/\s+/g, ' ')}</span>
+                    </div>
+                    {entry.hints.map((h) => (
+                      <div key={h.message} className="flex gap-1.5 leading-snug">
+                        <span aria-hidden="true" className="text-amber-600 dark:text-amber-400">⚠</span>
+                        <span className="break-words min-w-0">{h.message}</span>
+                      </div>
+                    ))}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+
+      <p className="px-2.5 py-2 border-t border-slate-200 dark:border-slate-800 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+        Geprüft werden Variablen, Zahlen und Datentypen. Ob die Aufgabe richtig gelöst ist, kann die Prüfung nicht erkennen.
+      </p>
+    </aside>
+  );
+};

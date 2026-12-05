@@ -30,8 +30,27 @@ export const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const worldRef = useRef<HTMLDivElement | null>(null);
 
+  const reveal = useEditorStore((s) => s.reveal);
   const [spacePressed, setSpacePressed] = useState(false);
   const [isPanning, setIsPanning] = useState(false);
+
+  // Scroll to a revealed element (measured in the DOM, so window chrome and zoom need no maths)
+  useEffect(() => {
+    if (!reveal) return;
+    const timer = window.setTimeout(() => {
+      const container = containerRef.current;
+      const node = container?.querySelector(`[data-node-id="${CSS.escape(reveal.nodeId)}"]`);
+      if (!container || !node) return;
+      const view = container.getBoundingClientRect();
+      const box = node.getBoundingClientRect();
+      const left = box.width > view.width - 48 ? view.left + 24 : view.left + (view.width - box.width) / 2;
+      const top = view.top + Math.max(24, (view.height - Math.min(box.height, view.height)) * 0.35);
+      const state = useEditorStore.getState();
+      const proj = state.getActiveProject();
+      setPan(proj.panX + left - box.left, proj.panY + top - box.top);
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [reveal?.seq, setPan]);
 
   // Track Space key for Space+drag panning
   useEffect(() => {

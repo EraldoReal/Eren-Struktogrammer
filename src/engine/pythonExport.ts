@@ -41,11 +41,23 @@ export interface PythonExportWarning {
   kind: 'statement' | 'condition' | 'loop' | 'switch' | 'flow';
   /** The original structogram text. */
   text: string;
+  /** Element that caused the warning, so the UI can jump to it. */
+  diagramId?: string;
+  nodeId?: string;
+}
+
+/** A line of the generated code that carries a "# TODO". */
+export interface PythonTodoLine {
+  /** 1-based line number in `code`. */
+  line: number;
+  diagramId: string;
+  nodeId: string;
 }
 
 export interface PythonExportResult {
   code: string;
   warnings: PythonExportWarning[];
+  todos?: PythonTodoLine[];
 }
 
 // ---------------------------------------------------------------------------
@@ -142,7 +154,7 @@ function mapOutsideStrings(text: string, fn: (chunk: string) => string): string 
 }
 
 /** Splits at top-level occurrences of `sep` (outside strings and brackets). */
-function splitTopLevel(text: string, sep: string): string[] {
+export function splitTopLevel(text: string, sep: string): string[] {
   const parts: string[] = [];
   let depth = 0;
   let current = '';
@@ -224,6 +236,8 @@ interface ParsedType {
 
 interface Ctx {
   diagram: string;
+  diagramId: string;
+  nodeId: string; // element that is being converted right now
   lang: 'de' | 'en';
   types: Map<string, BaseType>;
   declaredInt: Set<string>; // variables / arrays explicitly declared as "Ganzzahl"
@@ -247,6 +261,8 @@ function newCtx(
 ): Ctx {
   return {
     diagram,
+    diagramId: '',
+    nodeId: '',
     lang,
     types: new Map(),
     declaredInt: new Set(),
@@ -263,11 +279,31 @@ function newCtx(
 }
 
 function warn(ctx: Ctx, kind: PythonExportWarning['kind'], text: string): void {
-  ctx.warnings.push({ diagram: ctx.diagram, kind, text });
+  const origin = ctx.nodeId ? { diagramId: ctx.diagramId, nodeId: ctx.nodeId } : {};
+  ctx.warnings.push({ diagram: ctx.diagram, kind, text, ...origin });
 }
 
+// Invisible marker behind each TODO that remembers the element; removed from the final code.
+// (Structogram texts cannot contain it: cleanText strips control characters.)
+const TODO_MARK = /\u0003([^\u0003\u0004]*)\u0004([^\u0003\u0004]*)\u0003/g;
+
 const TODO = (ctx: Ctx, text: string): string =>
-  `# TODO${ctx.lang === 'de' ? ' (nicht übersetzt)' : ' (not translated)'}: ${text.replace(/\s+/g, ' ').trim()}`;
+  `# TODO${ctx.lang === 'de' ? ' (nicht übersetzt)' : ' (not translated)'}: ${text.replace(/\s+/g, ' ').trim()}` +
+  (ctx.nodeId ? `\u0003${ctx.diagramId}\u0004${ctx.nodeId}\u0003` : '');
+
+function takeTodoMarks(marked: string): { code: string; todos: PythonTodoLine[] } {
+  const todos: PythonTodoLine[] = [];
+  const code = marked
+    .split('\n')
+    .map((line, index) =>
+      line.replace(TODO_MARK, (_all, diagramId: string, nodeId: string) => {
+        todos.push({ line: index + 1, diagramId, nodeId });
+        return '';
+      }),
+    )
+    .join('\n');
+  return { code, todos };
+}
 
 // ---------------------------------------------------------------------------
 // Expression translation
@@ -1097,7 +1133,7 @@ function assignLines(target: string, value: string, ctx: Ctx, op = '='): string[
 const COMPOUND_OPS = ['//=', '**=', '+=', '-=', '*=', '/=', '%='];
 
 /** Finds the top-level assignment operator. */
-function findAssignment(text: string): { lhs: string; op: string; rhs: string } | null {
+export function findAssignment(text: string): { lhs: string; op: string; rhs: string } | null {
   let depth = 0;
   let i = 0;
   while (i < text.length) {
@@ -1521,7 +1557,7 @@ export function translateSequenceLine(rawLine: string): string[] {
   const ctx = newCtx('', 'de');
   const line = cleanText(rawLine);
   ctx.texts.push(line);
-  return emitStatements(line, ctx, false);
+  return emitStatements(line, ctx, false); // no element, therefore no TODO markers
 }
 
 // ---------------------------------------------------------------------------
@@ -2018,6 +2054,14 @@ function emitSwitch(node: Extract<DiagramNode, { type: 'switch' }>, ctx: Ctx, op
 }
 
 function emitNode(node: DiagramNode, ctx: Ctx, opts: Required<PythonExportOptions>): string[] {
+  const outer = ctx.nodeId;
+  ctx.nodeId = node.id;
+  const lines = emitElement(node, ctx, opts);
+  ctx.nodeId = outer;
+  return lines;
+}
+
+function emitElement(node: DiagramNode, ctx: Ctx, opts: Required<PythonExportOptions>): string[] {
   switch (node.type) {
     case 'sequence':
       return emitStatements(node.text, ctx, false);
@@ -2220,6 +2264,7 @@ function convertOne(
   const options = resolveOptions(userOptions, needsFunction || isHelper);
   const params = parseDiagramParameters(doc);
   const ctx = newCtx(doc.name || 'Struktogramm', options.lang, funcs, imports);
+  ctx.diagramId = doc.id;
 
   collectTexts(doc.nodes, ctx.texts);
   for (const p of params) {
@@ -2296,7 +2341,7 @@ export function convertDiagramToPythonDetailed(
   const funcs = buildFunctionTable([doc]);
   const imports = new Set<string>();
   const out = convertOne(doc, userOptions, funcs, imports, false);
-  return { code: [...importBlock(imports), ...out.lines].join('\n'), warnings: out.warnings };
+  return { ...takeTodoMarks([...importBlock(imports), ...out.lines].join('\n')), warnings: out.warnings };
 }
 
 export function convertDiagramToPython(doc: StruktogrammDocument, userOptions: PythonExportOptions = {}): string {
@@ -2329,7 +2374,7 @@ export function convertProjectToPythonDetailed(
   warnings.push(...main.warnings);
   blocks.push(main.lines.join('\n'));
 
-  return { code: [...importBlock(imports), blocks.join('\n\n\n')].join('\n'), warnings };
+  return { ...takeTodoMarks([...importBlock(imports), blocks.join('\n\n\n')].join('\n')), warnings };
 }
 
 export function convertProjectToPython(

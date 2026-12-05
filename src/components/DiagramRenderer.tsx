@@ -21,12 +21,13 @@ import {
   extractVariablesFromNode,
 } from '../engine/variableContext';
 import {
-  checkNodeVariables,
-  collectDiagramWarnings,
-  type NodeVariableWarning,
-} from '../engine/variableCheck';
+  checkNodeHints,
+  collectDiagramHints,
+  type StructogramHint,
+} from '../engine/structogramCheck';
 import { useEditorStore } from '../store/editorStore';
 import { getTranslations } from '../store/i18n';
+import { HintBubble } from './HintViews';
 import { SymbolPicker } from './SymbolPicker';
 
 /**
@@ -259,14 +260,14 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
     language,
   ]);
 
-  const nodeWarnings = useMemo(() => {
+  const nodeHints = useMemo(() => {
     if (examMode || !enableVariableCheck || language !== 'de') {
-      return new Map<string, NodeVariableWarning>();
+      return new Map<string, StructogramHint[]>();
     }
-    return collectDiagramWarnings(doc, projectDiagrams);
+    return collectDiagramHints(doc, projectDiagrams);
   }, [examMode, enableVariableCheck, language, doc, projectDiagrams]);
 
-  const liveEditWarning = useMemo(() => {
+  const liveEditHints = useMemo(() => {
     if (
       examMode ||
       !enableVariableCheck ||
@@ -275,10 +276,37 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
       editTarget.kind !== 'nodeText' ||
       !editingNodeType
     ) {
-      return null;
+      return [];
     }
-    return checkNodeVariables(doc, editTarget.nodeId, editingNodeType, editValue, projectDiagrams);
+    return checkNodeHints(doc, editTarget.nodeId, editingNodeType, editValue, projectDiagrams);
   }, [examMode, enableVariableCheck, language, editTarget, editingNodeType, doc, editValue, projectDiagrams]);
+
+  /** Element whose hint badge is hovered (or tapped); 'edit' is the badge of the open text field. */
+  const [openHint, setOpenHint] = useState<string | null>(null);
+  const hintedNode = openHint ? layout.flatNodes.find((n) => n.id === openHint) : undefined;
+
+  // Element that was jumped to from the check list or a TODO line
+  const reveal = useEditorStore((s) => (s.reveal?.diagramId === doc.id ? s.reveal : null));
+  const clearReveal = useEditorStore((s) => s.clearReveal);
+  const revealedNode = reveal ? layout.flatNodes.find((n) => n.id === reveal.nodeId) : undefined;
+  const revealedHints = useMemo(() => {
+    if (!reveal || examMode || language !== 'de') return [];
+    return collectDiagramHints(doc, projectDiagrams).get(reveal.nodeId) ?? [];
+  }, [reveal, examMode, language, doc, projectDiagrams]);
+
+  useEffect(() => {
+    if (!reveal) return;
+    const dismiss = (e: Event) => {
+      if (e instanceof KeyboardEvent && e.key !== 'Escape') return;
+      clearReveal();
+    };
+    window.addEventListener('pointerdown', dismiss, true);
+    window.addEventListener('keydown', dismiss, true);
+    return () => {
+      window.removeEventListener('pointerdown', dismiss, true);
+      window.removeEventListener('keydown', dismiss, true);
+    };
+  }, [reveal?.seq, clearReveal]);
 
   // Sync external editingNodeId (e.g. from context menu "Edit Text" or Enter key)
   useEffect(() => {
@@ -556,7 +584,7 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
   const renderNode = (ln: LayoutNode): React.ReactNode => {
     const isSelected = selectedDiagramId === doc.id && selectedNodeId === ln.id;
     const isHovered = !activeInsertTool && hoveredNodeId === ln.id;
-    const warn = nodeWarnings.get(ln.id);
+    const hints = nodeHints.get(ln.id);
     const { style } = ln;
 
     return (
@@ -762,12 +790,15 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
             pointerEvents="none"
           />
         )}
-        {warn && !(editTarget?.kind === 'nodeText' && editTarget.nodeId === ln.id) && (
+        {hints && !(editTarget?.kind === 'nodeText' && editTarget.nodeId === ln.id) && (
           <g
+            data-hint-badge={ln.id}
+            aria-label={hints.map((h) => h.message).join(' ')}
             transform={`translate(${Math.max(ln.x + 4, ln.x + ln.width - 18)}, ${ln.y + 4})`}
             style={{ cursor: 'help' }}
+            onPointerEnter={() => setOpenHint(ln.id)}
+            onPointerLeave={() => setOpenHint((id) => (id === ln.id ? null : id))}
           >
-            <title>{warn.message}</title>
             <circle cx={7} cy={7} r={7} fill="#f59e0b" />
             <text
               x={7}
@@ -949,6 +980,44 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
           })}
       </svg>
 
+      {hintedNode && nodeHints.has(hintedNode.id) && (
+        <div
+          className="pointer-events-none absolute z-[75]"
+          style={{
+            right: Math.max(0, (layout.width - hintedNode.x - hintedNode.width) * zoom),
+            top: (hintedNode.y + 22) * zoom,
+          }}
+        >
+          <HintBubble hints={nodeHints.get(hintedNode.id)!} />
+        </div>
+      )}
+
+      {reveal && revealedNode && (
+        <>
+          <div
+            data-reveal-frame
+            className="pointer-events-none absolute z-[55] rounded border-[3px] border-amber-500 animate-pulse"
+            style={{
+              left: revealedNode.x * zoom - 2,
+              top: revealedNode.y * zoom - 2,
+              width: revealedNode.width * zoom + 4,
+              height: revealedNode.height * zoom + 4,
+            }}
+          />
+          {(reveal.note || revealedHints.length > 0) && (
+            <div
+              className="pointer-events-none absolute z-[74]"
+              style={{
+                left: revealedNode.x * zoom,
+                top: (revealedNode.y + Math.min(revealedNode.height, revealedNode.headerRect?.height ?? revealedNode.height)) * zoom + 6,
+              }}
+            >
+              <HintBubble note={reveal.note} hints={revealedHints} />
+            </div>
+          )}
+        </>
+      )}
+
       {/* Inline Textarea Editor + Floating SymbolPicker */}
       {editTarget && (
         <div
@@ -1089,17 +1158,24 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
             className="w-full h-full resize-none rounded border-2 border-blue-500 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-1.5 py-1 shadow-md outline-none"
           />
 
-          {liveEditWarning && (
+          {liveEditHints.length > 0 && (
             <div
-              title={liveEditWarning.message}
+              data-hint-badge="edit"
               onMouseDown={(e) => e.preventDefault()}
-              style={{ position: 'absolute', right: 5, bottom: 4, zIndex: 62 }}
+              onPointerEnter={() => setOpenHint('edit')}
+              onPointerLeave={() => setOpenHint((id) => (id === 'edit' ? null : id))}
+              style={{ position: 'absolute', right: 5, bottom: 4, zIndex: openHint === 'edit' ? 80 : 62, cursor: 'help' }}
               className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-100/95 dark:bg-amber-950/90 border border-amber-400 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-[10px] font-medium shadow-xs"
             >
               <span>⚠</span>
               <span className="max-w-[180px] truncate font-mono">
-                {liveEditWarning.unknownNames.join(', ')}
+                {liveEditHints.map((h) => h.label).join(', ')}
               </span>
+              {openHint === 'edit' && (
+                <div className="absolute right-0 bottom-full pb-1">
+                  <HintBubble hints={liveEditHints} />
+                </div>
+              )}
             </div>
           )}
 

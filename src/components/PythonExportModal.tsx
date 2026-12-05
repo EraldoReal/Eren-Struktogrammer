@@ -7,8 +7,10 @@ import {
   convertProjectToPythonDetailed,
   diagramNeedsFunction,
   type PythonExportResult,
+  type PythonExportWarning,
   type SwitchPythonStyle,
 } from '../engine/pythonExport.ts';
+import { explainTodo } from '../engine/todoHelp.ts';
 import { getPlatformAdapter } from '../platform/adapter.ts';
 import { extractDiagramFunctionName } from '../engine/variableContext.ts';
 import { useEditorStore } from '../store/editorStore.ts';
@@ -22,6 +24,7 @@ interface ConversionStatusProps {
   warnings: PythonExportResult['warnings'];
   isDe: boolean;
   isDark: boolean;
+  onJump: (warning: PythonExportWarning) => void;
 }
 
 const KIND_LABEL_DE: Record<string, string> = {
@@ -39,7 +42,7 @@ const KIND_LABEL_EN: Record<string, string> = {
   flow: 'Flow control',
 };
 
-const ConversionStatus: React.FC<ConversionStatusProps> = ({ warnings, isDe, isDark }) => {
+const ConversionStatus: React.FC<ConversionStatusProps> = ({ warnings, isDe, isDark, onJump }) => {
   if (warnings.length === 0) {
     return (
       <div className="flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400">
@@ -63,17 +66,24 @@ const ConversionStatus: React.FC<ConversionStatusProps> = ({ warnings, isDe, isD
       </div>
       <p className="opacity-80">
         {isDe
-          ? 'Der Code ist trotzdem lauffähig – diese Stellen sind im Code mit „# TODO“ markiert und müssen von Hand ergänzt werden:'
-          : 'The code still runs – these spots are marked with “# TODO” in the code and need to be completed by hand:'}
+          ? 'Der Code ist trotzdem lauffähig – diese Stellen sind im Code mit „# TODO“ markiert. Ein Klick springt zum Kasten im Struktogramm:'
+          : 'The code still runs – these spots are marked with “# TODO” in the code. Click one to jump to its element:'}
       </p>
       <ul className="space-y-1 max-h-32 overflow-y-auto font-mono text-[11px]">
         {warnings.slice(0, 50).map((w, i) => (
           <li key={`${w.diagram}-${i}`} className="break-words">
-            <span className="opacity-70">
-              {(isDe ? KIND_LABEL_DE : KIND_LABEL_EN)[w.kind] ?? w.kind}
-              {w.diagram ? ` · ${w.diagram}` : ''}:
-            </span>{' '}
-            {w.text.replace(/\s+/g, ' ').slice(0, 160)}
+            <button
+              type="button"
+              disabled={!w.nodeId}
+              onClick={() => onJump(w)}
+              className="text-left w-full rounded px-1 -mx-1 enabled:cursor-pointer enabled:hover:bg-amber-500/15 enabled:hover:underline"
+            >
+              <span className="opacity-70">
+                {(isDe ? KIND_LABEL_DE : KIND_LABEL_EN)[w.kind] ?? w.kind}
+                {w.diagram ? ` · ${w.diagram}` : ''}:
+              </span>{' '}
+              {w.text.replace(/\s+/g, ' ').slice(0, 160)}
+            </button>
           </li>
         ))}
         {warnings.length > 50 && <li className="opacity-70">… +{warnings.length - 50}</li>}
@@ -119,9 +129,14 @@ interface CodePanelProps {
   isDark: boolean;
   /** Line (1-based) that raised an error when the program was run. */
   errorLine: number | null;
+  /** Lines carrying a "# TODO"; clicking one jumps to the element. */
+  todos: NonNullable<PythonExportResult['todos']>;
+  onJumpLine: (line: number) => void;
+  isDe: boolean;
 }
 
-const CodePanel: React.FC<CodePanelProps> = ({ code, fileName, isDark, errorLine }) => {
+const CodePanel: React.FC<CodePanelProps> = ({ code, fileName, isDark, errorLine, todos, onJumpLine, isDe }) => {
+  const todoLines = new Set(todos.map((t) => t.line));
   const lines = code.split('\n');
   return (
     <div
@@ -142,7 +157,28 @@ const CodePanel: React.FC<CodePanelProps> = ({ code, fileName, isDark, errorLine
           {lines.map((line, i) => (
             <div
               key={i}
-              className={`flex ${errorLine === i + 1 ? (isDark ? 'bg-red-950/70' : 'bg-red-100') : ''}`}
+              {...(todoLines.has(i + 1)
+                ? {
+                    role: 'button',
+                    tabIndex: 0,
+                    'data-todo-line': i + 1,
+                    title: isDe ? 'Zum Kasten im Struktogramm springen' : 'Jump to the element in the structogram',
+                    onClick: () => {
+                      // marking code for copying must not jump away
+                      if (!window.getSelection()?.toString()) onJumpLine(i + 1);
+                    },
+                    onKeyDown: (e: React.KeyboardEvent) => {
+                      if (e.key === 'Enter') onJumpLine(i + 1);
+                    },
+                  }
+                : {})}
+              className={`flex ${
+                errorLine === i + 1
+                  ? isDark ? 'bg-red-950/70' : 'bg-red-100'
+                  : todoLines.has(i + 1)
+                    ? isDark ? 'bg-amber-950/50 hover:bg-amber-900/60' : 'bg-amber-100/70 hover:bg-amber-200/80'
+                    : ''
+              } ${todoLines.has(i + 1) ? 'cursor-pointer' : ''}`}
             >
               <span
                 className={`w-12 shrink-0 pr-4 text-right select-none ${isDark ? 'text-slate-600' : 'text-slate-400'}`}
@@ -150,6 +186,15 @@ const CodePanel: React.FC<CodePanelProps> = ({ code, fileName, isDark, errorLine
                 {i + 1}
               </span>
               <span className="whitespace-pre pr-6">{highlightLine(line, isDark) || ' '}</span>
+              {todoLines.has(i + 1) && (
+                <span
+                  className={`sticky right-2 ml-auto self-center shrink-0 rounded px-1.5 text-[11px] font-sans font-semibold select-none ${
+                    isDark ? 'bg-amber-700 text-white' : 'bg-amber-500 text-white'
+                  }`}
+                >
+                  {isDe ? 'Zum Kasten →' : 'Show element →'}
+                </span>
+              )}
             </div>
           ))}
         </code>
@@ -241,6 +286,23 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
   const warnings = result.warnings;
 
   if (!isOpen || examMode) return null;
+
+  const jumpTo = (warning: PythonExportWarning) => {
+    const diagram = project.diagrams.find((d) => d.id === warning.diagramId);
+    if (!diagram || !warning.nodeId) return;
+    const note = explainTodo(warning, diagram, project.diagrams, language);
+    onClose();
+    useEditorStore.getState().revealNode(diagram.id, warning.nodeId, note);
+  };
+
+  const jumpToLine = (line: number) => {
+    const todo = result.todos?.find((t) => t.line === line);
+    if (!todo) return;
+    const ofNode = warnings.filter((w) => w.nodeId === todo.nodeId && w.diagramId === todo.diagramId);
+    const text = pythonCode.split('\n')[line - 1] ?? '';
+    const warning = ofNode.find((w) => text.includes(w.text.replace(/\s+/g, ' ').trim())) ?? ofNode[0];
+    if (warning) jumpTo(warning);
+  };
 
   const handleCopy = async () => {
     try {
@@ -392,8 +454,16 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
 
         {/* Body: code on top, console below */}
         <div className="flex-1 min-h-0 overflow-y-auto p-5 flex flex-col gap-3">
-          <CodePanel code={pythonCode} fileName={`${exportBaseName}.py`} isDark={isDark} errorLine={errorLine} />
-          <ConversionStatus warnings={warnings} isDe={isDe} isDark={isDark} />
+          <CodePanel
+            code={pythonCode}
+            fileName={`${exportBaseName}.py`}
+            isDark={isDark}
+            errorLine={errorLine}
+            todos={result.todos ?? []}
+            onJumpLine={jumpToLine}
+            isDe={isDe}
+          />
+          <ConversionStatus warnings={warnings} isDe={isDe} isDark={isDark} onJump={jumpTo} />
           <PythonConsole code={pythonCode} isDe={isDe} isDark={isDark} onErrorLine={setErrorLine} />
         </div>
 

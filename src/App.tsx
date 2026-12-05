@@ -12,6 +12,7 @@ import { PrintModal } from './components/PrintModal';
 import { ProjectTabs } from './components/ProjectTabs';
 import { PythonExportModal } from './components/PythonExportModal';
 import { PythonEditorSidebar } from './components/PythonEditorSidebar';
+import { StructogramCheckSidebar } from './components/StructogramCheckSidebar';
 import { applyWindowMode, startWindowMode, type StartWindowMode } from './platform/windowMode';
 import { DesktopOnlyModal } from './components/DesktopOnly';
 import { PythonWindowBridge } from './components/PythonWindowBridge';
@@ -155,6 +156,10 @@ export const App: React.FC = () => {
     navigateTo('/app');
   }, [navigateTo]);
   const [operatorsOpen, setOperatorsOpen] = useState(false);
+  const [checkOpen, setCheckOpen] = useState(false);
+  useEffect(() => {
+    if (examMode) setCheckOpen(false);
+  }, [examMode]);
   const [pythonEditorOpen, setPythonEditorOpen] = useState(false);
   const [pythonPoppedOut, setPythonPoppedOut] = useState(false);
 
@@ -822,6 +827,8 @@ export const App: React.FC = () => {
           onOpenPython={IS_EXAM_EDITION ? undefined : openPythonExport}
           pythonEditorOpen={pythonEditorOpen || pythonPoppedOut}
           onTogglePythonEditor={pythonEditorAvailable() ? togglePythonEditor : undefined}
+          checkOpen={checkOpen && !examMode}
+          onToggleCheck={IS_EXAM_EDITION ? undefined : () => setCheckOpen((v) => !v)}
           onNotify={showToast}
         />
       </div>
@@ -858,6 +865,10 @@ export const App: React.FC = () => {
             </div>
           )}
         </div>
+        <StructogramCheckSidebar
+          isOpen={checkOpen && !examMode && appLanguage === 'de'}
+          onClose={() => setCheckOpen(false)}
+        />
         <OperatorsSidebar
           isOpen={operatorsOpen}
           onClose={() => setOperatorsOpen(false)}

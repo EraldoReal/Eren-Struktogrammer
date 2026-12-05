@@ -220,7 +220,13 @@ function collectUnknownsInExpression(
   out: string[],
   seenUnknownLower: Set<string>,
 ): void {
-  let clean = stripStringLiterals(expr);
+  // school phrases that the Python converter understands: their words are not variables
+  let clean = stripStringLiterals(expr)
+    .replace(/(?<![\p{L}\p{Nd}_])(?:eine\s+)?zufallszahl\s+(?:zwischen|von)(?![\p{L}\p{Nd}_])/giu, ' ')
+    .replace(
+      /(?<![\p{L}\p{Nd}_])anzahl\s+(?:der\s+)?elemente(?:\s+(?:des|im|in|von|vom|der))?(?:\s+(?:arrays?|feld(?:es)?|liste|listen)(?=\s+[\p{L}_]))?(?![\p{L}\p{Nd}_])/giu,
+      ' ',
+    );
 
   // Blank out calls matching multi-word project functions right before "("
   for (const fn of projectFuncsLower) {

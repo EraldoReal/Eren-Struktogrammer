@@ -10,6 +10,7 @@ import {
   Printer,
   Camera,
   BookOpen,
+  ListChecks,
   Code2,
   SquareTerminal,
   Check,
@@ -41,6 +42,9 @@ export interface ToolbarProps {
   pythonEditorOpen?: boolean;
   onTogglePythonEditor?: () => void;
   onToggleOperators?: () => void;
+  checkOpen?: boolean;
+  /** "Struktogramm prüfen" (German only, greyed out in Exam Mode). */
+  onToggleCheck?: () => void;
   onNotify?: (message: string) => void;
 }
 
@@ -197,6 +201,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   pythonEditorOpen = false,
   onTogglePythonEditor,
   onToggleOperators,
+  checkOpen = false,
+  onToggleCheck,
   onNotify,
 }) => {
   const [screenshotStatus, setScreenshotStatus] = useState<'idle' | 'copied' | 'saved'>('idle');
@@ -491,6 +497,24 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         >
           <BookOpen className="w-4 h-4" />
           <span className="hidden md:inline">Operatoren</span>
+        </button>
+      )}
+
+      {onToggleCheck && isDe && (
+        <button
+          type="button"
+          onClick={onToggleCheck}
+          disabled={appSettings.examMode}
+          aria-pressed={checkOpen}
+          title={appSettings.examMode ? 'Im Prüfungsmodus gesperrt' : 'Alle Hinweise zum Struktogramm anzeigen'}
+          className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-medium transition-colors disabled:opacity-35 disabled:hover:bg-transparent disabled:cursor-not-allowed ${
+            checkOpen
+              ? 'bg-blue-600 text-white shadow-sm'
+              : 'text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+          }`}
+        >
+          <ListChecks className="w-4 h-4" />
+          <span className="hidden md:inline">Prüfen</span>
         </button>
       )}
 

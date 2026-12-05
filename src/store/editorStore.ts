@@ -215,6 +215,8 @@ export interface EditorState {
   selectedDiagramId: string | null;
   editingNodeId: string | null;
   clipboardNode: DiagramNode | null;
+  /** Element the canvas should scroll to and highlight (from the check list or a TODO line). */
+  reveal: { diagramId: string; nodeId: string; note?: string; seq: number } | null;
 
   appSettings: AppSettings;
   lastError: string | null;
@@ -230,6 +232,8 @@ export interface EditorState {
   selectNode: (nodeId: string | null, diagramId?: string | null) => void;
   selectDiagram: (diagramId: string | null) => void;
   setEditingNode: (nodeId: string | null) => void;
+  revealNode: (diagramId: string, nodeId: string, note?: string) => void;
+  clearReveal: () => void;
 
   // Project tabs
   newProject: (name?: string) => string;
@@ -384,6 +388,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     selectedDiagramId: initialProject.activeDiagramId,
     editingNodeId: null,
     clipboardNode: null,
+    reveal: null,
 
     appSettings: createDefaultAppSettings(),
     lastError: null,
@@ -423,6 +428,30 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       })),
 
     setEditingNode: (nodeId) => set({ editingNodeId: nodeId }),
+
+    revealNode: (diagramId, nodeId, note) => {
+      if (!get().getActiveProject().diagrams.some((d) => d.id === diagramId)) return;
+      // only a view change: neither an undo step nor an unsaved change
+      mutateActiveProject(
+        (project) => ({
+          ...project,
+          diagrams: project.diagrams.map((d) =>
+            d.id === diagramId && d.minimized ? { ...d, minimized: false } : d,
+          ),
+        }),
+        false,
+      );
+      get().focusDiagram(diagramId);
+      set((state) => ({
+        selectedDiagramId: diagramId,
+        selectedNodeId: nodeId,
+        editingNodeId: null,
+        activeInsertTool: null,
+        reveal: { diagramId, nodeId, note, seq: (state.reveal?.seq ?? 0) + 1 },
+      }));
+    },
+
+    clearReveal: () => set({ reveal: null }),
 
     newProject: (name) => {
       const project = createProject(name);
