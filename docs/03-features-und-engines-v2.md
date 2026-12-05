@@ -39,7 +39,7 @@
 - Ignoriert bewusst Platzhalter (`Anweisung`, `variable als datentyp`), Strings, `Math.*`-Bibliotheksaufrufe sowie reine Prosa ohne Operatoren (`Ausgabe: Hallo Welt`).
 - Zeigt oben rechts am Element einen dezenten orangenen `!`-Badge mit Tooltip (nicht im SVG/PNG-Export enthalten) und beim Tippen unten rechts `⚠ <name>`.
 
-## 5b. Fehlerhinweise, „Struktogramm prüfen“ & Sprung vom TODO (ab v3.1, noch nicht veröffentlicht)
+## 5b. Fehlerhinweise, „Struktogramm prüfen“ & Sprung vom TODO (ab v3.1)
 
 - `engine/structogramCheck.ts` ergänzt die Variablenprüfung um **ungültige Zahlen** (`12f`, `3x`) und **eindeutige Typkonflikte** (deklarierte Dezimalzahl bekommt Text). Grundregel: nur melden, wenn es sicher ist; nie den Text ändern. `12,5` ist gültig. Ein Name mit zwei verschiedenen Typen wird nicht geprüft.
 - Anzeige: Punkt am Element bzw. Plakette im Textfeld, beim Drüberfahren mit Erklärung (`HintViews.tsx`). Nur auf Deutsch, im Prüfungsmodus aus.
@@ -47,7 +47,7 @@
 - **Prüfen** (Werkzeugleiste, `StructogramCheckSidebar.tsx`): alle Hinweise des Projekts als Liste; im Prüfungsmodus gesperrt, in Prüfungs-Edition und englischer Oberfläche nicht vorhanden. Geprüft wird die Schreibweise, nicht die Lösung der Aufgabe.
 - **TODO → Kasten:** der Konverter liefert `todos` (Zeile → Element) und `nodeId` je Warnung. Klick im Python-Dialog schließt ihn und ruft `revealNode` auf (Fenster aufklappen, hinscrollen, markieren, Erklärung aus `engine/todoHelp.ts`). Reine Ansichtsänderung ohne Undo-Schritt.
 
-## 5c. Neue Desktop-Oberfläche (Branch `feature/neue-oberflaeche`, noch nicht veröffentlicht)
+## 5c. Neue Desktop-Oberfläche (ab v3.1)
 
 - Eine Zeile für Logo, Menüs, Projekt-Tabs und Befehlssuche; **eine** Werkzeugleiste. Bausteinnamen erst ab 1810 px Leistenbreite (darunter Tooltip), rechte Beschriftungen ab 1060 px (Container-Queries).
 - „Exportieren“ (PNG, SVG, Zwischenablage, Drucken, Link) und „Python“ als Aufklappmenüs (`ToolbarMenu.tsx`); Zoom und „Anordnen“ in der Statusleiste. Menüs müssen über den Seitenleisten liegen (z-Index der Leiste 45).

@@ -9,6 +9,28 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '3.1.0',
+    date: '2026-12-05',
+    titleDe: 'Neue Oberfläche, Fehlerhinweise im Struktogramm & Befehlssuche',
+    titleEn: 'New interface, structogram hints & command search',
+    changesDe: [
+      'Neue, aufgeräumte Oberfläche: eine Werkzeugleiste, Export- und Python-Menü, ruhigere Diagrammfenster und ein Startbild für leere Projekte. Beim ersten Start wählst du Hell oder Dunkel.',
+      'Fehlerhinweise im Struktogramm: unbekannte Variablen, ungültige Zahlen wie „12f“ und unpassende Datentypen werden unterstrichen und beim Drüberfahren erklärt.',
+      '„Prüfen“ zeigt alle Hinweise als Liste und springt zum Kasten. Ohne Prüfungsmodus schaltbar: An, Nur beim Prüfen oder Aus.',
+      'Ein Klick auf eine TODO-Zeile im Python-Code führt zum betroffenen Kasten und erklärt, warum er nicht übersetzt wurde.',
+      'Befehlssuche mit ⌘K bzw. Strg+K, bis zu sechs Favoriten für die Werkzeugleiste.',
+      'Die Symbolleiste beim Tippen verdeckt das Struktogramm nicht mehr, und beim Vergrößern der Programmoberfläche wächst die Schrift mit.',
+    ],
+    changesEn: [
+      'A new, tidier interface: one toolbar, export and Python menus, calmer diagram windows and a start screen for empty projects. On first start you choose light or dark.',
+      'Hints in the structogram (German mode): unknown variables, invalid numbers such as “12f” and conflicting data types are underlined and explained on hover.',
+      '“Prüfen” lists all hints and jumps to the element. Switchable without Exam Mode: on, only on request, or off.',
+      'Clicking a TODO line in the Python code leads to the element and explains why it was not translated.',
+      'Command search with ⌘K or Ctrl+K, and up to six favourites in the toolbar.',
+      'The symbol bar no longer covers your structogram while typing, and enlarging the interface now enlarges its text.',
+    ],
+  },
+  {
     version: '3.0.0',
     date: '2026-12-02',
     titleDe: 'Python ausführen, eigener Python-Editor & automatische Update-Hinweise',
