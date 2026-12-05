@@ -21,6 +21,7 @@ import { getTranslations } from './store/i18n';
 import type { Command } from './utils/commands';
 import { exportActivePng, exportActiveSvg, screenshotProject } from './utils/diagramActions';
 import { isPristineProject } from './utils/pristineProject';
+import { favoriteCommands, toggleFavorite } from './utils/favorites';
 import { structogramCheckMode } from './store/checkMode';
 import { applyWindowMode, startWindowMode, type StartWindowMode } from './platform/windowMode';
 import { DesktopOnlyModal } from './components/DesktopOnly';
@@ -119,6 +120,8 @@ function isEditableTarget(target: EventTarget | null): boolean {
     target.isContentEditable
   );
 }
+
+const NO_FAVORITES: string[] = [];
 
 export const App: React.FC = () => {
   const loadAppSettings = useEditorStore((s) => s.loadAppSettings);
@@ -750,6 +753,12 @@ export const App: React.FC = () => {
     return list;
   };
 
+  const pinned = useEditorStore((s) => s.appSettings.favoriteCommands) ?? NO_FAVORITES;
+  const toggleFavoriteCommand = (id: string) => {
+    const current = useEditorStore.getState().appSettings.favoriteCommands ?? NO_FAVORITES;
+    useEditorStore.getState().updateAppSettings({ favoriteCommands: toggleFavorite(current, id) });
+  };
+
   const handleOpenNodeStyle = useCallback((diagramId: string, nodeId: string) => {
     setNodeStyleTarget({ diagramId, nodeId });
   }, []);
@@ -907,6 +916,10 @@ export const App: React.FC = () => {
             checkOpen={checkOpen && !examMode}
             onToggleCheck={checkAvailable ? () => setCheckOpen((v) => !v) : undefined}
             onCreateShareLink={IS_EXAM_EDITION ? undefined : () => setShareModalMode('create')}
+            favorites={pinned.length ? favoriteCommands(pinned, buildCommands()) : []}
+            pinnedCount={pinned.length}
+            onAddFavorite={() => setPaletteOpen(true)}
+            onRemoveFavorite={toggleFavoriteCommand}
             onNotify={showToast}
           />
         </div>
@@ -1019,6 +1032,8 @@ export const App: React.FC = () => {
         onClose={() => setPaletteOpen(false)}
         commands={paletteOpen ? buildCommands() : []}
         isDe={appLanguage === 'de'}
+        favorites={pinned}
+        onToggleFavorite={toggleFavoriteCommand}
       />
       {firstStart && <FirstStart onDone={() => setFirstStart(false)} />}
       <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />

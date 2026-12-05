@@ -52,6 +52,8 @@
 - Eine Zeile für Logo, Menüs, Projekt-Tabs und Befehlssuche; **eine** Werkzeugleiste. Bausteinnamen erst ab 1810 px Leistenbreite (darunter Tooltip), rechte Beschriftungen ab 1060 px (Container-Queries).
 - „Exportieren“ (PNG, SVG, Zwischenablage, Drucken, Link) und „Python“ als Aufklappmenüs (`ToolbarMenu.tsx`); Zoom und „Anordnen“ in der Statusleiste. Menüs müssen über den Seitenleisten liegen (z-Index der Leiste 45).
 - **Befehlssuche** ⌘K / Strg+K (`CommandPalette.tsx`, `utils/commands.ts`): Befehlsliste in `App.tsx`; gesperrte Funktionen (Prüfungsmodus/-edition) werden gar nicht aufgeführt.
+- **Favoriten** (`FavoritesBar.tsx`, `utils/favorites.ts`, `appSettings.favoriteCommands`, höchstens 6): Stern in der Befehlssuche (oder ⌘/Strg+↵), entfernen per Rechtsklick. Sitzt in der freien Lücke der Werkzeugleiste, sonst im Menü „★“, ganz ohne Platz stehen sie oben in der Befehlssuche. Gesperrte Befehle erscheinen nicht, bleiben aber gespeichert. Mit Favoriten kommen die Bausteinnamen erst ab 132 rem.
+- Die Symbolleiste beim Tippen steht neben dem Diagrammfenster (`utils/placeSymbolBar.ts`). Schriftgrößen der Oberfläche in `rem` angeben, sonst wachsen sie beim Oberflächenzoom nicht mit.
 - Hinweise: Randstreifen und Wellenlinie (`HintMarks.tsx`, misst die SVG-Textpositionen) statt des orangen Punkts.
 - Startbild für unberührte Projekte und beim allerersten Start der Desktop-App die Wahl Hell/Dunkel (`StartScreens.tsx`).
 - Prüfungs-Banner: ab 1280 px großer Block rechts neben beiden Leisten, darunter roter Streifen über die ganze Breite.

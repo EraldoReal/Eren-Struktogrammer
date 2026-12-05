@@ -46,6 +46,9 @@
   @container (min-width: 113.125rem) {
     .tip-narrow::after { display: none; }
   }
+  @container (min-width: 132rem) {
+    .tip-narrow-pinned::after { display: none; }
+  }
 }
 
 @media print {

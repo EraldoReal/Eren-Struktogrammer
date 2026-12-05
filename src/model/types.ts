@@ -162,6 +162,8 @@ export interface AppSettings {
   /** Superseded by structogramCheckMode, still read from older settings. */
   enableVariableCheck: boolean;
   structogramCheckMode?: StructogramCheckMode;
+  /** Ids of the commands pinned to the toolbar. */
+  favoriteCommands?: string[];
   examMode: boolean;
   recentFiles: string[];
   customOperators?: CustomOperatorEntry[];

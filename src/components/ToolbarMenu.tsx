@@ -14,7 +14,8 @@ export interface ToolbarMenuEntry {
 export const ToolbarMenu: React.FC<{
   trigger: (open: boolean, toggle: () => void) => React.ReactNode;
   entries: ToolbarMenuEntry[];
-}> = ({ trigger, entries }) => {
+  align?: 'left' | 'right';
+}> = ({ trigger, entries, align = 'right' }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -40,7 +41,7 @@ export const ToolbarMenu: React.FC<{
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-50 mt-1.5 min-w-[250px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1.5 shadow-xl"
+          className={`absolute ${align === 'left' ? 'left-0' : 'right-0'} top-full z-50 mt-1.5 min-w-[250px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1.5 shadow-xl`}
         >
           {entries.map((entry) => (
             <button

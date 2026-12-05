@@ -16,6 +16,8 @@ import {
 import { pythonFeatureState } from '../engine/pythonRun/availability';
 import { collectProjectHints } from '../engine/structogramCheck';
 import { DesktopOnlyBubble } from './DesktopOnly';
+import { FavoritesBar } from './FavoritesBar';
+import type { Command } from '../utils/commands';
 import { formatShortcut } from './MenuBar';
 import { ToolbarMenu, type ToolbarMenuEntry } from './ToolbarMenu';
 import { structogramCheckMode } from '../store/checkMode';
@@ -37,6 +39,11 @@ export interface ToolbarProps {
   /** "Struktogramm prüfen" (German only, greyed out in Exam Mode). */
   onToggleCheck?: () => void;
   onCreateShareLink?: () => void;
+  /** Pinned commands that are available right now. */
+  favorites?: Command[];
+  pinnedCount?: number;
+  onAddFavorite?: () => void;
+  onRemoveFavorite?: (id: string) => void;
   onNotify?: (message: string) => void;
 }
 
@@ -203,6 +210,10 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   checkOpen = false,
   onToggleCheck,
   onCreateShareLink,
+  favorites = [],
+  pinnedCount = 0,
+  onAddFavorite,
+  onRemoveFavorite,
   onNotify,
 }) => {
   const activeInsertTool = useEditorStore((s) => s.activeInsertTool);
@@ -314,10 +325,10 @@ export const Toolbar: React.FC<ToolbarProps> = ({
                 data-tip={`${label} (${idx + 1})`}
                 aria-label={`${label} (${idx + 1}) – ${desc}`}
                 aria-pressed={isActive}
-                className={`tip tip-narrow ${TOOL} h-7 px-2 ${isActive ? 'bg-blue-600 text-white' : IDLE}`}
+                className={`tip ${pinnedCount > 0 ? 'tip-narrow-pinned' : 'tip-narrow'} ${TOOL} h-7 px-2 ${isActive ? 'bg-blue-600 text-white' : IDLE}`}
               >
                 <DinNodeIcon type={type} className="w-5 h-4 shrink-0" />
-                <span className="hidden @min-[113.125rem]:inline whitespace-nowrap">{label}</span>
+                <span className={`hidden whitespace-nowrap ${pinnedCount > 0 ? '@min-[132rem]:inline' : '@min-[113.125rem]:inline'}`}>{label}</span>
               </button>
             );
           })}
@@ -341,7 +352,11 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           <Redo2 className="w-4 h-4" />
         </button>
 
-        <div className="flex-1" />
+        {onAddFavorite && onRemoveFavorite ? (
+          <FavoritesBar favorites={favorites} pinned={pinnedCount} isDe={isDe} onAdd={onAddFavorite} onRemove={onRemoveFavorite} />
+        ) : (
+          <div className="flex-1" />
+        )}
 
         {onToggleCheck && isDe && (
           <button
