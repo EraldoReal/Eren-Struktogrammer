@@ -15,7 +15,9 @@ import { PythonExportModal } from './components/PythonExportModal';
 import { PythonEditorSidebar } from './components/PythonEditorSidebar';
 import { StructogramCheckSidebar } from './components/StructogramCheckSidebar';
 import { CommandPalette } from './components/CommandPalette';
-import { EmptyProject, FirstStart } from './components/StartScreens';
+import { Onboarding } from './components/Onboarding';
+import { EmptyProject } from './components/StartScreens';
+import { firstStartPatch } from './utils/onboarding';
 import { formatShortcut } from './components/MenuBar';
 import { NODE_TOOL_ORDER } from './components/Toolbar';
 import { getTranslations } from './store/i18n';
@@ -173,7 +175,17 @@ export const App: React.FC = () => {
   const [paletteOpen, setPaletteOpen] = useState(false);
   // start screen of an untouched project; remembered per project for this session
   const [startedProjects, setStartedProjects] = useState<ReadonlySet<string>>(new Set());
-  const [firstStart, setFirstStart] = useState(false);
+  // whoever follows a shared link sees the structogram first; the welcome dialog waits for the next visit
+  const [openedByShareLink] = useState(() => typeof window !== 'undefined' && window.location.hash.startsWith('#s='));
+  const onboardingPending = useEditorStore((s) => s.appSettings.onboardingPending === true);
+  // the exam edition starts right on the start screen
+  const showOnboarding = onboardingPending && !openedByShareLink && !IS_EXAM_EDITION;
+  const showMotifs = useEditorStore((s) => s.appSettings.showMotifs !== false);
+  const recentFiles = useEditorStore((s) => s.appSettings.recentFiles);
+  const animations = useEditorStore((s) => s.appSettings.animations !== false);
+  useEffect(() => {
+    document.documentElement.dataset.motion = animations ? 'on' : 'off';
+  }, [animations]);
   const checkMode = useEditorStore((s) => structogramCheckMode(s.appSettings));
   const checkAvailable = !IS_EXAM_EDITION && checkMode !== 'off';
   useEffect(() => {
@@ -237,39 +249,18 @@ export const App: React.FC = () => {
     void applyWindowMode(windowMode, atStartup).catch(() => undefined);
   }, [settingsLoaded, windowMode]);
 
-  const notices = useStartupNotices(settingsLoaded && !firstStart);
+  const notices = useStartupNotices(settingsLoaded && !showOnboarding);
 
-  // Load persisted settings on mount (auto-detect DE vs international EN on first web visit)
+  // Load persisted settings on mount; the very first start follows the system language
   useEffect(() => {
-    // asked once: only when the desktop app has never saved any settings
-    const adapter = getPlatformAdapter();
-    const neverUsed = adapter.isDesktop ? adapter.loadSettings().then((saved) => !saved, () => false) : Promise.resolve(false);
+    const neverUsed = getPlatformAdapter().loadSettings().then((saved) => !saved, () => false);
     void neverUsed.then(async (fresh) => {
       await loadAppSettings();
-      setFirstStart(fresh);
-    }).then(() => {
+      const path = isTauriEnvironment() ? '/app' : window.location.pathname;
+      const { updateAppSettings } = useEditorStore.getState();
+      if (fresh) updateAppSettings(firstStartPatch(navigator.languages?.length ? navigator.languages : [navigator.language || 'de'], path));
+      else if (path === '/en' || path.startsWith('/en/')) updateAppSettings({ language: 'en' });
       setSettingsLoaded(true);
-      if (!isTauriEnvironment() && typeof window !== 'undefined') {
-        if (
-          window.location.pathname === '/en' ||
-          window.location.pathname.startsWith('/en/')
-        ) {
-          useEditorStore.getState().updateAppSettings({ language: 'en' });
-          return;
-        }
-        const hasSavedSettings = Boolean(
-          window.localStorage.getItem('hus-struktogrammer:settings')
-        );
-        if (!hasSavedSettings) {
-          const langs = navigator.languages?.length
-            ? navigator.languages
-            : [navigator.language || 'de'];
-          const isGerman = langs.some((l) => l.toLowerCase().startsWith('de'));
-          useEditorStore
-            .getState()
-            .updateAppSettings({ language: isGerman ? 'de' : 'en' });
-        }
-      }
     });
   }, [loadAppSettings]);
 
@@ -977,13 +968,19 @@ export const App: React.FC = () => {
           {showStartScreen && (
             <EmptyProject
               isDe={appLanguage === 'de'}
+              exam={examMode || IS_EXAM_EDITION}
+              showRecent={IS_EXAM_EDITION || !examMode}
+              motifs={showMotifs}
+              recentFiles={recentFiles}
+              mod={formatShortcut('Ctrl+')}
+              onOpenRecent={(path) => void useEditorStore.getState().openRecentFile(path)}
               shortcutOpen={formatShortcut('Ctrl+O')}
               onStart={() => markStarted(activeProject.id)}
               onOpen={() => void useEditorStore.getState().openProjectFile()}
             />
           )}
           {toastMessage && (
-            <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-900/95 dark:bg-slate-800/95 text-white text-xs font-medium shadow-lg border border-slate-700">
+            <div className="anim-drop pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-900/95 dark:bg-slate-800/95 text-white text-xs font-medium shadow-lg border border-slate-700">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
               <span>{toastMessage}</span>
             </div>
@@ -1040,7 +1037,7 @@ export const App: React.FC = () => {
         favorites={pinned}
         onToggleFavorite={toggleFavoriteCommand}
       />
-      {firstStart && <FirstStart onDone={() => setFirstStart(false)} />}
+      {showOnboarding && <Onboarding />}
       <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <PrintModal isOpen={printOpen} onClose={() => setPrintOpen(false)} />
       <DesktopOnlyModal

@@ -1,6 +1,6 @@
 {
-  "version": "3.1.0",
+  "version": "3.2.0",
   "macUrl": "https://github.com/EraldoReal/Eren-Struktogrammer/releases/latest/download/Eren-Struktogrammer-macOS.dmg",
   "winUrl": "https://github.com/EraldoReal/Eren-Struktogrammer/releases/latest/download/Eren-Struktogrammer-Windows.exe",
-  "notes": "Release v3.1.0: neue Oberfläche, Fehlerhinweise im Struktogramm, „Prüfen“, Sprung vom Python-TODO zum Kasten, Befehlssuche und Favoriten."
+  "notes": "Release v3.2.0: Willkommensfenster, neues Startbild mit Sprüchen, zuletzt geöffnete Dateien, Animationen und neue Adresse struktogrammer.dev."
 }

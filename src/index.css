@@ -60,3 +60,51 @@
     display: none !important;
   }
 }
+
+/* Start screen: the canvas' dot grid, and the motif that builds itself up once */
+.start-grid {
+  background-image: radial-gradient(rgb(100 116 139 / 0.22) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.motif-part {
+  animation: motif-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes motif-in {
+  from { opacity: 0; translate: 0 -8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+/* Small entrances. Never `transform: scale` (see CLAUDE.md): opacity and position only. */
+.anim-pop {
+  animation: motif-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.anim-rise {
+  animation: rise-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.anim-drop {
+  animation: drop-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.node-arrive {
+  opacity: 0;
+  animation: node-arrive 900ms ease-out;
+}
+@keyframes rise-in {
+  from { opacity: 0; translate: 0 10px; }
+  to { opacity: 1; translate: 0 0; }
+}
+/* the toast is centred with `translate`, so it moves by its margin */
+@keyframes drop-in {
+  from { opacity: 0; margin-top: -8px; }
+  to { opacity: 1; margin-top: 0; }
+}
+@keyframes node-arrive {
+  0% { opacity: 0.32; }
+  35% { opacity: 0.24; }
+  100% { opacity: 0; }
+}
+/* switched off in the settings, or by the system */
+:root[data-motion='off'] :is(.motif-part, .anim-pop, .anim-rise, .anim-drop, .node-arrive) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .motif-part, .anim-pop, .anim-rise, .anim-drop, .node-arrive { animation: none; }
+}

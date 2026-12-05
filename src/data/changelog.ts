@@ -9,6 +9,28 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '3.2.0',
+    date: '2026-12-05',
+    titleDe: 'Willkommensfenster, neues Startbild & struktogrammer.dev',
+    titleEn: 'Welcome window, new start screen & struktogrammer.dev',
+    changesDe: [
+      'Beim ersten Start richtest du in einem Fenster Design, Größe, Sprache, Prüfhinweise, Startbild, Animationen und in der Desktop-App den Fensterstart ein.',
+      'Neues Startbild: wechselnde Struktogramme mit Witzen und Originalzitaten aus der Entwicklung, die letzten drei Dateien und ein Tipp. In großen Fenstern wächst es mit.',
+      'Dezente Animationen, zum Beispiel leuchtet ein neu eingefügter Kasten kurz auf. Animationen und Sprüche sind in den Einstellungen abschaltbar.',
+      'Prüfungsversion und Prüfungsmodus: ruhiges Startbild ohne Sprüche und Tipps; die Prüfungsversion startet ohne Willkommensfenster.',
+      'Neue Adresse: struktogrammer.dev. Alte Links funktionieren weiter.',
+      'Frisch eingefügte Fallunterscheidungen und Zählschleifen melden keine unbekannte Variable mehr.',
+    ],
+    changesEn: [
+      'On first start one window sets up appearance, size, language, hints, start screen, animations and, in the desktop app, how the window opens.',
+      'New start screen: changing structograms with jokes and real quotes from the making of the app, your last three files and a tip. It grows in large windows.',
+      'Gentle animations, for example a newly inserted box lights up briefly. Animations and quotes can be switched off in the settings.',
+      'Exam Edition and Exam Mode: a calm start screen without jokes and tips; the Exam Edition starts without the welcome window.',
+      'New address: struktogrammer.dev. Old links keep working.',
+      'Freshly inserted switch boxes and counting loops no longer report an unknown variable.',
+    ],
+  },
+  {
     version: '3.1.0',
     date: '2026-12-05',
     titleDe: 'Neue Oberfläche, Fehlerhinweise im Struktogramm & Befehlssuche',

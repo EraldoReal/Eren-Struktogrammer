@@ -29,6 +29,7 @@ import { structogramCheckMode } from '../store/checkMode';
 import { useEditorStore } from '../store/editorStore';
 import { getTranslations } from '../store/i18n';
 import { HintMarks } from './HintMarks';
+import { useArrivals } from './useArrivals';
 import { placeSymbolBar } from '../utils/placeSymbolBar';
 import { HintBubble } from './HintViews';
 import { SymbolPicker } from './SymbolPicker';
@@ -192,6 +193,7 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
   const t = getTranslations(language);
 
   const layout = useMemo(() => layoutDiagram(doc, globalStyle), [doc, globalStyle]);
+  const arrived = useArrivals(doc.nodes);
 
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
   const [hoveredZoneIdx, setHoveredZoneIdx] = useState<number | null>(null);
@@ -819,6 +821,17 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
             hints={hints}
             onEnter={() => setOpenHint(ln.id)}
             onLeave={() => setOpenHint((id) => (id === ln.id ? null : id))}
+          />
+        )}
+        {arrived.has(ln.id) && (
+          <rect
+            className="node-arrive"
+            x={ln.x}
+            y={ln.y}
+            width={ln.width}
+            height={ln.height}
+            fill="#3b82f6"
+            pointerEvents="none"
           />
         )}
       </g>

@@ -145,6 +145,12 @@ export interface AppSettings {
   language: 'de' | 'en';
   theme: 'light' | 'dark' | 'system';
   uiScale?: number;
+  /** Set on the very first start until the welcome dialog has been closed. */
+  onboardingPending?: boolean;
+  /** Small entrance animations; on unless switched off. */
+  animations?: boolean;
+  /** The joke structograms and quotes on the start screen; on unless switched off. */
+  showMotifs?: boolean;
   /** Desktop app: release whose welcome screen was already shown. */
   lastSeenVersion?: string;
   /** Desktop app: update the user chose to skip at start-up. */

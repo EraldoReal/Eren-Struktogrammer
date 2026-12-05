@@ -65,7 +65,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
     const defaultStyle = createDefaultStyle();
     setDraftApp({
       ...defaults,
-      ...checkModePatch('on'), // saving merges, so the optional field has to be set explicitly
+      ...checkModePatch('on'), // saving merges, so the optional fields have to be set explicitly
+      animations: true,
+      showMotifs: true,
       recentFiles: draftApp.recentFiles,
     });
     setDraftStyle(defaultStyle);
@@ -233,6 +235,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                   {draftApp.language === 'de' ? 'Beim Start nach Updates suchen' : 'Check for updates at start-up'}
                 </label>
               )}
+
+              {([
+                ['animations', draftApp.language === 'de' ? 'Animationen' : 'Animations'],
+                ['showMotifs', draftApp.language === 'de' ? 'Sprüche im Startbild anzeigen' : 'Show quotes on the start screen'],
+              ] as const).filter(([key]) => !(IS_EXAM_EDITION && key === 'showMotifs')).map(([key, label]) => (
+                <label key={key} className="flex items-center gap-2 text-xs cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    data-setting={key}
+                    checked={draftApp[key] !== false}
+                    onChange={(e) => setDraftApp((prev) => ({ ...prev, [key]: e.target.checked }))}
+                    className="w-3.5 h-3.5 accent-blue-600"
+                  />
+                  {label}
+                </label>
+              ))}
 
               {/* Default If Branch Labels */}
               <div

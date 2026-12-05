@@ -69,7 +69,7 @@ export const CommandPalette: React.FC<{
         onMouseDown={(e) => {
           if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
         }}
-        className="w-full max-w-lg overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xl"
+        className="anim-pop w-full max-w-lg overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xl"
       >
         <div className="flex items-center gap-2.5 border-b border-slate-200 dark:border-slate-800 px-4">
           <Search className="w-4 h-4 shrink-0 text-slate-400" />
