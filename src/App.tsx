@@ -764,6 +764,7 @@ export const App: React.FC = () => {
     '/operatorenliste-abitur',
     '/hus-struktogrammer-alternative',
     '/faq',
+    '/download',
   ];
 
   const isBlogRoute =

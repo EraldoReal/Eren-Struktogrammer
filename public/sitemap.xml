@@ -17,6 +17,7 @@
   <url><loc>https://struktogrammer.dev/din-66261</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://struktogrammer.dev/operatorenliste-abitur</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://struktogrammer.dev/hus-struktogrammer-alternative</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://struktogrammer.dev/download</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://struktogrammer.dev/faq</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url>
     <loc>https://struktogrammer.dev/blog</loc>
@@ -803,4 +804,130 @@
     <priority>0.7</priority>
   </url>
   <url><loc>https://struktogrammer.dev/app</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url>
+    <loc>https://struktogrammer.dev/blog/cambridge-igcse-pseudocode-structogram</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/cambridge-igcse-pseudocode-structogram" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/cambridge-igcse-pseudocode-structogram" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://struktogrammer.dev/en/blog/cambridge-igcse-pseudocode-structogram</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/cambridge-igcse-pseudocode-structogram" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/cambridge-igcse-pseudocode-structogram" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://struktogrammer.dev/blog/aqa-gcse-pseudocode-structogram</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/aqa-gcse-pseudocode-structogram" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/aqa-gcse-pseudocode-structogram" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://struktogrammer.dev/en/blog/aqa-gcse-pseudocode-structogram</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/aqa-gcse-pseudocode-structogram" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/aqa-gcse-pseudocode-structogram" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://struktogrammer.dev/blog/eigene-operatoren-mit-platzhaltern-pseudocode</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/eigene-operatoren-mit-platzhaltern-pseudocode" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/eigene-operatoren-mit-platzhaltern-pseudocode" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://struktogrammer.dev/en/blog/eigene-operatoren-mit-platzhaltern-pseudocode</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/eigene-operatoren-mit-platzhaltern-pseudocode" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/eigene-operatoren-mit-platzhaltern-pseudocode" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://struktogrammer.dev/blog/pseudocode-styles-ocr-edexcel-ap-csp-ib</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/pseudocode-styles-ocr-edexcel-ap-csp-ib" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/pseudocode-styles-ocr-edexcel-ap-csp-ib" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://struktogrammer.dev/en/blog/pseudocode-styles-ocr-edexcel-ap-csp-ib</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/pseudocode-styles-ocr-edexcel-ap-csp-ib" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/pseudocode-styles-ocr-edexcel-ap-csp-ib" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://struktogrammer.dev/blog/nassi-shneiderman-diagram-generator-online-free</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/nassi-shneiderman-diagram-generator-online-free" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/nassi-shneiderman-diagram-generator-online-free" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://struktogrammer.dev/en/blog/nassi-shneiderman-diagram-generator-online-free</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/nassi-shneiderman-diagram-generator-online-free" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/nassi-shneiderman-diagram-generator-online-free" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://struktogrammer.dev/blog/nassi-shneiderman-diagram-vs-flowchart-exams</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/nassi-shneiderman-diagram-vs-flowchart-exams" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/nassi-shneiderman-diagram-vs-flowchart-exams" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://struktogrammer.dev/en/blog/nassi-shneiderman-diagram-vs-flowchart-exams</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/nassi-shneiderman-diagram-vs-flowchart-exams" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/nassi-shneiderman-diagram-vs-flowchart-exams" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://struktogrammer.dev/blog/struktogramm-editor-linux-appimage-deb-rpm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-editor-linux-appimage-deb-rpm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-editor-linux-appimage-deb-rpm" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://struktogrammer.dev/en/blog/struktogramm-editor-linux-appimage-deb-rpm</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogramm-editor-linux-appimage-deb-rpm" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogramm-editor-linux-appimage-deb-rpm" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://struktogrammer.dev/blog/structogram-to-python-pseudocode-converter</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/structogram-to-python-pseudocode-converter" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/structogram-to-python-pseudocode-converter" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://struktogrammer.dev/en/blog/structogram-to-python-pseudocode-converter</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/structogram-to-python-pseudocode-converter" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/structogram-to-python-pseudocode-converter" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://struktogrammer.dev/blog/struktogrammer-3-3-neuheiten-ueberblick</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogrammer-3-3-neuheiten-ueberblick" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogrammer-3-3-neuheiten-ueberblick" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://struktogrammer.dev/en/blog/struktogrammer-3-3-neuheiten-ueberblick</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://struktogrammer.dev/blog/struktogrammer-3-3-neuheiten-ueberblick" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://struktogrammer.dev/en/blog/struktogrammer-3-3-neuheiten-ueberblick" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>

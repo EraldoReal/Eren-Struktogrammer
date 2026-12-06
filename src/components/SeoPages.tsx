@@ -6,6 +6,8 @@ import { renderDiagramToSvgString } from '../engine/svgExport';
 import { createDefaultStyle } from '../model/defaults';
 import type { StruktogrammDocument } from '../model/types';
 import { DownloadNoticeModal, type DownloadPlatform } from './DownloadNoticeModal';
+import { DownloadPageContent } from './DownloadPageContent';
+import { useEditorStore } from '../store/editorStore';
 
 const GITHUB_REPO_URL = 'https://github.com/EraldoReal/Eren-Struktogrammer';
 
@@ -13,7 +15,8 @@ export type SeoPageRoute =
   | '/din-66261'
   | '/operatorenliste-abitur'
   | '/hus-struktogrammer-alternative'
-  | '/faq';
+  | '/faq'
+  | '/download';
 
 export interface SeoPageProps {
   route: SeoPageRoute;
@@ -62,6 +65,11 @@ const PAGE_META: Record<SeoPageRoute, { title: string; description: string }> = 
     description:
       'Moderne HuS Struktogrammer Alternative: Läuft direkt im Browser sowie nativ unter macOS & Windows ohne Java. Mit Dark Mode, SVG/PNG-Export und Operatorenliste.',
   },
+  '/download': {
+    title: 'Download: Struktogramm-Editor für Windows, macOS & Linux | Eren Struktogrammer',
+    description:
+      'Eren Struktogrammer herunterladen: Installer für Windows, macOS und Linux (AppImage, .deb, .rpm) sowie die Prüfungsversion. Kostenlos, ohne Java, komplett offline.',
+  },
   '/faq': {
     title: 'Häufige Fragen (FAQ) – Struktogramme online erstellen | Eren Struktogrammer',
     description:
@@ -77,6 +85,7 @@ export const SeoSubPage: React.FC<SeoPageProps> = ({
   onOpenStats,
 }) => {
   const [downloadModal, setDownloadModal] = useState<DownloadPlatform | null>(null);
+  const language = useEditorStore((s) => s.appSettings.language);
   useEffect(() => {
     const meta = PAGE_META[route];
     document.title = meta.title;
@@ -155,6 +164,17 @@ export const SeoSubPage: React.FC<SeoPageProps> = ({
             </button>
             <button
               type="button"
+              onClick={() => onNavigate('/download')}
+              className={`hidden sm:inline-block px-2 py-1 text-xs rounded cursor-pointer ${
+                route === '/download'
+                  ? 'font-semibold text-blue-700 bg-blue-50'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Download
+            </button>
+            <button
+              type="button"
               onClick={() => onNavigate('/faq')}
               className={`hidden sm:inline-block px-2 py-1 text-xs rounded cursor-pointer ${
                 route === '/faq'
@@ -185,6 +205,10 @@ export const SeoSubPage: React.FC<SeoPageProps> = ({
           <ArrowLeft className="w-3.5 h-3.5" />
           Zurück zur Startseite
         </button>
+
+        {route === '/download' && (
+          <DownloadPageContent isDe={language === 'de'} onDownload={setDownloadModal} onLaunchEditor={onLaunchEditor} />
+        )}
 
         {route === '/din-66261' && (
           <article className="bg-white border border-slate-300 rounded-lg p-6 sm:p-8 shadow-xs space-y-6">
@@ -478,7 +502,7 @@ export const SeoSubPage: React.FC<SeoPageProps> = ({
       <DownloadNoticeModal
         platform={downloadModal}
         onClose={() => setDownloadModal(null)}
-        language="de"
+        language={route === '/download' ? language : 'de'}
       />
     </div>
   );

@@ -102,10 +102,15 @@ jobs:
         run: |
           set -euo pipefail
           mkdir installers && cd installers
-          gh release download "${{ github.ref_name }}" --pattern '*_universal.dmg' --pattern '*_x64-setup.exe'
+          gh release download "${{ github.ref_name }}" --pattern '*_universal.dmg' --pattern '*_x64-setup.exe' \
+            --pattern '*_amd64.AppImage' --pattern '*_amd64.deb' --pattern '*.x86_64.rpm'
           cp ./*_universal.dmg Eren-Struktogrammer-macOS.dmg
           cp ./*_x64-setup.exe Eren-Struktogrammer-Windows.exe
-          gh release upload "${{ github.ref_name }}" Eren-Struktogrammer-macOS.dmg Eren-Struktogrammer-Windows.exe --clobber
+          cp ./*_amd64.AppImage Eren-Struktogrammer-Linux.AppImage
+          cp ./*_amd64.deb Eren-Struktogrammer-Linux.deb
+          cp ./*.x86_64.rpm Eren-Struktogrammer-Linux.rpm
+          gh release upload "${{ github.ref_name }}" Eren-Struktogrammer-macOS.dmg Eren-Struktogrammer-Windows.exe \
+            Eren-Struktogrammer-Linux.AppImage Eren-Struktogrammer-Linux.deb Eren-Struktogrammer-Linux.rpm --clobber
 
   build-exam:
     needs: build
@@ -185,6 +190,7 @@ jobs:
           gh release upload "$TAG" latest.json --clobber
           assets="$(gh release view "$TAG" --json assets --jq '.assets[].name')"
           for name in Eren-Struktogrammer-macOS.dmg Eren-Struktogrammer-Windows.exe \
+                      Eren-Struktogrammer-Linux.AppImage Eren-Struktogrammer-Linux.deb Eren-Struktogrammer-Linux.rpm \
                       Eren-Struktogrammer-Pruefung-macOS.dmg Eren-Struktogrammer-Pruefung-Windows.exe; do
             grep -qx "$name" <<<"$assets"
           done

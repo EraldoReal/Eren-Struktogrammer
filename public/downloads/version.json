@@ -1,6 +1,9 @@
 {
-  "version": "3.2.0",
+  "version": "3.3.0",
   "macUrl": "https://github.com/EraldoReal/Eren-Struktogrammer/releases/latest/download/Eren-Struktogrammer-macOS.dmg",
   "winUrl": "https://github.com/EraldoReal/Eren-Struktogrammer/releases/latest/download/Eren-Struktogrammer-Windows.exe",
-  "notes": "Release v3.2.0: Willkommensfenster, neues Startbild mit Sprüchen, zuletzt geöffnete Dateien, Animationen und neue Adresse struktogrammer.dev."
+  "notes": "Release v3.3.0: eigene Operatoren mit Bedeutung, fertige Pseudocode-Listen für Englisch, Prüfung auf Englisch, Sprache anfragen und neue Download-Seite mit Linux-Installern.",
+  "linuxAppImageUrl": "https://github.com/EraldoReal/Eren-Struktogrammer/releases/latest/download/Eren-Struktogrammer-Linux.AppImage",
+  "linuxDebUrl": "https://github.com/EraldoReal/Eren-Struktogrammer/releases/latest/download/Eren-Struktogrammer-Linux.deb",
+  "linuxRpmUrl": "https://github.com/EraldoReal/Eren-Struktogrammer/releases/latest/download/Eren-Struktogrammer-Linux.rpm"
 }

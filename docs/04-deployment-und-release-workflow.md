@@ -90,3 +90,12 @@ Klicks auf die Download-Buttons im `DownloadNoticeModal` zählen über `POST htt
 - **Container:** `public_downloads_api` (compose-Service `downloads_api`, `node:22-alpine` mit `--experimental-sqlite`), nur Docker-intern auf `public_network:3102`, kein Host-Port.
 - **Server-Pfad:** `/home/eren/server/public-net/downloads-api/` (`server.mjs`, SQLite in `data/downloads.db`).
 - **Datenschutz:** Speichert ausschließlich aggregierte Zähler — keine IP-Adressen, keine Cookies, kein User-Agent (nur In-Memory-Rate-Limit).
+
+
+## Download-Seite und Linux-Installer (ab v3.3)
+
+- Die Website hat eine Seite `/download` (`DownloadPageContent.tsx`, als Route in `SeoPages.tsx`, vorgerendert, in der Sitemap): oben Mac und Windows, darunter Linux (AppImage, .deb, .rpm), die Prüfungsversion und die letzten fünf Versionen mit Änderungsliste (aus `src/data/changelog.ts`).
+- Der Job `stable-names` in `.github/workflows/build-desktop.yml` legt zusätzlich zu den Mac-/Windows-Namen versionsfreie Linux-Namen an: `Eren-Struktogrammer-Linux.AppImage`, `.deb`, `.rpm` (`src/config/downloads.ts`, `LINUX_FILES`). Der Veröffentlichen-Job prüft, dass sie vorhanden sind; fehlt eine, bleibt das Release ein Entwurf. Ein Test (`downloads.test.ts`) hält Workflow, Konfiguration und `version.json` zusammen.
+- Linux-Downloads zählt der Download-Zähler nicht (der Dienst auf dem Server kennt nur mac, windows, mac-exam, windows-exam).
+- Neue Blog-Artikel: `src/data/blogPostsPart5.ts` plus je zwei Einträge (de/en) in `public/sitemap.xml`; der Test `blogPosts.test.ts` prüft Vollständigkeit und Sitemap.
+- „Über den Entwickler“ steht in `src/data/aboutDeveloper.ts`; solange dort `null` steht, erscheint der Abschnitt nicht.

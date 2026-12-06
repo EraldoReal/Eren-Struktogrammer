@@ -4,6 +4,10 @@
 // They are skipped automatically when python3 is not installed.
 import { describe, expect, it } from 'vitest';
 import { BLOG_POSTS } from '../data/blogPosts.ts';
+import { OPERATOR_LISTS } from '../data/operatorLists.ts';
+import type { CustomOperatorEntry } from '../model/types.ts';
+import { setCustomOperators } from './customOperators.ts';
+import { addList } from './operatorLists.ts';
 import { OPERATORS_LIST } from '../data/operators.ts';
 import type { DiagramNode, StruktogrammDocument } from '../model/types.ts';
 import {
@@ -113,10 +117,16 @@ describe.skipIf(!hasPython)('python export – app corpus', () => {
   });
 
   it('known example diagrams translate without warnings', () => {
-    for (const d of blogDiagrams) {
-      const r = convertDiagramToPythonDetailed(d);
-      // "Hauptprogramm" / "preisMitSteuer" use placeholders that are real, valid calls.
-      expect(r.warnings.map((w) => w.text), d.name).toEqual([]);
+    // the examples in the pseudocode articles are written in the notation of an operator list
+    setCustomOperators(OPERATOR_LISTS.reduce<CustomOperatorEntry[]>((all, list) => addList(all, list), []));
+    try {
+      for (const d of blogDiagrams) {
+        const r = convertDiagramToPythonDetailed(d);
+        // "Hauptprogramm" / "preisMitSteuer" use placeholders that are real, valid calls.
+        expect(r.warnings.map((w) => w.text), d.name).toEqual([]);
+      }
+    } finally {
+      setCustomOperators([]);
     }
   });
 });

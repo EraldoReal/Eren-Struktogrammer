@@ -9,6 +9,28 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '3.3.0',
+    date: '2026-12-06',
+    titleDe: 'Eigene Operatoren, Pseudocode-Listen für Englisch & Linux-Downloads',
+    titleEn: 'Own operators, pseudocode lists for English & Linux downloads',
+    changesDe: [
+      'Eigene Operatoren mit Bedeutung: Befehle mit Platzhaltern wie „Setze {name} auf {value}“ anlegen. Umwandlung nach Python, Variablenverfolgung, Prüfung und Vorschläge verstehen sie.',
+      'Fertige Pseudocode-Listen für Englisch: Plain English, Cambridge IGCSE & A Level, AQA GCSE, Python-style (OCR, Edexcel), AP Computer Science Principles und IB. Im Onboarding und im Operatoren-Panel wählbar; jede Sprache hat ihre eigene Liste.',
+      'Die Struktogramm-Prüfung („Prüfen“, Hinweise am Kasten) läuft jetzt auch auf Englisch, mit englischen Meldungen.',
+      '„Sprache anfragen“: Wünsche für weitere Sprachen gehen direkt an den Entwickler (Optionen, Einstellungen, Onboarding und Befehlssuche).',
+      'Neue Download-Seite mit allen Installern, jetzt auch für Linux (AppImage, .deb, .rpm) und die Prüfungsversion.',
+      'Englische Standardnamen für neue Projekte und Struktogramme.',
+    ],
+    changesEn: [
+      'Own operators with a meaning: create commands with placeholders such as “Set {name} to {value}”. The Python conversion, variable tracking, checks and suggestions understand them.',
+      'Ready-made pseudocode lists for English: Plain English, Cambridge IGCSE & A Level, AQA GCSE, Python-style (OCR, Edexcel), AP Computer Science Principles and IB. Pick them in the onboarding or the Operators panel; every language has its own list.',
+      'The structogram checks (“Check”, hints on the element) now work in English, with English messages.',
+      '“Request a language”: wishes for more languages go straight to the developer (Options, Settings, onboarding and command search).',
+      'A new download page with every installer, now including Linux (AppImage, .deb, .rpm) and the Exam Edition.',
+      'English default names for new projects and structograms.',
+    ],
+  },
+  {
     version: '3.2.0',
     date: '2026-12-05',
     titleDe: 'Willkommensfenster, neues Startbild & struktogrammer.dev',

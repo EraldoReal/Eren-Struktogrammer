@@ -28,6 +28,11 @@ const SEO_META: Record<SeoPageRoute, { title: string; description: string }> = {
     description:
       'Moderne HuS Struktogrammer Alternative: Läuft direkt im Browser sowie nativ unter macOS & Windows ohne Java. Mit Dark Mode, SVG/PNG-Export und Operatorenliste.',
   },
+  '/download': {
+    title: 'Download: Struktogramm-Editor für Windows, macOS & Linux | Eren Struktogrammer',
+    description:
+      'Eren Struktogrammer herunterladen: Installer für Windows, macOS und Linux (AppImage, .deb, .rpm) sowie die Prüfungsversion. Kostenlos, ohne Java, komplett offline.',
+  },
   '/faq': {
     title: 'Häufige Fragen (FAQ) – Struktogramme online erstellen | Eren Struktogrammer',
     description:

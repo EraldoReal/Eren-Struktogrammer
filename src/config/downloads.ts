@@ -18,3 +18,19 @@ export const INSTALLER_FILES: Record<DownloadPlatform, string> = {
 export function installerUrl(platform: DownloadPlatform): string {
   return `${RELEASE_DOWNLOAD_BASE}/${INSTALLER_FILES[platform]}`;
 }
+
+/** Linux installers (not counted by the download counter, whose server only knows the four platforms above). */
+export const LINUX_FILES = {
+  appimage: 'Eren-Struktogrammer-Linux.AppImage',
+  deb: 'Eren-Struktogrammer-Linux.deb',
+  rpm: 'Eren-Struktogrammer-Linux.rpm',
+} as const;
+
+export type LinuxPackage = keyof typeof LINUX_FILES;
+
+export function linuxUrl(kind: LinuxPackage): string {
+  return `${RELEASE_DOWNLOAD_BASE}/${LINUX_FILES[kind]}`;
+}
+
+/** The page that lists every installer. */
+export const DOWNLOAD_PAGE_PATH = '/download';
