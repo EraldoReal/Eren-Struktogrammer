@@ -4,19 +4,19 @@ import { ABOUT_DEVELOPER } from '../data/aboutDeveloper';
 import { AboutDeveloperSection } from './AboutDeveloperSection';
 
 describe('about the developer', () => {
-  it('has texts in both languages and shows them', () => {
+  it('has texts in both languages and shows them in the first person', () => {
     expect(ABOUT_DEVELOPER).not.toBeNull();
-    expect(renderToString(<AboutDeveloperSection isDe />)).toContain('Über den Entwickler');
+    const german = renderToString(<AboutDeveloperSection isDe />);
+    expect(german).toContain('Über den Entwickler');
+    expect(german).toContain('Ich bin ein junger Entwickler aus Deutschland');
     const english = renderToString(<AboutDeveloperSection isDe={false} />);
     expect(english).toContain('About the developer');
-    expect(english).toContain('self-hosted on his own server');
-    expect(renderToString(<AboutDeveloperSection isDe />)).toContain('selbst gehostet auf seinem eigenen Server');
+    expect(english).toContain('I am a young developer from Germany');
   });
 
-  it('is only what the developer said: short, with no facts of its own', () => {
-    for (const about of [ABOUT_DEVELOPER!.de, ABOUT_DEVELOPER!.en]) {
-      expect(about.paragraphs).toHaveLength(1);
-      expect(about.facts).toBeUndefined();
-    }
+  it('names the tools it was made with and the real stack', () => {
+    const text = JSON.stringify(ABOUT_DEVELOPER);
+    for (const word of ['Antigravity', 'Claude Code', 'TypeScript', 'React', 'Tauri', 'Pyodide']) expect(text).toContain(word);
+    expect(text).not.toMatch(/\ber ist\b|\bhe is\b/i); // it is written by the developer, not about him
   });
 });

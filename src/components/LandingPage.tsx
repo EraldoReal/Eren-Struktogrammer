@@ -754,16 +754,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           aria-labelledby="v3-heading"
           className="bg-white border border-slate-300 rounded-lg p-5 sm:p-6 shadow-xs space-y-6"
         >
-          {/* Ambient radial glow + subtle grid */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-600/20 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-28 -right-20 w-[28rem] h-[28rem] rounded-full bg-indigo-500/20 blur-3xl"
-          />
-
           {/* New in version 3 */}
           <NewInVersion3 isDe={isDe} onLaunchEditor={onLaunchEditor} onNavigate={onNavigate} />
 

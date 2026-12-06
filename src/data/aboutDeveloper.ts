@@ -19,13 +19,29 @@ export const ABOUT_DEVELOPER: AboutDeveloper | null = {
   de: {
     heading: 'Über den Entwickler',
     paragraphs: [
-      'Eren, Entwickler, jung und technisch sehr versiert. Er versucht, Alternativen zu alter Software zu bauen, selbst gehostet auf seinem eigenen Server.',
+      'Ich bin ein junger Entwickler aus Deutschland. Ich versuche, Alternativen zu alter Software zu bauen, und hoste sie selbst auf meinem eigenen Server.',
+      'Ich arbeite natürlich viel mit KI, und dieses Projekt wäre ohne die Unterstützung von KI nicht möglich gewesen. Es ist mit Antigravity und Claude Code entstanden.',
+      'Ich programmiere seit sechs Jahren: Angefangen habe ich mit Unity und C#, später kamen HTML und JavaScript dazu, dann Python. Dieses Projekt ist in TypeScript mit React geschrieben.',
+    ],
+    facts: [
+      'Oberfläche: React und TypeScript, gebaut mit Vite, gestaltet mit Tailwind CSS',
+      'Desktop-Apps für Windows, macOS und Linux: Tauri (Rust)',
+      'Python direkt in der App: Pyodide, komplett offline',
+      'Zustandsverwaltung: Zustand; getestet mit Vitest',
     ],
   },
   en: {
     heading: 'About the developer',
     paragraphs: [
-      'Eren, developer, young and technically very capable. He tries to build alternatives to old software, self-hosted on his own server.',
+      'I am a young developer from Germany. I try to build alternatives to old software, and I host it myself on my own server.',
+      'Of course I work a lot with AI, and this project would not have been possible without its support. It was made with Antigravity and Claude Code.',
+      'I have been programming for six years: I started with Unity and C#, later came HTML and JavaScript, then Python. This project is written in TypeScript with React.',
+    ],
+    facts: [
+      'Interface: React and TypeScript, built with Vite, styled with Tailwind CSS',
+      'Desktop apps for Windows, macOS and Linux: Tauri (Rust)',
+      'Python inside the app: Pyodide, completely offline',
+      'State management: Zustand; tested with Vitest',
     ],
   },
 };

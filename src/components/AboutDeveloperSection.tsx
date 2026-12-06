@@ -18,11 +18,14 @@ export const AboutDeveloperSection: React.FC<{ isDe: boolean }> = ({ isDe }) => 
         ))}
       </div>
       {about.facts && about.facts.length > 0 && (
-        <ul className="list-disc pl-5 text-xs sm:text-sm text-slate-600 space-y-0.5">
-          {about.facts.map((fact) => (
-            <li key={fact}>{fact}</li>
-          ))}
-        </ul>
+        <div className="space-y-1">
+          <h3 className="text-xs sm:text-sm font-semibold text-slate-900">{isDe ? 'Technik' : 'Tech stack'}</h3>
+          <ul className="list-disc pl-5 text-xs sm:text-sm text-slate-600 space-y-0.5">
+            {about.facts.map((fact) => (
+              <li key={fact}>{fact}</li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   );
