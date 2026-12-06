@@ -18,7 +18,7 @@ import {
 import { buildAutocompleteSuggestions } from './autocomplete';
 import { convertDiagramToPython, convertProjectToPythonDetailed, translateSequenceLine } from './pythonExport';
 import { collectDiagramHints } from './structogramCheck';
-import { hasPython, pythonSyntaxErrors } from './testUtils/python';
+import { hasPython, pythonSyntaxErrors, runPython } from './testUtils/python';
 import { doc, mulberry32, project, seq } from './testUtils/pythonFuzz';
 
 afterEach(() => setCustomOperators([]));
@@ -136,6 +136,53 @@ describe('real programs of every dialect', () => {
       const german = convertProjectToPythonDetailed(project([...helpers(), mainOf(program.german)]), null).code;
       setCustomOperators(allEntries());
       expect(own, id).toBe(german);
+    }
+  });
+});
+
+describe.skipIf(!hasPython)('every list: the Python really runs and prints the same as the German program', () => {
+  // a counting program with a function call, written once per dialect and once in German
+  const RUNS: Record<string, { lines: string[]; german: string[]; whileCondition: string; body: string[]; germanBody: string[] }> = {
+    'plain-en': { lines: ['Declare total as Integer = 0', 'Declare limit as Integer = 3'], german: ['Deklaration und Initialisierung: total als Integer = 0', 'Deklaration und Initialisierung: limit als Integer = 3'], whileCondition: 'total < limit', body: ['Set total to total + 1', 'Print line total', 'Call greet(total)'], germanBody: ['Zuweisung: total = total + 1', 'Ausgabe: total + Zeilenumbruch', 'Aufruf: greet(total)'] },
+    cambridge: { lines: ['DECLARE total : INTEGER', 'total ← 0', 'CONSTANT limit ← 3'], german: ['Deklaration: total als INTEGER', 'Initialisierung: total = 0', 'Initialisierung: limit = 3'], whileCondition: 'total < limit', body: ['total <- total + 1', 'OUTPUT total', 'CALL greet(total)'], germanBody: ['Initialisierung: total = total + 1', 'Ausgabe: total', 'Aufruf: greet(total)'] },
+    aqa: { lines: ['total ← 0', 'CONSTANT limit ← 3'], german: ['Initialisierung: total = 0', 'Initialisierung: limit = 3'], whileCondition: 'total < limit', body: ['total ← total + 1', 'OUTPUT total', 'greet(total)'], germanBody: ['Initialisierung: total = total + 1', 'Ausgabe: total', 'Aufruf: greet(total)'] },
+    'python-style': { lines: ['total = 0', 'limit = 3'], german: ['Initialisierung: total = 0', 'Initialisierung: limit = 3'], whileCondition: 'total < limit', body: ['total = total + 1', 'print(total)', 'greet(total)'], germanBody: ['Initialisierung: total = total + 1', 'Ausgabe: total', 'Aufruf: greet(total)'] },
+    'ap-csp': { lines: ['total ← 0', 'limit ← 3'], german: ['Initialisierung: total = 0', 'Initialisierung: limit = 3'], whileCondition: 'total < limit', body: ['total ← total + 1', 'DISPLAYNL(total)', 'greet(total)'], germanBody: ['Initialisierung: total = total + 1', 'Ausgabe: total + Zeilenumbruch', 'Aufruf: greet(total)'] },
+    ib: { lines: ['total = 0', 'limit = 3'], german: ['Initialisierung: total = 0', 'Initialisierung: limit = 3'], whileCondition: 'total < limit', body: ['total = total + 1', 'output total', 'greet(total)'], germanBody: ['Initialisierung: total = total + 1', 'Ausgabe: total', 'Aufruf: greet(total)'] },
+  };
+  const greet = () => doc('greet(n)', [seq('Ausgabe: "ok " + n')], 'n');
+  const mainDoc = (lines: string[], cond: string, body: string[]) =>
+    doc('Main', [...lines.map((l) => seq(l)), { id: `w-${lines.length}`, type: 'while', text: cond, body: body.map((l) => seq(l)) } as DiagramNode]);
+
+  it.each(OPERATOR_LISTS.map((l) => [l.id] as const))('%s', (id) => {
+    const run = RUNS[id];
+    setCustomOperators(listEntries(findList(id)!));
+    const own = convertProjectToPythonDetailed(project([greet(), mainDoc(run.lines, run.whileCondition, run.body)]), null).code;
+    setCustomOperators([]);
+    const german = convertProjectToPythonDetailed(project([greet(), mainDoc(run.german, run.whileCondition, run.germanBody)]), null).code;
+    const ownResult = runPython(own);
+    const germanResult = runPython(german);
+    expect(ownResult.status, ownResult.stderr).toBe(0);
+    expect(ownResult.stdout.trim().length).toBeGreaterThan(0);
+    expect(ownResult.stdout).toBe(germanResult.stdout);
+    expect(ownResult.stdout).toContain('ok 3');
+  });
+
+  it('reads input in every dialect that has an input command', () => {
+    const INPUTS: Record<string, string[]> = {
+      'plain-en': ['Read name', 'Print name'],
+      cambridge: ['INPUT name', 'OUTPUT name'],
+      aqa: ['name ← USERINPUT', 'OUTPUT name'],
+      'python-style': ['name = input()', 'print(name)'],
+      'ap-csp': ['name ← INPUT()', 'DISPLAYNL(name)'],
+      ib: ['input name', 'output name'],
+    };
+    for (const list of OPERATOR_LISTS) {
+      setCustomOperators(listEntries(list));
+      const code = convertDiagramToPython(doc('Main', INPUTS[list.id].map((l) => seq(l))));
+      const result = runPython(code, 'Eren\n');
+      expect(result.status, `${list.id}: ${result.stderr}`).toBe(0);
+      expect(result.stdout.trim(), list.id).toBe('Eren');
     }
   });
 });

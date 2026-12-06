@@ -61,9 +61,9 @@ const PAGE_META: Record<SeoPageRoute, { title: string; description: string }> = 
       'Vollständige Operatorenliste für Struktogramme im Informatik-Abitur Baden-Württemberg (v2.2): Deklaration, Initialisierung, Schleifen, Arrays und Unterprogramme.',
   },
   '/hus-struktogrammer-alternative': {
-    title: 'HuS Struktogrammer Alternative ohne Java (Browser, Mac & Windows)',
+    title: 'HuS Struktogrammer Alternative ohne Java (Browser, Mac, Windows & Linux)',
     description:
-      'Moderne HuS Struktogrammer Alternative: Läuft direkt im Browser sowie nativ unter macOS & Windows ohne Java. Mit Dark Mode, SVG/PNG-Export und Operatorenliste.',
+      'Moderne HuS Struktogrammer Alternative: Läuft direkt im Browser sowie nativ unter macOS, Windows & Linux ohne Java. Mit Dark Mode, SVG/PNG-Export und Operatorenliste.',
   },
   '/download': {
     title: 'Download: Struktogramm-Editor für Windows, macOS & Linux | Eren Struktogrammer',

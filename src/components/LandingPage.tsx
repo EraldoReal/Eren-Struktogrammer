@@ -34,6 +34,7 @@ import { useEditorStore } from '../store/editorStore';
 import { DownloadNoticeModal, type DownloadPlatform } from './DownloadNoticeModal';
 
 const GITHUB_REPO_URL = 'https://github.com/EraldoReal/Eren-Struktogrammer';
+const VERSION_BAND_KEY = 'strukto.versionBand.dismissed';
 // Auto-expiring 2-day notice for the desktop bundle identifier migration (de.hus.* -> app.best-tools.*).
 const IDENTIFIER_NOTICE_EXPIRES_AT = Date.parse('2026-12-03T23:59:59+01:00');
 
@@ -164,6 +165,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 }) => {
   const [downloadModal, setDownloadModal] = useState<DownloadPlatform | null>(null);
   const [noticeDismissed, setNoticeDismissed] = useState(false);
+  // the band for the newest version can be closed; it comes back with the next version
+  const [bandDismissed, setBandDismissed] = useState(() => {
+    try {
+      return typeof window !== 'undefined' && window.localStorage.getItem(VERSION_BAND_KEY) === CHANGELOG_RELEASES[0].version;
+    } catch {
+      return false;
+    }
+  });
+  const dismissBand = () => {
+    setBandDismissed(true);
+    try {
+      window.localStorage.setItem(VERSION_BAND_KEY, CHANGELOG_RELEASES[0].version);
+    } catch {
+      // storage blocked: the band returns on the next visit
+    }
+  };
   const [showAllChangelog, setShowAllChangelog] = useState(false);
   const showIdentifierNotice = !noticeDismissed && Date.now() < IDENTIFIER_NOTICE_EXPIRES_AT;
   const language = useEditorStore((s) => s.appSettings.language);
@@ -411,6 +428,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         )}
 
         {/* The newest version, taken from the changelog */}
+        {!bandDismissed && (
         <section
           aria-label={isDe ? 'Neue Version' : 'New version'}
           data-testid="version-band"
@@ -420,7 +438,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <strong className="font-semibold">{isDe ? `Version ${CHANGELOG_RELEASES[0].version} ist da: ` : `Version ${CHANGELOG_RELEASES[0].version} is out: `}</strong>
             {isDe ? CHANGELOG_RELEASES[0].titleDe : CHANGELOG_RELEASES[0].titleEn}
           </p>
-          <div className="flex flex-wrap gap-2 text-xs font-semibold">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
             <a
               href="/download"
               onClick={(e) => {
@@ -436,8 +454,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <a href="#changelog" className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-blue-800 hover:bg-blue-100">
               {isDe ? 'Was ist neu?' : "What's new?"}
             </a>
+            <button
+              type="button"
+              onClick={dismissBand}
+              data-testid="version-band-dismiss"
+              aria-label={isDe ? 'Hinweis schließen' : 'Dismiss notice'}
+              className="rounded p-1 text-blue-700 hover:bg-blue-100 cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
         </section>
+        )}
 
         {/* Hero */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -461,8 +489,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
             <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 leading-tight">
               {isDe
-                ? 'Struktogramme nach DIN 66261 erstellen — im Browser, auf Mac & Windows.'
-                : 'Create DIN 66261 Structograms — in the browser, on Mac & Windows.'}
+                ? 'Struktogramme nach DIN 66261 erstellen — im Browser, auf Mac, Windows & Linux.'
+                : 'Create DIN 66261 Structograms — in the browser, on Mac, Windows & Linux.'}
             </h1>
 
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
@@ -724,7 +752,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         {/* New in 3.x showcase (with the version 2 feature cards below it) */}
         <section
           aria-labelledby="v3-heading"
-          className="relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 text-slate-100 p-6 sm:p-8 lg:p-10 shadow-2xl space-y-8"
+          className="bg-white border border-slate-300 rounded-lg p-5 sm:p-6 shadow-xs space-y-6"
         >
           {/* Ambient radial glow + subtle grid */}
           <div
@@ -739,53 +767,53 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* New in version 3 */}
           <NewInVersion3 isDe={isDe} onLaunchEditor={onLaunchEditor} onNavigate={onNavigate} />
 
-          <h3 className="relative text-sm sm:text-base font-bold text-slate-200">
+          <h3 className="text-sm sm:text-base font-bold text-slate-900">
             {isDe ? 'Und weiterhin dabei: die Smart-Engines aus Version 2' : 'And still on board: the smart engines from version 2'}
           </h3>
 
           {/* 6 Bento Feature Cards */}
-          <div className="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {(isDe
               ? [
                   {
                     icon: Sparkles,
                     badge: 'IntelliSense',
-                    badgeCls: 'bg-indigo-500/15 text-indigo-300 border-indigo-400/30',
+                    badgeCls: 'bg-indigo-50 text-indigo-700 border-indigo-200',
                     title: 'VS-Code-Autovervollständigung (DE)',
                     desc: 'Phasen-genaue Vorschläge für Operatoren, Typen, Parameter, Variablen & Projekt-Funktionen mit Tab oder optional Enter.',
                   },
                   {
                     icon: Code2,
                     badge: 'Variablen-Scope',
-                    badgeCls: 'bg-orange-500/15 text-orange-300 border-orange-400/30',
+                    badgeCls: 'bg-orange-50 text-orange-700 border-orange-200',
                     title: 'Scope- & Funktions-Erkennung',
                     desc: 'Liest Parameter direkt aus dem Tabellenkopf sowie Variablen aus Zweigen und Schleifen automatisch aus.',
                   },
                   {
                     icon: Wand2,
                     badge: 'Smart-Format',
-                    badgeCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+                    badgeCls: 'bg-emerald-50 text-emerald-700 border-emerald-200',
                     title: 'Word-Style Smart-Lowercase',
                     desc: 'Schreibt Variablen automatisch klein, schützt Strings & Konstanten und bietet 1-Klick-„Groß behalten“.',
                   },
                   {
                     icon: AlertTriangle,
                     badge: 'Live-Check',
-                    badgeCls: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
+                    badgeCls: 'bg-amber-50 text-amber-700 border-amber-200',
                     title: 'Struktogramm-Check (!)',
                     desc: 'Markiert unbekannte oder falsch getippte Variablen dezent direkt am Element — jederzeit abwählbar.',
                   },
                   {
                     icon: Lock,
                     badge: 'Klausuren',
-                    badgeCls: 'bg-rose-500/15 text-rose-300 border-rose-400/30',
+                    badgeCls: 'bg-rose-50 text-rose-700 border-rose-200',
                     title: 'Prüfungsmodus („PRÜFUNG“)',
                     desc: 'Deaktiviert alle v2-Hilfen für Klausuren und zeigt oben rechts unübersehbar „PRÜFUNG“ an.',
                   },
                   {
                     icon: TabletSmartphone,
                     badge: 'Retina & iPad',
-                    badgeCls: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30',
+                    badgeCls: 'bg-cyan-50 text-cyan-700 border-cyan-200',
                     title: 'Vektor-Zoom, Titel-Edit & Touch',
                     desc: 'Gestochen scharf bis 250 % Zoom, Tabellen-Kopfzeile per Doppelklick änderbar und volle iPad-Touch-Gesten.',
                   },
@@ -794,42 +822,42 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   {
                     icon: Sparkles,
                     badge: 'IntelliSense',
-                    badgeCls: 'bg-indigo-500/15 text-indigo-300 border-indigo-400/30',
+                    badgeCls: 'bg-indigo-50 text-indigo-700 border-indigo-200',
                     title: 'VS Code-Style Auto-Completion',
                     desc: 'Context-aware suggestions for operators, data types, parameters, scoped variables, and callable functions.',
                   },
                   {
                     icon: Code2,
                     badge: 'Variable Scope',
-                    badgeCls: 'bg-orange-500/15 text-orange-300 border-orange-400/30',
+                    badgeCls: 'bg-orange-50 text-orange-700 border-orange-200',
                     title: 'Scope & Parameter Tracking',
                     desc: 'Tracks function parameters from headers alongside variables from declarations, branches, and loops.',
                   },
                   {
                     icon: Wand2,
                     badge: 'Smart Format',
-                    badgeCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+                    badgeCls: 'bg-emerald-50 text-emerald-700 border-emerald-200',
                     title: 'Word-Style Smart Lowercase',
                     desc: 'Automatically lowercases variable identifiers while protecting strings and constants, with 1-click override.',
                   },
                   {
                     icon: AlertTriangle,
                     badge: 'Live Check',
-                    badgeCls: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
+                    badgeCls: 'bg-amber-50 text-amber-700 border-amber-200',
                     title: 'Structogram Variable Check',
                     desc: 'Flags undeclared variables and typos live directly on nodes without cluttering exports.',
                   },
                   {
                     icon: Lock,
                     badge: 'Exams',
-                    badgeCls: 'bg-rose-500/15 text-rose-300 border-rose-400/30',
+                    badgeCls: 'bg-rose-50 text-rose-700 border-rose-200',
                     title: 'Exam Mode ("EXAM" Badge)',
                     desc: 'Locks off all v2 helpers for exams and shows a bold red EXAM banner at the top right.',
                   },
                   {
                     icon: TabletSmartphone,
                     badge: 'Retina & iPad',
-                    badgeCls: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30',
+                    badgeCls: 'bg-cyan-50 text-cyan-700 border-cyan-200',
                     title: 'Vector Zoom, Title Edit & Touch',
                     desc: 'Razor-sharp native vector zoom up to 250%, inline table header editing, and full iPad touch support.',
                   },
@@ -839,7 +867,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               return (
                 <div
                   key={feat.title}
-                  className="rounded-xl border border-slate-800 bg-slate-900/75 hover:border-slate-700 hover:bg-slate-900 p-4 space-y-2 transition-colors"
+                  className="rounded-lg border border-slate-200 bg-slate-50 hover:border-slate-300 p-4 space-y-2 transition-colors"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span
@@ -847,10 +875,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     >
                       {feat.badge}
                     </span>
-                    <Icon className="w-4 h-4 text-slate-400" />
+                    <Icon className="w-4 h-4 text-slate-500" />
                   </div>
-                  <h3 className="text-sm font-bold text-white">{feat.title}</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">{feat.desc}</p>
+                  <h3 className="text-sm font-bold text-slate-900">{feat.title}</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">{feat.desc}</p>
                 </div>
               );
             })}

@@ -62,19 +62,19 @@ export const NewInVersion3: React.FC<{
   return (
     <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
       <div className="lg:col-span-6 space-y-5">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-[0.6875rem] font-mono font-semibold tracking-wider uppercase">
-          <Sparkles className="w-3.5 h-3.5 text-blue-400" />
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[0.6875rem] font-mono font-semibold tracking-wider uppercase">
+          <Sparkles className="w-3.5 h-3.5 text-blue-600" />
           <span>{`VERSION ${latest.version} LIVE`}</span>
         </div>
 
         <h2
           id="v3-heading"
-          className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-[1.15] bg-gradient-to-r from-white via-blue-100 to-indigo-300 bg-clip-text text-transparent"
+          className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-[1.15] text-slate-900"
         >
           {text('Dein Pseudocode, dein Struktogramm.', 'Your pseudocode, your structogram.')}
         </h2>
 
-        <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xl">
+        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-xl">
           {text(
             'Schreib so, wie dein Unterricht oder deine Prüfung es verlangt: Fertige Listen für Cambridge, AQA, OCR/Edexcel, AP CSP und IB, eigene Befehle mit Platzhaltern und die Struktogramm-Prüfung jetzt auch auf Englisch. Das Programm versteht, was du meinst, und macht daraus Python.',
             'Write the way your class or exam expects it: ready-made lists for Cambridge, AQA, OCR/Edexcel, AP CSP and IB, own commands with placeholders, and the structogram checks now in English, too. The program understands what you mean and turns it into Python.',
@@ -87,9 +87,9 @@ export const NewInVersion3: React.FC<{
             { value: '2', label: text('Sprachen mit Prüfung', 'languages with checks') },
             { value: '3', label: text('Windows · Mac · Linux', 'Windows · Mac · Linux') },
           ].map((spec) => (
-            <div key={spec.label} className="rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-2.5">
-              <div className="text-base sm:text-lg font-extrabold text-white font-mono">{spec.value}</div>
-              <div className="text-[0.6875rem] text-slate-400">{spec.label}</div>
+            <div key={spec.label} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+              <div className="text-base sm:text-lg font-extrabold text-slate-900 font-mono">{spec.value}</div>
+              <div className="text-[0.6875rem] text-slate-500">{spec.label}</div>
             </div>
           ))}
         </div>
@@ -98,7 +98,7 @@ export const NewInVersion3: React.FC<{
           <button
             type="button"
             onClick={onLaunchEditor}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer"
           >
             {text('Jetzt ausprobieren', 'Try it now')}
             <ArrowRight className="w-3.5 h-3.5" />
@@ -111,7 +111,7 @@ export const NewInVersion3: React.FC<{
                 onNavigate('/download');
               }
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-semibold border border-slate-600 text-slate-100 hover:bg-slate-800 transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-semibold border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 transition-colors"
           >
             {text('Alle Downloads', 'All downloads')}
           </a>
@@ -119,8 +119,8 @@ export const NewInVersion3: React.FC<{
       </div>
 
       <div className="lg:col-span-6">
-        <div className="rounded-xl border border-slate-700 bg-slate-900/90 shadow-xl overflow-hidden">
-          <div role="tablist" aria-label={text('Neu in Version 3', 'New in version 3')} className="flex border-b border-slate-700 bg-slate-900">
+        <div className="rounded-lg border border-slate-300 bg-white shadow-xs overflow-hidden">
+          <div role="tablist" aria-label={text('Neu in Version 3', 'New in version 3')} className="flex border-b border-slate-200 bg-slate-50">
             {tabs.map((t) => (
               <button
                 key={t.id}
@@ -129,7 +129,7 @@ export const NewInVersion3: React.FC<{
                 aria-selected={tab === t.id}
                 onClick={() => setTab(t.id)}
                 className={`flex-1 px-3 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
-                  tab === t.id ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-slate-200'
+                  tab === t.id ? 'bg-white text-blue-700 border-b-2 border-blue-600' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
                 {t.label}
@@ -147,16 +147,16 @@ export const NewInVersion3: React.FC<{
                     onClick={() => setListId(l.id)}
                     aria-pressed={listId === l.id}
                     className={`rounded-full border px-2.5 py-1 text-[0.6875rem] font-medium cursor-pointer transition-colors ${
-                      listId === l.id ? 'border-blue-400 bg-blue-500/20 text-blue-200' : 'border-slate-700 text-slate-400 hover:text-slate-200'
+                      listId === l.id ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-slate-300 text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     {l.name}
                   </button>
                 ))}
               </div>
-              <div className="rounded-md bg-white p-2 overflow-x-auto" dangerouslySetInnerHTML={{ __html: svgs[list.id] }} />
-              <p className="text-[0.6875rem] text-slate-400 leading-relaxed">
-                {list.description}{' '}
+              <div className="rounded-md border border-slate-200 bg-white p-2 overflow-x-auto" dangerouslySetInnerHTML={{ __html: svgs[list.id] }} />
+              <p className="text-[0.6875rem] text-slate-500 leading-relaxed">
+                {!isDe && `${list.description} `}
                 {text('Diese Zeilen versteht der Struktogrammer: Umwandlung nach Python, Variablen und Prüfung.', 'The Struktogrammer understands these lines: Python conversion, variables and checks.')}
               </p>
             </div>
@@ -164,32 +164,32 @@ export const NewInVersion3: React.FC<{
 
           {tab === 'operators' && (
             <div className="p-4 space-y-3 text-xs" data-testid="v3-operators">
-              <p className="text-slate-300">{text('Eigenen Befehl anlegen: Platzhalter sagen dem Programm, was gemeint ist.', 'Create your own command: placeholders tell the program what you mean.')}</p>
-              <div className="rounded-md border border-slate-700 bg-slate-950 p-3 space-y-2 font-mono">
-                <div className="text-slate-400">{text('Befehl', 'Command')}</div>
-                <div className="text-sm text-white">{text('Setze {name} auf {value}', 'Set {name} to {value}')}</div>
+              <p className="text-slate-600">{text('Eigenen Befehl anlegen: Platzhalter sagen dem Programm, was gemeint ist.', 'Create your own command: placeholders tell the program what you mean.')}</p>
+              <div className="rounded-md border border-slate-200 bg-slate-50 p-3 space-y-2 font-mono">
+                <div className="text-slate-500">{text('Befehl', 'Command')}</div>
+                <div className="text-sm text-slate-900">{text('Setze {name} auf {value}', 'Set {name} to {value}')}</div>
                 <div className="flex flex-wrap gap-1.5 pt-1 font-sans">
                   {['{name}', '{type}', '{value}', '{function}', '{arguments}'].map((chip) => (
-                    <span key={chip} className="rounded border border-blue-400/40 bg-blue-500/10 px-1.5 py-0.5 font-mono text-[0.6875rem] text-blue-200">
+                    <span key={chip} className="rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 font-mono text-[0.6875rem] text-blue-700">
                       {chip}
                     </span>
                   ))}
                 </div>
-                <div className="text-slate-400 pt-1">{text('Bedeutung', 'Meaning')}</div>
-                <div className="font-sans text-emerald-300">{text('Wert zuweisen', 'Assign a value')}</div>
+                <div className="text-slate-500 pt-1">{text('Bedeutung', 'Meaning')}</div>
+                <div className="font-sans text-emerald-700">{text('Wert zuweisen', 'Assign a value')}</div>
               </div>
-              <div className="rounded-md border border-emerald-700/60 bg-emerald-950/40 p-3 font-mono space-y-1">
-                <div className="text-white">{text('Setze x auf 5', 'Set x to 5')}</div>
-                <div className="text-slate-300">Python: <span className="text-emerald-300">x = 5</span></div>
+              <div className="rounded-md border border-emerald-300 bg-emerald-50 p-3 font-mono space-y-1">
+                <div className="text-slate-900">{text('Setze x auf 5', 'Set x to 5')}</div>
+                <div className="text-slate-600">Python: <span className="text-emerald-700">x = 5</span></div>
               </div>
-              <ul className="space-y-1 text-slate-300">
+              <ul className="space-y-1 text-slate-600">
                 {[
                   text('Wird in Python umgewandelt', 'Converted to Python'),
                   text('Variablen werden erkannt und vorgeschlagen', 'Variables are recognised and suggested'),
                   text('Auch auf Deutsch: eigene Schreibweisen für den Unterricht', 'In German, too: your own wording for class'),
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-1.5">
-                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
                     {item}
                   </li>
                 ))}
@@ -199,18 +199,18 @@ export const NewInVersion3: React.FC<{
 
           {tab === 'checks' && (
             <div className="p-4 space-y-3 text-xs" data-testid="v3-checks">
-              <p className="text-slate-300">{text('Tippfehler fallen sofort auf, auf Deutsch und auf Englisch.', 'Typos stand out right away, in German and in English.')}</p>
-              <div className="rounded-md bg-white p-3 font-mono text-sm text-slate-900 space-y-1">
+              <p className="text-slate-600">{text('Tippfehler fallen sofort auf, auf Deutsch und auf Englisch.', 'Typos stand out right away, in German and in English.')}</p>
+              <div className="rounded-md border border-slate-200 bg-white p-3 font-mono text-sm text-slate-900 space-y-1">
                 <div className="border border-slate-800 px-2 py-1">{text('Deklaration: summe als Ganzzahl', 'DECLARE total : INTEGER')}</div>
                 <div className="border border-slate-800 border-l-4 border-l-amber-400 px-2 py-1">
                   {text('Ausgabe: ', 'OUTPUT ')}
                   <span className="underline decoration-wavy decoration-amber-500">{text('sume', 'totl')}</span>
                 </div>
               </div>
-              <div role="note" className="rounded-md border border-amber-500/60 bg-amber-950/40 p-2.5 text-amber-100">
+              <div role="note" className="rounded-md border border-amber-300 bg-amber-50 p-2.5 text-amber-900">
                 ⚠ {text('„sume“ wurde noch nicht deklariert. Meintest du „summe“?', '“totl” has not been declared yet. Did you mean “total”?')}
               </div>
-              <p className="text-slate-400">{text('Gemeldet wird nur, wenn es sicher ist. Ob die Aufgabe richtig gelöst ist, erkennt die Prüfung nicht.', 'It only reports what is certain. The check cannot tell whether the task is solved correctly.')}</p>
+              <p className="text-slate-500">{text('Gemeldet wird nur, wenn es sicher ist. Ob die Aufgabe richtig gelöst ist, erkennt die Prüfung nicht.', 'It only reports what is certain. The check cannot tell whether the task is solved correctly.')}</p>
             </div>
           )}
         </div>

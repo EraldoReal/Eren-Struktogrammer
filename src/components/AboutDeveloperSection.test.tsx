@@ -9,11 +9,14 @@ describe('about the developer', () => {
     expect(renderToString(<AboutDeveloperSection isDe />)).toContain('Über den Entwickler');
     const english = renderToString(<AboutDeveloperSection isDe={false} />);
     expect(english).toContain('About the developer');
-    expect(english).toContain('self-hosted'.slice(0, 0) + 'Self-hosted');
+    expect(english).toContain('self-hosted on his own server');
+    expect(renderToString(<AboutDeveloperSection isDe />)).toContain('selbst gehostet auf seinem eigenen Server');
   });
 
-  it('claims nothing that is not true of the app', () => {
-    const text = JSON.stringify(ABOUT_DEVELOPER);
-    expect(text).not.toMatch(/Millionen|million|award|Preis/i);
+  it('is only what the developer said: short, with no facts of its own', () => {
+    for (const about of [ABOUT_DEVELOPER!.de, ABOUT_DEVELOPER!.en]) {
+      expect(about.paragraphs).toHaveLength(1);
+      expect(about.facts).toBeUndefined();
+    }
   });
 });
