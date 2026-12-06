@@ -2,6 +2,7 @@
 //
 // Structograms are semi-formal, so every rule here only speaks up when it is certain.
 // Hints never change the text of the diagram (pure engine, no store access).
+import { applyCustomOperators, normalizeText } from './customOperators.ts';
 import type { DiagramNode, StruktogrammDocument } from '../model/types.ts';
 import { findAssignment, splitTopLevel } from './pythonExport.ts';
 import { checkNodeVariables, collectDiagramWarnings } from './variableCheck.ts';
@@ -41,12 +42,31 @@ type ValueKind = 'int' | 'float' | 'number' | 'str' | 'bool';
 const TYPE_NAMES: Record<string, Category> = {
   ganzzahl: 'int', 'ganze zahl': 'int', int: 'int', integer: 'int', long: 'int', short: 'int', byte: 'int',
   dezimalzahl: 'float', kommazahl: 'float', gleitkommazahl: 'float', fließkommazahl: 'float',
-  double: 'float', float: 'float', real: 'float',
+  double: 'float', float: 'float', real: 'float', decimal: 'float',
   zahl: 'number',
   zeichenkette: 'str', string: 'str', text: 'str',
-  zeichen: 'char', char: 'char',
+  zeichen: 'char', char: 'char', character: 'char',
   wahrheitswert: 'bool', boolean: 'bool', bool: 'bool',
 };
+
+const VALUE_LABEL_EN: Record<ValueKind, string> = {
+  int: 'a whole number',
+  float: 'a number with decimals',
+  number: 'a number',
+  str: 'text',
+  bool: 'a boolean',
+};
+
+const TYPE_LABEL_EN: Record<Category, string> = {
+  int: 'an integer',
+  float: 'a decimal number',
+  number: 'a number',
+  str: 'a string',
+  char: 'a single character',
+  bool: 'a boolean',
+};
+
+export type CheckLanguage = 'de' | 'en';
 
 const TYPE_LABEL: Record<Category, string> = {
   int: 'eine Ganzzahl',
@@ -210,7 +230,7 @@ function isValidNumber(token: string): boolean {
   return token.split(',').every((piece) => /^\d+(?:\.\d+)?(?:[eE]\d*)?$/.test(piece));
 }
 
-function invalidNumbers(expression: string, info: DiagramInfo): StructogramHint[] {
+function invalidNumbers(expression: string, info: DiagramInfo, lang: CheckLanguage = 'de'): StructogramHint[] {
   const clean = stripStringLiterals(expression);
   const hints: StructogramHint[] = [];
   for (const m of clean.matchAll(NUMBER_TOKEN)) {
@@ -226,8 +246,10 @@ function invalidNumbers(expression: string, info: DiagramInfo): StructogramHint[
       label: token,
       token,
       message:
-        `„${token}“ ist keine gültige Zahl.` +
-        (product && variable ? ` Zum Malnehmen schreibe ${product[1]} * ${variable}.` : ''),
+        lang === 'en'
+          ? `“${token}” is not a valid number.` + (product && variable ? ` To multiply, write ${product[1]} * ${variable}.` : '')
+          : `„${token}“ ist keine gültige Zahl.` +
+            (product && variable ? ` Zum Malnehmen schreibe ${product[1]} * ${variable}.` : ''),
     });
   }
   return hints;
@@ -285,7 +307,7 @@ function conflicts(target: Category, value: ValueKind, raw: string): boolean {
   }
 }
 
-function typeHints(lhs: string, rhs: string, info: DiagramInfo): StructogramHint[] {
+function typeHints(lhs: string, rhs: string, info: DiagramInfo, lang: CheckLanguage = 'de'): StructogramHint[] {
   const target = parseTarget(lhs);
   const value = rhs.trim();
   const kind = valueKind(value, info);
@@ -295,12 +317,15 @@ function typeHints(lhs: string, rhs: string, info: DiagramInfo): StructogramHint
     if (!IDENT_ONLY.test(name)) continue;
     const type = target.hasType ? target.declared : info.types.get(name.toLowerCase());
     if (!type || !conflicts(type, kind, value)) continue;
-    const given = type === 'char' && kind === 'str' ? 'mehrere Zeichen' : VALUE_LABEL[kind];
+    const en = lang === 'en';
+    const given = type === 'char' && kind === 'str' ? (en ? 'several characters' : 'mehrere Zeichen') : (en ? VALUE_LABEL_EN : VALUE_LABEL)[kind];
     hints.push({
       kind: 'typeMismatch',
-      label: `${name}: Typ`,
+      label: `${name}: ${en ? 'type' : 'Typ'}`,
       token: value,
-      message: `„${name}“ ist ${TYPE_LABEL[type]}, du weist aber ${given} zu.`,
+      message: en
+        ? `“${name}” is ${TYPE_LABEL_EN[type]}, but you assign ${given}.`
+        : `„${name}“ ist ${TYPE_LABEL[type]}, du weist aber ${given} zu.`,
     });
   }
   return hints;
@@ -321,12 +346,13 @@ function oneTypoApart(a: string, b: string): boolean {
   return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
 }
 
-function unknownHint(name: string, text: string, known: ReadonlySet<string>, info: DiagramInfo): StructogramHint {
+function unknownHint(name: string, text: string, known: ReadonlySet<string>, info: DiagramInfo, lang: CheckLanguage = 'de'): StructogramHint {
   const lower = name.toLowerCase();
-  let message = `„${name}“ wurde noch nicht deklariert.`;
+  const en = lang === 'en';
+  let message = en ? `“${name}” has not been declared yet.` : `„${name}“ wurde noch nicht deklariert.`;
   const similar = lower.length >= 3 ? [...known].find((k) => oneTypoApart(k, lower)) : undefined;
   if (similar) {
-    message += ` Meintest du „${info.spelling.get(similar) ?? similar}“?`;
+    message += en ? ` Did you mean “${info.spelling.get(similar) ?? similar}”?` : ` Meintest du „${info.spelling.get(similar) ?? similar}“?`;
   } else {
     // "name = Eren": probably a text without quotation marks
     for (const statement of statements(text)) {
@@ -334,7 +360,7 @@ function unknownHint(name: string, text: string, known: ReadonlySet<string>, inf
       if (!assigned || assigned.rhs.trim() !== name) continue;
       const target = parseTarget(assigned.lhs);
       const type = target.hasType ? target.declared : info.types.get(target.names[0]?.toLowerCase() ?? '');
-      if (!type || type === 'str' || type === 'char') message += ` Meintest du den Text "${name}"?`;
+      if (!type || type === 'str' || type === 'char') message += en ? ` Did you mean the text "${name}"?` : ` Meintest du den Text "${name}"?`;
       break;
     }
   }
@@ -345,10 +371,10 @@ function unknownHint(name: string, text: string, known: ReadonlySet<string>, inf
 // Public API
 // ---------------------------------------------------------------------------
 
-function textHints(node: Pick<DiagramNode, 'type' | 'text'>, info: DiagramInfo): StructogramHint[] {
+function textHints(node: Pick<DiagramNode, 'type' | 'text'>, info: DiagramInfo, lang: CheckLanguage = 'de'): StructogramHint[] {
   if (node.type === 'switch') return [];
   if (node.type !== 'sequence' && node.type !== 'subroutine') {
-    return statements(node.text).flatMap((s) => invalidNumbers(s, info));
+    return statements(node.text).flatMap((s) => invalidNumbers(s, info, lang));
   }
   const hints: StructogramHint[] = [];
   for (const statement of statements(node.text)) {
@@ -360,11 +386,11 @@ function textHints(node: Pick<DiagramNode, 'type' | 'text'>, info: DiagramInfo):
     for (const piece of list) {
       const assigned = findAssignment(piece);
       if (!assigned) {
-        if (/[([]/.test(piece)) hints.push(...invalidNumbers(piece, info));
+        if (/[([]/.test(piece)) hints.push(...invalidNumbers(piece, info, lang));
         continue;
       }
-      hints.push(...invalidNumbers(assigned.rhs, info));
-      if (assigned.op === '=') hints.push(...typeHints(assigned.lhs, assigned.rhs, info));
+      hints.push(...invalidNumbers(assigned.rhs, info, lang));
+      if (assigned.op === '=') hints.push(...typeHints(assigned.lhs, assigned.rhs, info, lang));
     }
   }
   return hints;
@@ -377,20 +403,22 @@ function dedupe(hints: StructogramHint[]): StructogramHint[] {
 
 /** Hints for every element of one diagram, keyed by node id. */
 export function collectDiagramHints(
-  doc: StruktogrammDocument,
+  originalDoc: StruktogrammDocument,
   projectDiagrams: readonly StruktogrammDocument[],
+  lang: CheckLanguage = 'de',
 ): Map<string, StructogramHint[]> {
-  const unknown = collectDiagramWarnings(doc, projectDiagrams);
+  const doc = applyCustomOperators(originalDoc); // own operators are read as the built-in operator they stand for
+  const unknown = collectDiagramWarnings(doc, projectDiagrams, lang);
   const info = diagramInfo(doc);
   const funcs = new Set(collectProjectFunctions(projectDiagrams, doc.id).map((f) => f.name.toLowerCase()));
   const scopes = unknown.size ? collectAllScopes(doc) : new Map<string, Set<string>>(); // once, not per node
   const out = new Map<string, StructogramHint[]>();
   for (const node of flatten(doc.nodes)) {
-    const hints = textHints(node, info);
+    const hints = textHints(node, info, lang);
     const warning = unknown.get(node.id);
     if (warning) {
       const known = new Set([...(scopes.get(node.id) ?? []), ...funcs]);
-      hints.push(...warning.unknownNames.map((n) => unknownHint(n, node.text, known, info)));
+      hints.push(...warning.unknownNames.map((n) => unknownHint(n, node.text, known, info, lang)));
     }
     if (hints.length) out.set(node.id, dedupe(hints));
   }
@@ -399,27 +427,30 @@ export function collectDiagramHints(
 
 /** Hints for the text that is being typed into one element. */
 export function checkNodeHints(
-  doc: StruktogrammDocument,
+  originalDoc: StruktogrammDocument,
   nodeId: string,
   nodeType: DiagramNode['type'],
-  text: string,
+  rawText: string,
   projectDiagrams: readonly StruktogrammDocument[],
+  lang: CheckLanguage = 'de',
 ): StructogramHint[] {
+  const doc = applyCustomOperators(originalDoc);
+  const text = nodeType === 'sequence' || nodeType === 'subroutine' ? normalizeText(rawText) : rawText;
   const node = { id: nodeId, type: nodeType, text, body: [] } as unknown as DiagramNode;
   const info = diagramInfo(doc, nodeType === 'sequence' || nodeType === 'subroutine' ? node : undefined);
-  const hints = textHints({ type: nodeType, text }, info);
-  const warning = checkNodeVariables(doc, nodeId, nodeType, text, projectDiagrams);
+  const hints = textHints({ type: nodeType, text }, info, lang);
+  const warning = checkNodeVariables(doc, nodeId, nodeType, text, projectDiagrams, lang);
   if (warning) {
     const known = new Set(collectVariablesInScope(doc, nodeId).map((v) => v.name.toLowerCase()));
-    hints.push(...warning.unknownNames.map((n) => unknownHint(n, text, known, info)));
+    hints.push(...warning.unknownNames.map((n) => unknownHint(n, text, known, info, lang)));
   }
   return dedupe(hints);
 }
 
 /** All hints of a project, in reading order (used by "Struktogramm prüfen"). */
-export function collectProjectHints(diagrams: readonly StruktogrammDocument[]): NodeHints[] {
+export function collectProjectHints(diagrams: readonly StruktogrammDocument[], lang: CheckLanguage = 'de'): NodeHints[] {
   return diagrams.flatMap((doc) => {
-    const hints = collectDiagramHints(doc, diagrams);
+    const hints = collectDiagramHints(doc, diagrams, lang);
     return flatten(doc.nodes)
       .filter((n) => hints.has(n.id))
       .map((n) => ({

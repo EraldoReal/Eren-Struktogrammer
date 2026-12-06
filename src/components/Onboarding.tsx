@@ -5,6 +5,7 @@ import { checkModePatch, structogramCheckMode } from '../store/checkMode.ts';
 import { useEditorStore } from '../store/editorStore.ts';
 import { getPlatformAdapter } from '../platform/adapter.ts';
 import { startWindowMode } from '../platform/windowMode.ts';
+import { OperatorListPicker } from './OperatorListPicker.tsx';
 import { UI_SCALES } from '../utils/onboarding.ts';
 import { AppLogo } from './AppLogo.tsx';
 import { CheckModeControl } from './HintViews.tsx';
@@ -40,22 +41,27 @@ function Segmented<T extends string | number>({ label, value, options, onChange 
   );
 }
 
-export const Onboarding: React.FC = () => {
+export const Onboarding: React.FC<{ onRequestLanguage?: () => void }> = ({ onRequestLanguage }) => {
   const settings = useEditorStore((s) => s.appSettings);
   const update = useEditorStore((s) => s.updateAppSettings);
   const isDe = settings.language === 'de';
   const text = (de: string, en: string) => (isDe ? de : en);
   const checkMode = structogramCheckMode(settings);
-  // the checks only understand German; in exam mode they are locked anyway
-  const offerChecks = !settings.examMode && isDe;
+  // in exam mode the checks are locked anyway
+  const offerChecks = !settings.examMode;
   const isDesktop = getPlatformAdapter().isDesktop;
   const done = () => update({ onboardingPending: false });
-
-  const checkHelp: Record<StructogramCheckMode, string> = {
-    on: 'Mögliche Fehler werden direkt am Kasten markiert, zum Beispiel eine Variable, die es noch nicht gibt.',
-    check: 'Beim Zeichnen bleibt alles ruhig. Hinweise siehst du erst, wenn du auf „Prüfen“ klickst.',
-    off: 'Keine Hinweise und kein „Prüfen“.',
-  };
+  const checkHelp: Record<StructogramCheckMode, string> = isDe
+    ? {
+        on: 'Mögliche Fehler werden direkt am Kasten markiert, zum Beispiel eine Variable, die es noch nicht gibt.',
+        check: 'Beim Zeichnen bleibt alles ruhig. Hinweise siehst du erst, wenn du auf „Prüfen“ klickst.',
+        off: 'Keine Hinweise und kein „Prüfen“.',
+      }
+    : {
+        on: 'Possible mistakes are marked right on the element, for example a variable that does not exist yet.',
+        check: 'Drawing stays quiet. You only see hints when you click “Check”.',
+        off: 'No hints and no “Check” button.',
+      };
 
   return (
     <div
@@ -127,17 +133,22 @@ export const Onboarding: React.FC = () => {
               options={[{ value: 'de', label: 'Deutsch' }, { value: 'en', label: 'English' }]}
               onChange={(language) => update({ language })}
             />
+            {onRequestLanguage && (
+              <button type="button" onClick={onRequestLanguage} data-action="request-language" className="mt-1.5 text-xs text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">
+                {text('Deine Sprache fehlt? Sprache anfragen', 'Your language is missing? Request it')}
+              </button>
+            )}
           </section>
           </div>
           <div className="space-y-4">
           {offerChecks && (
             <section>
-              <h3 className={LABEL}>Hinweise beim Zeichnen</h3>
+              <h3 className={LABEL}>{text('Hinweise beim Zeichnen', 'Hints while drawing')}</h3>
               <CheckModeControl
                 name="check-mode-onboarding"
-                label="Hinweise beim Zeichnen"
+                label={text('Hinweise beim Zeichnen', 'Hints while drawing')}
                 value={checkMode}
-                labels={{ on: 'An', check: 'Nur beim Prüfen', off: 'Aus' }}
+                labels={isDe ? { on: 'An', check: 'Nur beim Prüfen', off: 'Aus' } : { on: 'On', check: 'On request', off: 'Off' }}
                 onChange={(mode) => update(checkModePatch(mode))}
               />
               <p className={`${HELP} min-h-8`}>{checkHelp[checkMode]}</p>
@@ -164,6 +175,14 @@ export const Onboarding: React.FC = () => {
               ))}
             </div>
           </section>
+
+          {!isDe && (
+            <section>
+              <h3 className={LABEL}>Pseudocode lists</h3>
+              <OperatorListPicker compact />
+              <p className={HELP}>The program understands the commands of the lists you pick, so Python conversion, suggestions and checks work right away. Change them any time in the Operators panel.</p>
+            </section>
+          )}
 
           {isDesktop && (
             <section>

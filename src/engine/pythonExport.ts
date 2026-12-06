@@ -10,6 +10,7 @@
 //    becomes a `# TODO:` comment plus an entry in `warnings` (shown in the UI).
 //  * String literals are never touched (apart from normalising German quotes).
 //  * Exam mode / UI gating happens outside this file (pure engine, no store access).
+import { applyCustomOperators } from './customOperators.ts';
 import type { DiagramNode, ProjectDocument, StruktogrammDocument } from '../model/types.ts';
 import { extractDiagramFunctionName, parseDiagramParameters } from './variableContext.ts';
 import {
@@ -335,7 +336,7 @@ const FUNC_MAP: Record<string, { py: string; imp?: string }> = {
   random: { py: 'random.randint', imp: 'random' },
   randint: { py: 'random.randint', imp: 'random' },
   ganzzahl: { py: 'int' }, int: { py: 'int' }, integer: { py: 'int' },
-  dezimalzahl: { py: 'float' }, kommazahl: { py: 'float' }, float: { py: 'float' }, double: { py: 'float' },
+  dezimalzahl: { py: 'float' }, kommazahl: { py: 'float' }, float: { py: 'float' }, double: { py: 'float' }, decimal: { py: 'float' },
   text: { py: 'str' }, zeichenkette: { py: 'str' }, string: { py: 'str' }, str: { py: 'str' },
 };
 
@@ -812,12 +813,12 @@ function valueExpr(expr: string, ctx: Ctx): string | null {
 // ---------------------------------------------------------------------------
 
 const TYPE_WORDS =
-  'ganzzahl|integer|int|long|short|byte|zahl|dezimalzahl|kommazahl|gleitkommazahl|fließkommazahl|fliesskommazahl|double|float|real|zeichenkette|string|text|str|zeichen|char|wahrheitswert|boolean|bool|array|liste|list|feld';
+  'ganzzahl|integer|int|long|short|byte|zahl|dezimalzahl|decimal|kommazahl|gleitkommazahl|fließkommazahl|fliesskommazahl|double|float|real|zeichenkette|string|text|str|zeichen|character|char|wahrheitswert|boolean|bool|array|liste|list|feld';
 
 function scalarOf(lower: string): BaseType {
   if (/(?:ganzzahl|integer|\bint\b|\blong\b|\bshort\b|\bbyte\b|ganze\s*zahl|\bzahl\b)/u.test(lower)) return 'int';
-  if (/(?:dezimal|kommazahl|gleitkomma|fließkomma|fliesskomma|\bdouble\b|\bfloat\b|\breal\b)/u.test(lower)) return 'float';
-  if (/(?:zeichenkette|\bstring\b|\btext\b|\bstr\b|\bzeichen\b|\bchar\b|\bwort\b)/u.test(lower)) return 'str';
+  if (/(?:dezimal|\bdecimal\b|kommazahl|gleitkomma|fließkomma|fliesskomma|\bdouble\b|\bfloat\b|\breal\b)/u.test(lower)) return 'float';
+  if (/(?:zeichenkette|\bstring\b|\btext\b|\bstr\b|\bzeichen\b|\bcharacter\b|\bchar\b|\bwort\b)/u.test(lower)) return 'str';
   if (/(?:wahrheitswert|boolean|\bbool\b|logisch)/u.test(lower)) return 'bool';
   return 'unknown';
 }
@@ -2127,7 +2128,8 @@ function hasReturnNode(nodes: readonly DiagramNode[]): boolean {
 }
 
 /** True when the diagram can only be valid Python as a function (it has parameters or a return). */
-export function diagramNeedsFunction(doc: StruktogrammDocument): boolean {
+export function diagramNeedsFunction(originalDoc: StruktogrammDocument): boolean {
+  const doc = applyCustomOperators(originalDoc);
   return parseDiagramParameters(doc).length > 0 || hasReturnNode(doc.nodes);
 }
 
@@ -2335,9 +2337,10 @@ function importBlock(imports: Set<string>): string[] {
 
 /** Converts a single structogram (with warnings). */
 export function convertDiagramToPythonDetailed(
-  doc: StruktogrammDocument,
+  originalDoc: StruktogrammDocument,
   userOptions: PythonExportOptions = {},
 ): PythonExportResult {
+  const doc = applyCustomOperators(originalDoc); // own operators are read as the built-in operator they stand for
   const funcs = buildFunctionTable([doc]);
   const imports = new Set<string>();
   const out = convertOne(doc, userOptions, funcs, imports, false);
@@ -2350,10 +2353,12 @@ export function convertDiagramToPython(doc: StruktogrammDocument, userOptions: P
 
 /** Converts a whole project: helper structograms become functions, the active one is the main program. */
 export function convertProjectToPythonDetailed(
-  project: ProjectDocument,
+  originalProject: ProjectDocument,
   activeDiagramId: string | null,
   userOptions: PythonExportOptions = {},
 ): PythonExportResult {
+  const diagrams = originalProject.diagrams.map(applyCustomOperators); // own operators, see customOperators.ts
+  const project = diagrams.every((d, i) => d === originalProject.diagrams[i]) ? originalProject : { ...originalProject, diagrams };
   if (project.diagrams.length === 0) return { code: '# Leeres Projekt', warnings: [] };
   if (project.diagrams.length === 1) return convertDiagramToPythonDetailed(project.diagrams[0], userOptions);
 

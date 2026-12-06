@@ -24,6 +24,8 @@ export interface MenuBarProps {
   onTogglePythonEditor?: () => void;
   onOpenHelp: (tab?: HelpTab) => void;
   onReportBug?: () => void;
+  /** "Request a language" (not in the exam edition). */
+  onRequestLanguage?: () => void;
   onOpenUpdate?: () => void;
   onCreateShareLink?: () => void;
   onOpenShareLink?: () => void;
@@ -156,6 +158,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   onTogglePythonEditor,
   onOpenHelp,
   onReportBug,
+  onRequestLanguage,
   onOpenUpdate,
   onCreateShareLink,
   onOpenShareLink,
@@ -783,6 +786,12 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                         closeAndRun(() => updateAppSettings({ language: 'en' }))
                       }
                     />
+                    {onRequestLanguage && (
+                      <MenuItem
+                        label={isDe ? 'Sprache anfragen…' : 'Request a language…'}
+                        onClick={() => closeAndRun(onRequestLanguage)}
+                      />
+                    )}
                   </>
                 )}
 

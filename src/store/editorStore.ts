@@ -1,3 +1,6 @@
+import { isPristineProject } from '../utils/pristineProject';
+import { setCustomOperators } from '../engine/customOperators';
+import { migrateOperatorSettings, offerDefaultList, operatorsOf } from '../engine/operatorLists';
 import { create } from 'zustand';
 import { layoutDiagram } from '../engine/layout';
 import {
@@ -311,6 +314,30 @@ export interface EditorState {
   redo: () => void;
 }
 
+/** The names of a new project and its first structogram, in the language of the interface. */
+const DEFAULT_NAMES = {
+  de: { project: 'Unbenanntes Projekt', main: 'Hauptprogramm', diagram: 'Neues Struktogramm' },
+  en: { project: 'Untitled Project', main: 'Main Program', diagram: 'New Structogram' },
+} as const;
+
+/** A project nobody touched yet gets the default names of the language that is chosen now. */
+function relabelUntouched(projects: ProjectDocument[], _from: 'de' | 'en', to: 'de' | 'en'): ProjectDocument[] {
+  let changed = false;
+  const out = projects.map((p) => {
+    if (p.diagrams.length !== 1) return p; // an empty project has no first structogram to rename
+    const [first] = p.diagrams;
+    // the project that exists before the settings are loaded carries German names, whatever the language is
+    const hasDefaultNames = (['de', 'en'] as const).some(
+      (lang) => p.name === DEFAULT_NAMES[lang].project && first.name === DEFAULT_NAMES[lang].main,
+    );
+    const untouched = isPristineProject(p) && hasDefaultNames;
+    if (!untouched || (p.name === DEFAULT_NAMES[to].project && first.name === DEFAULT_NAMES[to].main)) return p;
+    changed = true;
+    return { ...p, name: DEFAULT_NAMES[to].project, diagrams: [{ ...first, name: DEFAULT_NAMES[to].main }] };
+  });
+  return changed ? out : projects;
+}
+
 const initialProject = createProject();
 
 export const useEditorStore = create<EditorState>()((set, get) => {
@@ -454,7 +481,8 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     clearReveal: () => set({ reveal: null }),
 
     newProject: (name) => {
-      const project = createProject(name);
+      const names = DEFAULT_NAMES[get().appSettings.language];
+      const project = createProject(name ?? names.project, names.main);
       set((state) => ({
         projects: [...state.projects, project],
         activeProjectId: project.id,
@@ -794,7 +822,7 @@ export const useEditorStore = create<EditorState>()((set, get) => {
     },
 
     addDiagram: (name, x, y) => {
-      const doc = createStruktogramm(name);
+      const doc = createStruktogramm(name ?? DEFAULT_NAMES[get().appSettings.language].diagram);
       const project = get().getActiveProject();
       const count = project.diagrams.length;
       // Without an explicit position, place the diagram at the top-left of what is
@@ -1471,16 +1499,20 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       try {
         const loaded = await getPlatformAdapter().loadSettings();
         if (loaded) {
-          set({
-            appSettings: enforceEditionSettings({
-              ...createDefaultAppSettings(),
-              ...loaded,
-              defaultStyle: {
-                ...createDefaultAppSettings().defaultStyle,
-                ...(loaded.defaultStyle ?? {}),
-              },
-            }),
+          const merged = enforceEditionSettings({
+            ...createDefaultAppSettings(),
+            ...loaded,
+            defaultStyle: {
+              ...createDefaultAppSettings().defaultStyle,
+              ...(loaded.defaultStyle ?? {}),
+            },
           });
+          const appSettings = offerDefaultList(migrateOperatorSettings(merged), IS_EXAM_EDITION);
+          if (appSettings !== merged) void getPlatformAdapter().saveSettings(appSettings).catch(() => undefined);
+          set((state) => ({
+            appSettings,
+            projects: relabelUntouched(state.projects, state.appSettings.language, appSettings.language),
+          }));
         }
       } catch {
         // Ignore storage errors and keep defaults
@@ -1517,18 +1549,21 @@ export const useEditorStore = create<EditorState>()((set, get) => {
         }));
       }
       set((state) => {
-        const next: AppSettings = enforceEditionSettings({
-          ...state.appSettings,
-          ...patch,
-          defaultStyle: {
-            ...state.appSettings.defaultStyle,
-            ...(patch.defaultStyle ?? {}),
-          },
-        });
+        const next: AppSettings = offerDefaultList(
+          enforceEditionSettings({
+            ...state.appSettings,
+            ...patch,
+            defaultStyle: {
+              ...state.appSettings.defaultStyle,
+              ...(patch.defaultStyle ?? {}),
+            },
+          }),
+          IS_EXAM_EDITION,
+        );
         void getPlatformAdapter()
           .saveSettings(next)
           .catch(() => undefined);
-        return { appSettings: next };
+        return { appSettings: next, projects: relabelUntouched(state.projects, state.appSettings.language, next.language) };
       });
     },
 
@@ -1646,4 +1681,13 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       });
     },
   };
+});
+
+// Own operators with a role are read by the converter and the variable tracking; exams switch them off.
+function syncCustomOperators(settings: AppSettings): void {
+  setCustomOperators(settings.examMode || IS_EXAM_EDITION ? [] : operatorsOf(settings));
+}
+syncCustomOperators(useEditorStore.getState().appSettings);
+useEditorStore.subscribe((state, previous) => {
+  if (state.appSettings !== previous.appSettings) syncCustomOperators(state.appSettings);
 });

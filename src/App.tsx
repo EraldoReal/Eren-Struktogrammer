@@ -1,3 +1,4 @@
+import { LanguageRequestDialog } from './components/LanguageRequestDialog';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { MovedNotice } from './components/MovedNotice';
 import { AlertCircle, CheckCircle2, X } from 'lucide-react';
@@ -142,6 +143,8 @@ export const App: React.FC = () => {
   const [helpTab, setHelpTab] = useState<HelpTab>('elements');
   const [updateOpen, setUpdateOpen] = useState(false);
   const [bugReportOpen, setBugReportOpen] = useState(false);
+  const [languageRequestOpen, setLanguageRequestOpen] = useState(false);
+  const requestLanguage = IS_EXAM_EDITION ? undefined : () => setLanguageRequestOpen(true);
   const [statsOpen, setStatsOpen] = useState(false);
   const [currentPath, setCurrentPath] = useState<string>(() => {
     if (isTauriEnvironment() || typeof window === 'undefined') return '/app';
@@ -732,7 +735,7 @@ export const App: React.FC = () => {
       command('settings', t.menu.appSettings, () => setSettingsOpen(true), 'Ctrl+,'),
       command('shortcuts', t.menu.shortcuts, () => { setHelpTab('shortcuts'); setHelpOpen(true); }, 'F1', 'hilfe help'),
     ];
-    if (checkAvailable && !examMode && isDe) list.push(command('check', 'Struktogramm prüfen', () => setCheckOpen(true), undefined, 'hinweise fehler'));
+    if (checkAvailable && !examMode) list.push(command('check', isDe ? 'Struktogramm prüfen' : 'Check structogram', () => setCheckOpen(true), undefined, 'hinweise fehler hints errors check'));
     if (pythonEditorAvailable()) list.push(command('python-editor', text('Python-Editor ein- oder ausblenden', 'Show or hide Python editor'), togglePythonEditor));
     if (!IS_EXAM_EDITION) {
       if (!examMode) list.push(command('python', text('In Python umwandeln', 'Convert to Python'), openPythonExport, undefined, 'code export'));
@@ -740,6 +743,7 @@ export const App: React.FC = () => {
         command('share', text('Link zum Teilen erstellen', 'Create share link'), () => setShareModalMode('create'), undefined, 'teilen share'),
         command('share-open', text('Geteilten Link öffnen', 'Open shared link'), () => setShareModalMode('open'), undefined, 'share'),
         command('bug', text('Fehler melden', 'Report a bug'), () => setBugReportOpen(true), undefined, 'bug feedback'),
+        command('language', text('Sprache anfragen', 'Request a language'), () => setLanguageRequestOpen(true), undefined, 'sprache language übersetzung translation wunsch'),
       );
     }
     return list;
@@ -887,6 +891,7 @@ export const App: React.FC = () => {
               }}
               onOpenUpdate={IS_EXAM_EDITION ? undefined : () => setUpdateOpen(true)}
               onReportBug={IS_EXAM_EDITION ? undefined : () => setBugReportOpen(true)}
+              onRequestLanguage={requestLanguage}
               onCreateShareLink={IS_EXAM_EDITION ? undefined : () => setShareModalMode('create')}
               onOpenShareLink={IS_EXAM_EDITION ? undefined : () => setShareModalMode('open')}
             />
@@ -987,7 +992,7 @@ export const App: React.FC = () => {
           )}
         </div>
         <StructogramCheckSidebar
-          isOpen={checkOpen && checkAvailable && !examMode && appLanguage === 'de'}
+          isOpen={checkOpen && checkAvailable && !examMode}
           onClose={() => setCheckOpen(false)}
           onSwitchedOff={showToast}
         />
@@ -1037,8 +1042,9 @@ export const App: React.FC = () => {
         favorites={pinned}
         onToggleFavorite={toggleFavoriteCommand}
       />
-      {showOnboarding && <Onboarding />}
-      <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      {showOnboarding && <Onboarding onRequestLanguage={requestLanguage} />}
+      <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} onRequestLanguage={requestLanguage} />
+      <LanguageRequestDialog isOpen={languageRequestOpen} onClose={() => setLanguageRequestOpen(false)} />
       <PrintModal isOpen={printOpen} onClose={() => setPrintOpen(false)} />
       <DesktopOnlyModal
         isOpen={desktopOnlyOpen}

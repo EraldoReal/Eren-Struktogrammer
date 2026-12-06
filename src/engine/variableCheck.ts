@@ -1,3 +1,4 @@
+import { normalizeText } from './customOperators.ts';
 import type { DiagramNode, StruktogrammDocument } from '../model/types';
 import {
   collectAllScopes,
@@ -166,6 +167,20 @@ const CONDITION_FILLER_WORDS = new Set([
   'länge', 'laenge', 'ende', 'erreicht',
 ]);
 
+/** Words of English pseudocode that are no variables (only used in English mode). */
+const ENGLISH_IGNORE_IDENTIFIERS = new Set([
+  'datatype', 'expression', 'function', 'arguments', 'method', 'parameters', 'decimal', 'character',
+  'integer', 'declare', 'print', 'output', 'input', 'return', 'call', 'as', 'do', 'next', 'end',
+  'endif', 'endwhile', 'endfor', 'endfunction', 'endprocedure', 'procedure', 'otherwise', 'elseif', 'when',
+]);
+
+/** Filler words of English conditions such as "total is greater than limit". */
+const ENGLISH_FILLER_WORDS = new Set([
+  'is', 'are', 'was', 'were', 'be', 'the', 'equals', 'equal', 'greater', 'less', 'smaller', 'bigger', 'larger',
+  'than', 'of', 'empty', 'even', 'odd', 'positive', 'negative', 'divisible', 'by', 'with', 'reached', 'remaining',
+  'contains', 'contain', 'has', 'have', 'does', 'at', 'inside', 'nothing',
+]);
+
 const BUILTIN_DOT_TARGETS = new Set([
   'math',
   'system',
@@ -219,6 +234,7 @@ function collectUnknownsInExpression(
   projectFuncsLower: Set<string>,
   out: string[],
   seenUnknownLower: Set<string>,
+  lang: 'de' | 'en' = 'de',
 ): void {
   // school phrases that the Python converter understands: their words are not variables
   let clean = stripStringLiterals(expr)
@@ -256,6 +272,7 @@ function collectUnknownsInExpression(
     if (nextChar === '.' && BUILTIN_DOT_TARGETS.has(lower)) continue;
     // Skip numeric-unit typos or single placeholders / reserved words
     if (IGNORE_IDENTIFIERS.has(lower) || CONDITION_FILLER_WORDS.has(lower)) continue;
+    if (lang === 'en' && (ENGLISH_IGNORE_IDENTIFIERS.has(lower) || ENGLISH_FILLER_WORDS.has(lower))) continue;
     if (knownLower.has(lower) || projectFuncsLower.has(lower)) continue;
 
     if (!seenUnknownLower.has(lower)) {
@@ -272,11 +289,14 @@ const UNCHANGED_PLACEHOLDERS: Partial<Record<DiagramNode['type'], string>> = {
 };
 
 export function findUnknownVariablesInText(
-  text: string,
+  rawText: string,
   nodeType: DiagramNode['type'],
   knownLowerInput: ReadonlySet<string>,
   projectFuncsLower: ReadonlySet<string>,
+  lang: 'de' | 'en' = 'de',
 ): string[] {
+  // own operators are read as the built-in operator they stand for
+  const text = nodeType === 'sequence' || nodeType === 'subroutine' ? normalizeText(rawText) : rawText;
   const localKnown = new Set(knownLowerInput);
   const projectFuncs = new Set(projectFuncsLower);
   const unknowns: string[] = [];
@@ -303,7 +323,7 @@ export function findUnknownVariablesInText(
           projectFuncs,
           unknowns,
           seenUnknownLower,
-        );
+          lang);
         continue;
       }
       const rangeMatch = line.match(/(?:\bvon\b|=|←|:=)\s*(.+)$/i);
@@ -314,7 +334,7 @@ export function findUnknownVariablesInText(
           projectFuncs,
           unknowns,
           seenUnknownLower,
-        );
+          lang);
       }
       continue;
     }
@@ -336,7 +356,7 @@ export function findUnknownVariablesInText(
         projectFuncs,
         unknowns,
         seenUnknownLower,
-      );
+          lang);
       continue;
     }
 
@@ -366,7 +386,7 @@ export function findUnknownVariablesInText(
             projectFuncs,
             unknowns,
             seenUnknownLower,
-          );
+          lang);
         }
         continue;
       }
@@ -386,7 +406,7 @@ export function findUnknownVariablesInText(
               projectFuncs,
               unknowns,
               seenUnknownLower,
-            );
+          lang);
           }
         }
         continue;
@@ -400,7 +420,7 @@ export function findUnknownVariablesInText(
           projectFuncs,
           unknowns,
           seenUnknownLower,
-        );
+          lang);
         continue;
       }
 
@@ -412,7 +432,7 @@ export function findUnknownVariablesInText(
           projectFuncs,
           unknowns,
           seenUnknownLower,
-        );
+          lang);
         continue;
       }
 
@@ -429,7 +449,7 @@ export function findUnknownVariablesInText(
           projectFuncs,
           unknowns,
           seenUnknownLower,
-        );
+          lang);
         continue;
       }
 
@@ -448,7 +468,7 @@ export function findUnknownVariablesInText(
         projectFuncs,
         unknowns,
         seenUnknownLower,
-      );
+          lang);
       continue;
     }
 
@@ -471,7 +491,7 @@ export function findUnknownVariablesInText(
           projectFuncs,
           unknowns,
           seenUnknownLower,
-        );
+          lang);
       }
       continue;
     }
@@ -483,7 +503,7 @@ export function findUnknownVariablesInText(
         projectFuncs,
         unknowns,
         seenUnknownLower,
-      );
+          lang);
     }
   }
 
@@ -502,13 +522,14 @@ export function checkNodeVariables(
   nodeType: DiagramNode['type'],
   text: string,
   projectDiagrams: readonly StruktogrammDocument[],
+  lang: 'de' | 'en' = 'de',
 ): NodeVariableWarning | null {
   const scoped = collectVariablesInScope(doc, nodeId);
   const knownLower = new Set(scoped.map((v) => v.name.toLowerCase()));
   const funcs = collectProjectFunctions(projectDiagrams, doc.id);
   const projectFuncsLower = new Set(funcs.map((f) => f.name.toLowerCase()));
 
-  const unknownNames = findUnknownVariablesInText(text, nodeType, knownLower, projectFuncsLower);
+  const unknownNames = findUnknownVariablesInText(text, nodeType, knownLower, projectFuncsLower, lang);
   if (unknownNames.length === 0) return null;
 
   return { nodeId, unknownNames, message: warningMessage(unknownNames) };
@@ -517,6 +538,7 @@ export function checkNodeVariables(
 export function collectDiagramWarnings(
   doc: StruktogrammDocument,
   projectDiagrams: readonly StruktogrammDocument[],
+  lang: 'de' | 'en' = 'de',
 ): Map<string, NodeVariableWarning> {
   const warnings = new Map<string, NodeVariableWarning>();
   // Computed once for the whole diagram (per-node lookups would be quadratic).
@@ -528,7 +550,7 @@ export function collectDiagramWarnings(
   const walk = (nodes: readonly DiagramNode[]) => {
     for (const node of nodes) {
       const known = scopes.get(node.id) ?? new Set<string>();
-      const unknownNames = findUnknownVariablesInText(node.text, node.type, known, projectFuncsLower);
+      const unknownNames = findUnknownVariablesInText(node.text, node.type, known, projectFuncsLower, lang);
       if (unknownNames.length > 0) {
         warnings.set(node.id, { nodeId: node.id, unknownNames, message: warningMessage(unknownNames) });
       }

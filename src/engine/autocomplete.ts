@@ -1,5 +1,11 @@
 import type { NodeType, StruktogrammDocument } from '../model/types';
 import {
+  activeCustomOperators,
+  scanTemplate,
+  type CompiledOperator,
+  type Placeholder,
+} from './customOperators';
+import {
   collectProjectFunctions,
   collectVariablesInScope,
   isCursorInString,
@@ -358,6 +364,132 @@ function rankMatches<T extends { label: string }>(items: T[], prefix: string): T
   return [...starts, ...contains];
 }
 
+
+export const ENGLISH_TYPES: readonly { name: string; detail: string }[] = [
+  { name: 'Integer', detail: 'Whole number' },
+  { name: 'Decimal', detail: 'Decimal / float' },
+  { name: 'String', detail: 'Text' },
+  { name: 'Boolean', detail: 'true / false' },
+  { name: 'Character', detail: 'Single character' },
+  { name: 'Array', detail: 'Array / list' },
+];
+
+/** The name of a new variable is typed freely, so no variables are offered there. */
+function slotOffersVariables(op: CompiledOperator, slot: Placeholder): boolean {
+  if (slot !== 'name') return slot === 'value' || slot === 'arguments';
+  if (op.role === 'declaration' || op.role === 'declinit') return false;
+  if (op.role === 'input') return !op.order.includes('type'); // with a type the variable is new
+  return true;
+}
+
+/**
+ * Suggestions for lines that begin like one of the own operators. `override` means the cursor is already
+ * past the first fixed word of such a template, so the built-in suggestions would only get in the way.
+ */
+function customOperatorSuggestions(params: {
+  lineText: string;
+  lineStart: number;
+  cursorPos: number;
+  afterCursor: string;
+  isDe: boolean;
+  scopedVars: readonly ScopedVariable[];
+  projectFuncs: readonly ScopedVariable[];
+}): { override: boolean; items: AutocompleteSuggestion[] } {
+  const { lineText, lineStart, cursorPos, afterCursor, isDe, scopedVars, projectFuncs } = params;
+  const lead = lineText.length - lineText.trimStart().length;
+  const text = lineText.slice(lead);
+  const base = lineStart + lead;
+  const operatorItems: AutocompleteSuggestion[] = [];
+  const insideItems: AutocompleteSuggestion[] = [];
+  /** the first word of a template that starts with a placeholder ("x ← 5") could just as well be a keyword */
+  const openingItems: AutocompleteSuggestion[] = [];
+  const seen = new Set<string>();
+  const push = (list: AutocompleteSuggestion[], item: AutocompleteSuggestion) => {
+    const key = `${item.kind}|${item.label}|${item.insertText}|${item.replaceStart}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    list.push(item);
+  };
+
+  for (const op of [...activeCustomOperators()].sort((a, b) => a.index - b.index)) {
+    const state = scanTemplate(op, text);
+    if (!state || state.kind === 'complete') continue;
+
+    if (state.kind === 'literal') {
+      if (state.tokenIndex === 0) {
+        if (!state.typed) continue;
+        const literal = (op.tokens[0] as { lit: string }).lit;
+        push(operatorItems, {
+          id: `custom:${op.def.id}`,
+          kind: 'operator',
+          label: op.def.syntax,
+          detail: op.def.title,
+          insertText: literal,
+          replaceStart: base + state.start,
+          keepOpenAfterInsert: true,
+        });
+      } else if (state.completion.trim()) {
+        push(insideItems, {
+          id: `custom-lit:${op.def.id}:${state.tokenIndex}`,
+          kind: 'keyword',
+          label: state.completion.trim(),
+          detail: op.def.title,
+          insertText: state.completion,
+          replaceStart: cursorPos,
+          keepOpenAfterInsert: true,
+        });
+      }
+      continue;
+    }
+
+    // the cursor is inside a placeholder; `fragment` is the part that is being typed right now
+    const typed = state.typed;
+    let fragment: string;
+    if (state.slot === 'name') fragment = (/[^,]*$/.exec(typed)?.[0] ?? '').trimStart(); // "a, b" lists
+    else if (state.slot === 'type' || state.slot === 'function') fragment = typed.trimStart();
+    else fragment = /[\p{L}\p{N}_]*$/u.exec(typed)?.[0] ?? '';
+    const replaceStart = cursorPos - fragment.length;
+    const items: AutocompleteSuggestion[] = [];
+
+    if (state.slot === 'type') {
+      const types = isDe ? DATA_TYPES.map((t) => ({ name: t.name, detail: t.detailDe })) : ENGLISH_TYPES;
+      for (const t of types) {
+        items.push({ id: `type:${t.name}`, kind: 'type', label: t.name, detail: t.detail, insertText: t.name, replaceStart });
+      }
+    } else if (state.slot === 'function') {
+      for (const f of projectFuncs) items.push(mapScopedVarToSuggestion(f, replaceStart, { afterCursor }));
+    } else if (slotOffersVariables(op, state.slot)) {
+      for (const v of scopedVars) items.push(mapScopedVarToSuggestion(v, replaceStart, { afterCursor }));
+      if (state.slot !== 'name') for (const f of projectFuncs) items.push(mapScopedVarToSuggestion(f, replaceStart, { afterCursor }));
+    }
+    // a placeholder for an expression stays quiet until something is typed
+    const quietWhenEmpty = state.slot === 'value' || state.slot === 'arguments';
+    const shown = fragment ? rankMatches(items, fragment) : quietWhenEmpty ? [] : items;
+    const opening = state.tokenIndex === 0;
+    for (const item of shown.slice(0, 8)) push(opening ? openingItems : insideItems, item);
+
+    // the fixed text that follows the placeholder ("as" in "Declare x as ...")
+    // (only when there is nothing left to pick from: first the name, then the "as")
+    const typedWord = typed.trim().toLowerCase();
+    const knownWord = !opening || scopedVars.some((v) => v.name.toLowerCase() === typedWord);
+    if (shown.length === 0 && knownWord && state.nextLiteral && typed.trim() && !/\s$/.test(typed) && state.nextLiteral.trim()) {
+      push(opening ? openingItems : insideItems, {
+        id: `custom-next:${op.def.id}:${state.tokenIndex}`,
+        kind: 'keyword',
+        label: state.nextLiteral.trim(),
+        detail: op.def.title,
+        insertText: state.nextLiteral,
+        replaceStart: cursorPos,
+        keepOpenAfterInsert: true,
+      });
+    }
+  }
+
+  return insideItems.length > 0
+    ? { override: true, items: insideItems.slice(0, 8) }
+    : { override: false, items: [...operatorItems, ...openingItems].slice(0, 8) };
+}
+
 export interface BuildSuggestionsParams {
   doc: StruktogrammDocument;
   nodeId: string;
@@ -384,13 +516,33 @@ export function buildAutocompleteSuggestions({
   const analysis = analyzeCompletionPhase(beforeCursor, nodeType);
   const isDe = language === 'de';
 
-  // Auto-completion & operator suggestions are currently only available in German mode.
-  if (!isDe || analysis.phase === 'string' || analysis.phase === 'decl_name') {
+  // The built-in operators and their suggestions exist in German mode only; own operators work in both languages.
+  if (analysis.phase === 'string') return { analysis, suggestions: [] };
+  const hasOwnOperators =
+    (nodeType === 'sequence' || nodeType === 'subroutine') && activeCustomOperators().length > 0;
+  if (!hasOwnOperators && (!isDe || analysis.phase === 'decl_name')) {
     return { analysis, suggestions: [] };
   }
 
   const scopedVars = collectVariablesInScope(doc, nodeId);
   const projectFuncs = collectProjectFunctions(projectDiagrams, doc.id);
+
+  let ownOperatorItems: AutocompleteSuggestion[] = [];
+  if (hasOwnOperators) {
+    const lineStart = beforeCursor.lastIndexOf('\n') + 1;
+    const own = customOperatorSuggestions({
+      lineText: beforeCursor.slice(lineStart),
+      lineStart,
+      cursorPos: safePos,
+      afterCursor,
+      isDe,
+      scopedVars,
+      projectFuncs,
+    });
+    if (own.override || !isDe) return { analysis, suggestions: own.items };
+    ownOperatorItems = own.items;
+    if (analysis.phase === 'decl_name') return { analysis, suggestions: [] };
+  }
 
   // 1. Line start -> Operators (+ callable functions in subroutine + existing variables if single word)
   if (analysis.phase === 'operator_prefix') {
@@ -439,9 +591,12 @@ export function buildAutocompleteSuggestions({
     const rankedOps = rankMatches(opSuggestions, q);
     const rankedFuncs = rankMatches(funcSuggestions, q);
     const rankedVars = rankMatches(varSuggestions, q);
-    const combined = isSubroutine
-      ? [...rankedFuncs, ...rankedOps, ...rankedVars]
-      : [...rankedOps, ...rankedVars];
+    // own operators match by their first word, so they rank with the built-in ones that start the same way
+    const lowerQ = q.toLowerCase();
+    const startingOps = rankedOps.filter((o) => o.label.toLowerCase().startsWith(lowerQ));
+    const containingOps = rankedOps.filter((o) => !o.label.toLowerCase().startsWith(lowerQ));
+    const ops = [...startingOps, ...ownOperatorItems, ...containingOps];
+    const combined = isSubroutine ? [...rankedFuncs, ...ops, ...rankedVars] : [...ops, ...rankedVars];
     return { analysis, suggestions: combined.slice(0, 8) };
   }
 

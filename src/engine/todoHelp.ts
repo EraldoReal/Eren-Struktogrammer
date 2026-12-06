@@ -37,7 +37,7 @@ export function explainTodo(
   const quoted = warning.text.replace(/\s+/g, ' ').trim();
   const head =
     lang === 'de' ? `Nicht in Python übersetzt: „${quoted}“.` : `Not translated to Python: “${quoted}”.`;
-  // a concrete hint on the element says more than general advice (hints exist in German only)
-  const specific = withHints && lang === 'de' && warning.nodeId && collectDiagramHints(diagram, diagrams).has(warning.nodeId);
+  // a concrete hint on the element says more than general advice
+  const specific = withHints && warning.nodeId && collectDiagramHints(diagram, diagrams, lang).has(warning.nodeId);
   return specific ? head : `${head} ${ADVICE[warning.kind][lang]}`;
 }

@@ -13,6 +13,8 @@ import { startWindowMode } from '../platform/windowMode';
 export interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Opens the language request (not in the exam edition). */
+  onRequestLanguage?: () => void;
 }
 
 type SettingsTab = 'general' | 'style';
@@ -25,7 +27,7 @@ const FONT_FAMILIES = [
   { label: 'Courier New', value: '"Courier New", Courier, monospace' },
 ];
 
-export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose }) => {
+export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, onRequestLanguage }) => {
   const appSettings = useEditorStore((s) => s.appSettings);
   const activeProject = useEditorStore((s) => s.getActiveProject());
   const updateAppSettings = useEditorStore((s) => s.updateAppSettings);
@@ -181,6 +183,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                     <option value="de">Deutsch (DE)</option>
                     <option value="en">English (EN)</option>
                   </select>
+                  {onRequestLanguage && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onRequestLanguage();
+                      }}
+                      data-action="request-language"
+                      className="mt-1.5 text-xs text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                    >
+                      {draftApp.language === 'de' ? 'Deine Sprache fehlt? Sprache anfragen' : 'Your language is missing? Request it'}
+                    </button>
+                  )}
                 </div>
 
                 <div>

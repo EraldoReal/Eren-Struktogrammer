@@ -1,3 +1,4 @@
+import { operatorsOf } from '../engine/operatorLists';
 import React, { useMemo } from 'react';
 import { CheckCircle2, ListChecks, X } from 'lucide-react';
 import { collectProjectHints } from '../engine/structogramCheck.ts';
@@ -20,27 +21,30 @@ export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = (
   const revealNode = useEditorStore((s) => s.revealNode);
   const mode = useEditorStore((s) => structogramCheckMode(s.appSettings));
   const updateAppSettings = useEditorStore((s) => s.updateAppSettings);
-  const t = getTranslations('de').dialogs;
+  const language = useEditorStore((s) => s.appSettings.language);
+  const customOperators = useEditorStore((s) => operatorsOf(s.appSettings));
+  const isDe = language === 'de';
+  const t = getTranslations(language).dialogs;
 
-  const entries = useMemo(() => (isOpen ? collectProjectHints(diagrams) : []), [isOpen, diagrams]);
+  const entries = useMemo(() => (isOpen ? collectProjectHints(diagrams, language) : []), [isOpen, diagrams, language, customOperators]);
   if (!isOpen) return null;
 
   const count = entries.reduce((sum, e) => sum + e.hints.length, 0);
 
   return (
     <aside
-      aria-label="Struktogramm prüfen"
+      aria-label={isDe ? 'Struktogramm prüfen' : 'Check structogram'}
       className="no-print relative shrink-0 h-full w-[18.75rem] order-1 flex flex-col border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 z-30"
     >
       <div className="flex h-11 shrink-0 items-center justify-between gap-2 px-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
         <div className="flex items-center gap-1.5 min-w-0">
           <ListChecks className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-          <h2 className="text-[0.8125rem] font-semibold truncate">Struktogramm prüfen</h2>
+          <h2 className="text-[0.8125rem] font-semibold truncate">{isDe ? 'Struktogramm prüfen' : 'Check structogram'}</h2>
         </div>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Schließen"
+          aria-label={isDe ? 'Schließen' : 'Close'}
           className="p-0.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 dark:hover:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
         >
           <X className="w-3.5 h-3.5" />
@@ -55,11 +59,13 @@ export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = (
           labels={{ on: t.checkModeOn, check: t.checkModeCheck, off: t.checkModeOff }}
           onChange={(next) => {
             updateAppSettings(checkModePatch(next));
-            if (next === 'off') onSwitchedOff('Prüfungen ausgeschaltet. Wieder einschalten: Einstellungen.');
+            if (next === 'off') onSwitchedOff(isDe ? 'Prüfungen ausgeschaltet. Wieder einschalten: Einstellungen.' : 'Checks switched off. Switch them on again in the settings.');
           }}
         />
         <p className="text-[0.6875rem] leading-snug text-slate-500 dark:text-slate-400">
-          {mode === 'on' ? 'Hinweise stehen auch direkt am Kasten.' : 'Hinweise erscheinen nur in dieser Liste.'}
+          {mode === 'on'
+            ? isDe ? 'Hinweise stehen auch direkt am Kasten.' : 'Hints also appear right on the element.'
+            : isDe ? 'Hinweise erscheinen nur in dieser Liste.' : 'Hints only appear in this list.'}
         </p>
       </div>
 
@@ -67,12 +73,12 @@ export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = (
         {count === 0 ? (
           <div className="flex gap-2 rounded-md border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-2">
             <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-            <span>Keine Hinweise gefunden.</span>
+            <span>{isDe ? 'Keine Hinweise gefunden.' : 'No hints found.'}</span>
           </div>
         ) : (
           <>
             <p className="font-semibold">
-              {count} {count === 1 ? 'Hinweis' : 'Hinweise'}
+              {count} {isDe ? (count === 1 ? 'Hinweis' : 'Hinweise') : count === 1 ? 'hint' : 'hints'}
             </p>
             <ul className="space-y-1.5">
               {entries.map((entry) => (
@@ -105,7 +111,9 @@ export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = (
       </div>
 
       <p className="px-2.5 py-2 border-t border-slate-200 dark:border-slate-800 text-[0.6875rem] leading-snug text-slate-500 dark:text-slate-400">
-        Geprüft werden Variablen, Zahlen und Datentypen. Ob die Aufgabe richtig gelöst ist, kann die Prüfung nicht erkennen.
+        {isDe
+          ? 'Geprüft werden Variablen, Zahlen und Datentypen. Ob die Aufgabe richtig gelöst ist, kann die Prüfung nicht erkennen.'
+          : 'Variables, numbers and data types are checked. The check cannot tell whether the task is solved correctly.'}
       </p>
     </aside>
   );

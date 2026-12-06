@@ -167,8 +167,8 @@ export function createStruktogramm(name = 'Neues Struktogramm'): StruktogrammDoc
 /**
  * Creates a new ProjectDocument containing one initial diagram.
  */
-export function createProject(name = 'Unbenanntes Projekt'): ProjectDocument {
-  const initialDiagram = createStruktogramm('Hauptprogramm');
+export function createProject(name = 'Unbenanntes Projekt', mainName = 'Hauptprogramm'): ProjectDocument {
+  const initialDiagram = createStruktogramm(mainName);
   return {
     id: generateId(),
     name,

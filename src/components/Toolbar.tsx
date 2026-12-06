@@ -36,7 +36,7 @@ export interface ToolbarProps {
   onTogglePythonEditor?: () => void;
   onToggleOperators?: () => void;
   checkOpen?: boolean;
-  /** "Struktogramm prüfen" (German only, greyed out in Exam Mode). */
+  /** "Struktogramm prüfen" (greyed out in Exam Mode). */
   onToggleCheck?: () => void;
   onCreateShareLink?: () => void;
   /** Pinned commands that are available right now. */
@@ -247,9 +247,9 @@ export const Toolbar: React.FC<ToolbarProps> = ({
     null;
 
   // the number on "Prüfen" only appears while hints are shown on the elements anyway
-  const countHints = Boolean(onToggleCheck) && isDe && !examMode && structogramCheckMode(appSettings) === 'on';
+  const countHints = Boolean(onToggleCheck) && !examMode && structogramCheckMode(appSettings) === 'on';
   const hintCount = useMemo(
-    () => (countHints ? collectProjectHints(project.diagrams).reduce((sum, e) => sum + e.hints.length, 0) : 0),
+    () => (countHints ? collectProjectHints(project.diagrams, appSettings.language).reduce((sum, e) => sum + e.hints.length, 0) : 0),
     [countHints, project.diagrams],
   );
 
@@ -358,18 +358,18 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           <div className="flex-1" />
         )}
 
-        {onToggleCheck && isDe && (
+        {onToggleCheck && (
           <button
             type="button"
             onClick={onToggleCheck}
             disabled={examMode}
             aria-pressed={checkOpen}
             data-tool="check"
-            title={examMode ? 'Im Prüfungsmodus gesperrt' : 'Alle Hinweise zum Struktogramm anzeigen'}
+            title={examMode ? (isDe ? 'Im Prüfungsmodus gesperrt' : 'Locked in Exam Mode') : isDe ? 'Alle Hinweise zum Struktogramm anzeigen' : 'Show all hints for the structogram'}
             className={`${TOOL} ${checkOpen ? ACTIVE : IDLE}`}
           >
             <ListChecks className="w-4 h-4" />
-            <span className="hidden @min-[66.25rem]:inline">Prüfen</span>
+            <span className="hidden @min-[66.25rem]:inline">{isDe ? 'Prüfen' : 'Check'}</span>
             {hintCount > 0 && (
               <span data-hint-count className="min-w-[1.125rem] rounded-full bg-amber-400 px-1 text-center text-[0.6875rem] font-bold leading-[1.125rem] text-amber-950 tabular-nums">
                 {hintCount}

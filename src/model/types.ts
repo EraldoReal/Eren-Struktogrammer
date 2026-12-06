@@ -131,11 +131,27 @@ export interface ProjectDocument {
   examPythonCode?: string;
 }
 
+/** What an own operator means for the converter and the variable tracking. */
+export type OperatorRole =
+  | 'declaration'
+  | 'init'
+  | 'declinit'
+  | 'assignment'
+  | 'input'
+  | 'output'
+  | 'outputln'
+  | 'return'
+  | 'call';
+
 export interface CustomOperatorEntry {
   id: string;
   title: string;
+  /** With a role: a template such as "Declare {name} as {type}". Without: plain text to copy. */
   syntax: string;
   description?: string;
+  role?: OperatorRole;
+  /** Set when the entry comes from a ready-made list (see data/operatorLists.ts). */
+  listId?: string;
 }
 
 /** Structogram checks: hints on the elements and "Prüfen" / only "Prüfen" / neither. */
@@ -151,6 +167,8 @@ export interface AppSettings {
   animations?: boolean;
   /** The joke structograms and quotes on the start screen; on unless switched off. */
   showMotifs?: boolean;
+  /** Only set by development builds of v3.3; moved to `operatorsByLanguage` on load. */
+  starterSetOffered?: boolean;
   /** Desktop app: release whose welcome screen was already shown. */
   lastSeenVersion?: string;
   /** Desktop app: update the user chose to skip at start-up. */
@@ -172,7 +190,10 @@ export interface AppSettings {
   favoriteCommands?: string[];
   examMode: boolean;
   recentFiles: string[];
+  /** Own operators of German (the built-in list stays as it is). */
   customOperators?: CustomOperatorEntry[];
+  /** Own operators of the other languages: every language has its own lists. */
+  operatorsByLanguage?: { en?: CustomOperatorEntry[] };
 }
 
 export interface InsertionTarget {

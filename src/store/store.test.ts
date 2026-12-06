@@ -452,3 +452,161 @@ describe('editorStore - share link content', () => {
     expect(opened.diagrams.every((d) => d.filePath === undefined)).toBe(true);
   });
 });
+
+describe('default names follow the language', () => {
+  it('renames an untouched project when the language changes, and only then', () => {
+    const store = useEditorStore;
+    store.setState({ projects: [createProject()], appSettings: { ...store.getState().appSettings, language: 'de' } });
+    store.getState().updateAppSettings({ language: 'en' });
+    expect(store.getState().projects[0].name).toBe('Untitled Project');
+    expect(store.getState().projects[0].diagrams[0].name).toBe('Main Program');
+    store.getState().updateAppSettings({ language: 'de' });
+    expect(store.getState().projects[0].name).toBe('Unbenanntes Projekt');
+    expect(store.getState().projects[0].diagrams[0].name).toBe('Hauptprogramm');
+  });
+
+  it('leaves projects alone that were renamed or worked on', () => {
+    const store = useEditorStore;
+    const renamed = createProject('Meine Aufgabe');
+    const worked = createProject();
+    worked.diagrams[0].nodes.push({ id: 'x', type: 'sequence', text: 'Ausgabe: 1' });
+    store.setState({ projects: [renamed, worked], appSettings: { ...store.getState().appSettings, language: 'de' } });
+    store.getState().updateAppSettings({ language: 'en' });
+    expect(store.getState().projects.map((p) => p.name)).toEqual(['Meine Aufgabe', 'Unbenanntes Projekt']);
+    store.getState().updateAppSettings({ language: 'de' });
+  });
+
+  it('names new projects in the current language', () => {
+    const store = useEditorStore;
+    store.getState().updateAppSettings({ language: 'en' });
+    const id = store.getState().newProject();
+    const created = store.getState().projects.find((p) => p.id === id)!;
+    expect(created.name).toBe('Untitled Project');
+    expect(created.diagrams[0].name).toBe('Main Program');
+    store.getState().updateAppSettings({ language: 'de' });
+    const germanId = store.getState().newProject();
+    const german = store.getState().projects.find((p) => p.id === germanId)!;
+    expect(german.name).toBe('Unbenanntes Projekt');
+    expect(german.diagrams[0].name).toBe('Hauptprogramm');
+  });
+});
+
+describe('the first project after loading the settings', () => {
+  it('gets English names when English is the language from the start', () => {
+    const store = useEditorStore;
+    store.setState({ projects: [createProject()], appSettings: { ...store.getState().appSettings, language: 'en' } });
+    store.getState().updateAppSettings({ theme: 'light' });
+    expect(store.getState().projects[0].name).toBe('Untitled Project');
+    expect(store.getState().projects[0].diagrams[0].name).toBe('Main Program');
+    store.getState().updateAppSettings({ language: 'de' });
+  });
+});
+
+describe('projects without a structogram', () => {
+  it('survive a change of the language', () => {
+    const store = useEditorStore;
+    const empty = { ...createProject('Leer'), diagrams: [], activeDiagramId: null };
+    store.setState({ projects: [empty], activeProjectId: empty.id, appSettings: { ...store.getState().appSettings, language: 'de' } });
+    expect(() => store.getState().updateAppSettings({ language: 'en' })).not.toThrow();
+    expect(store.getState().appSettings.language).toBe('en');
+    expect(store.getState().projects[0].name).toBe('Leer');
+    store.getState().updateAppSettings({ language: 'de' });
+  });
+});
+
+describe('settings loaded at start-up', () => {
+  it('give the untouched first project English names and English its default list', async () => {
+    const { getPlatformAdapter } = await import('../platform/adapter');
+    const { vi } = await import('vitest');
+    const store = useEditorStore;
+    store.setState({ projects: [createProject()], appSettings: { ...store.getState().appSettings, language: 'de', customOperators: [], operatorsByLanguage: undefined } });
+    const spy = vi.spyOn(getPlatformAdapter(), 'loadSettings').mockResolvedValue({ language: 'en', theme: 'light' } as never);
+    await store.getState().loadAppSettings();
+    spy.mockRestore();
+    expect(store.getState().projects[0].name).toBe('Untitled Project');
+    expect(store.getState().projects[0].diagrams[0].name).toBe('Main Program');
+    expect(store.getState().appSettings.operatorsByLanguage?.en?.length).toBeGreaterThan(0);
+    store.getState().updateAppSettings({ language: 'de' });
+  });
+
+  it('name new structograms in the language, too', () => {
+    const store = useEditorStore;
+    const project = createProject('Namen');
+    store.setState({ projects: [project], activeProjectId: project.id });
+    const names = () => store.getState().getActiveProject().diagrams.map((d) => d.name);
+    store.getState().updateAppSettings({ language: 'en' });
+    store.getState().addDiagram();
+    expect(names()).toContain('New Structogram');
+    store.getState().updateAppSettings({ language: 'de' });
+    store.getState().addDiagram();
+    expect(names()).toContain('Neues Struktogramm');
+  });
+});
+
+describe('own operators follow the settings', () => {
+  it('reach the engine, and leave it again in exam mode', async () => {
+    const { activeCustomOperators } = await import('../engine/customOperators');
+    const store = useEditorStore;
+    const op = { id: 'o', title: 'Set', syntax: 'Set {name} to {value}', role: 'assignment' as const };
+    store.getState().updateAppSettings({ language: 'de', customOperators: [op], examMode: false });
+    expect(activeCustomOperators()).toHaveLength(1);
+    store.getState().updateAppSettings({ examMode: true });
+    expect(activeCustomOperators()).toHaveLength(0);
+    store.getState().updateAppSettings({ examMode: false, customOperators: [] });
+    expect(activeCustomOperators()).toHaveLength(0);
+  });
+});
+
+describe('every language has its own operator lists', () => {
+  const store = useEditorStore;
+  const reset = (patch: object = {}) =>
+    store.setState({ appSettings: { ...store.getState().appSettings, language: 'de', customOperators: [], operatorsByLanguage: undefined, examMode: false, ...patch } });
+  const german = { id: 'g', title: 'Setzen', syntax: 'Setze {name} auf {value}', role: 'assignment' as const };
+
+  it('gives English the default list when the language becomes English', async () => {
+    reset();
+    store.getState().updateAppSettings({ language: 'en' });
+    const en = store.getState().appSettings.operatorsByLanguage?.en ?? [];
+    expect(en.map((o) => o.listId)).toContain('plain-en');
+    expect(en.map((o) => o.syntax)).toContain('Declare {name} as {type}');
+    expect(store.getState().appSettings.customOperators).toEqual([]);
+    const { activeCustomOperators } = await import('../engine/customOperators');
+    expect(activeCustomOperators().length).toBeGreaterThanOrEqual(8);
+  });
+
+  it('switches the active list with the language and keeps both', async () => {
+    reset({ customOperators: [german] });
+    const { activeCustomOperators } = await import('../engine/customOperators');
+    store.getState().updateAppSettings({ language: 'en' });
+    expect(activeCustomOperators().map((o) => o.def.id)).not.toContain('g');
+    store.getState().updateAppSettings({ language: 'de' });
+    expect(activeCustomOperators().map((o) => o.def.id)).toEqual(['g']);
+    expect(store.getState().appSettings.operatorsByLanguage?.en?.length).toBeGreaterThan(0);
+    store.getState().updateAppSettings({ language: 'en' });
+    expect(activeCustomOperators().map((o) => o.def.id)).not.toContain('g');
+    expect(store.getState().appSettings.customOperators).toEqual([german]);
+  });
+
+  it('does not bring the default list back after the user removed everything', () => {
+    reset();
+    store.getState().updateAppSettings({ language: 'en' });
+    store.getState().updateAppSettings({ operatorsByLanguage: { en: [] } });
+    store.getState().updateAppSettings({ language: 'de' });
+    store.getState().updateAppSettings({ language: 'en' });
+    expect(store.getState().appSettings.operatorsByLanguage?.en).toEqual([]);
+  });
+
+  it('leaves the own English operators of a user alone', () => {
+    const own = { id: 'mine', title: 'Mine', syntax: 'Do {name}', role: 'declaration' as const };
+    reset({ operatorsByLanguage: { en: [own] } });
+    store.getState().updateAppSettings({ language: 'en' });
+    expect(store.getState().appSettings.operatorsByLanguage?.en).toEqual([own]);
+  });
+
+  it('stays out of German', () => {
+    reset();
+    store.getState().updateAppSettings({ theme: 'dark' });
+    expect(store.getState().appSettings.customOperators).toEqual([]);
+    expect(store.getState().appSettings.operatorsByLanguage).toBeUndefined();
+  });
+});

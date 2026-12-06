@@ -1,3 +1,5 @@
+import { operatorsOf } from '../engine/operatorLists';
+import { activeCustomOperators } from '../engine/customOperators';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   layoutDiagram,
@@ -172,6 +174,8 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
   const editingNodeId = useEditorStore((s) => s.editingNodeId);
   const showInsertionHints = useEditorStore((s) => s.appSettings.showInsertionHints);
   const enableSuggestions = useEditorStore((s) => s.appSettings.enableSuggestions ?? true);
+  // own operators change what is suggested (the engine itself is updated from the store)
+  const customOperators = useEditorStore((s) => operatorsOf(s.appSettings));
   const acceptSuggestionsWithEnter = useEditorStore(
     (s) => s.appSettings.acceptSuggestionsWithEnter ?? false,
   );
@@ -239,7 +243,7 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
     if (
       examMode ||
       !enableSuggestions ||
-      language !== 'de' ||
+      (language !== 'de' && activeCustomOperators().length === 0) ||
       autocompleteDismissed ||
       hasSelection ||
       !editTarget ||
@@ -268,28 +272,28 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
     editValue,
     cursorPos,
     language,
+    customOperators,
   ]);
 
   const nodeHints = useMemo(() => {
-    if (examMode || !enableVariableCheck || language !== 'de') {
+    if (examMode || !enableVariableCheck) {
       return new Map<string, StructogramHint[]>();
     }
-    return collectDiagramHints(doc, projectDiagrams);
-  }, [examMode, enableVariableCheck, language, doc, projectDiagrams]);
+    return collectDiagramHints(doc, projectDiagrams, language);
+  }, [examMode, enableVariableCheck, language, doc, projectDiagrams, customOperators]);
 
   const liveEditHints = useMemo(() => {
     if (
       examMode ||
       !enableVariableCheck ||
-      language !== 'de' ||
       !editTarget ||
       editTarget.kind !== 'nodeText' ||
       !editingNodeType
     ) {
       return [];
     }
-    return checkNodeHints(doc, editTarget.nodeId, editingNodeType, editValue, projectDiagrams);
-  }, [examMode, enableVariableCheck, language, editTarget, editingNodeType, doc, editValue, projectDiagrams]);
+    return checkNodeHints(doc, editTarget.nodeId, editingNodeType, editValue, projectDiagrams, language);
+  }, [examMode, enableVariableCheck, language, editTarget, editingNodeType, doc, editValue, projectDiagrams, customOperators]);
 
   /** Element whose hint badge is hovered (or tapped); 'edit' is the badge of the open text field. */
   const [openHint, setOpenHint] = useState<string | null>(null);
@@ -302,9 +306,9 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
   const clearReveal = useEditorStore((s) => s.clearReveal);
   const revealedNode = reveal ? layout.flatNodes.find((n) => n.id === reveal.nodeId) : undefined;
   const revealedHints = useMemo(() => {
-    if (!reveal || examMode || language !== 'de' || checkMode === 'off') return [];
-    return collectDiagramHints(doc, projectDiagrams).get(reveal.nodeId) ?? [];
-  }, [reveal, examMode, language, checkMode, doc, projectDiagrams]);
+    if (!reveal || examMode || checkMode === 'off') return [];
+    return collectDiagramHints(doc, projectDiagrams, language).get(reveal.nodeId) ?? [];
+  }, [reveal, examMode, language, checkMode, doc, projectDiagrams, customOperators]);
 
   useEffect(() => {
     if (!reveal) return;
@@ -1202,6 +1206,7 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({
           {/* VS-Code-style Variable Autocomplete Popup */}
           {suggestions.length > 0 && (
             <div
+              data-testid="autocomplete"
               onMouseDown={(e) => e.preventDefault()}
               style={{
                 position: 'absolute',
