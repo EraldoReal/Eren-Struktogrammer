@@ -781,17 +781,19 @@ export const App: React.FC = () => {
       .replace(/\/+$/, '');
     return (
       <>
-        <MovedNotice />
-        <BlogPage
-          slug={blogSlug || undefined}
-          onNavigate={navigateTo}
-          onLaunchEditor={handleLaunchEditor}
-          onOpenImprint={() => {
-            setHelpTab('imprint');
-            setHelpOpen(true);
-          }}
-          onOpenStats={() => setStatsOpen(true)}
-        />
+        <div className="flex h-screen w-screen flex-col">
+          <MovedNotice />
+          <BlogPage
+            slug={blogSlug || undefined}
+            onNavigate={navigateTo}
+            onLaunchEditor={handleLaunchEditor}
+            onOpenImprint={() => {
+              setHelpTab('imprint');
+              setHelpOpen(true);
+            }}
+            onOpenStats={() => setStatsOpen(true)}
+          />
+        </div>
         <HelpModal
           isOpen={helpOpen}
           onClose={() => setHelpOpen(false)}
@@ -808,17 +810,19 @@ export const App: React.FC = () => {
   if (!isTauriEnvironment() && seoRoutes.includes(currentPath as SeoPageRoute)) {
     return (
       <>
-        <MovedNotice />
-        <SeoSubPage
-          route={currentPath as SeoPageRoute}
-          onNavigate={navigateTo}
-          onLaunchEditor={handleLaunchEditor}
-          onOpenImprint={() => {
-            setHelpTab('imprint');
-            setHelpOpen(true);
-          }}
-          onOpenStats={() => setStatsOpen(true)}
-        />
+        <div className="flex h-screen w-screen flex-col">
+          <MovedNotice />
+          <SeoSubPage
+            route={currentPath as SeoPageRoute}
+            onNavigate={navigateTo}
+            onLaunchEditor={handleLaunchEditor}
+            onOpenImprint={() => {
+              setHelpTab('imprint');
+              setHelpOpen(true);
+            }}
+            onOpenStats={() => setStatsOpen(true)}
+          />
+        </div>
         <HelpModal
           isOpen={helpOpen}
           onClose={() => setHelpOpen(false)}
@@ -836,17 +840,19 @@ export const App: React.FC = () => {
   if (!isTauriEnvironment() && currentPath !== '/app') {
     return (
       <>
-        <MovedNotice />
-        <LandingPage
-          onLaunchEditor={handleLaunchEditor}
-          onNavigate={navigateTo}
-          onOpenImprint={() => {
-            setHelpTab('imprint');
-            setHelpOpen(true);
-          }}
-          onOpenStats={() => setStatsOpen(true)}
-          onReportBug={() => setBugReportOpen(true)}
-        />
+        <div className="flex h-screen w-screen flex-col">
+          <MovedNotice />
+          <LandingPage
+            onLaunchEditor={handleLaunchEditor}
+            onNavigate={navigateTo}
+            onOpenImprint={() => {
+              setHelpTab('imprint');
+              setHelpOpen(true);
+            }}
+            onOpenStats={() => setStatsOpen(true)}
+            onReportBug={() => setBugReportOpen(true)}
+          />
+        </div>
         <HelpModal
           isOpen={helpOpen}
           onClose={() => setHelpOpen(false)}

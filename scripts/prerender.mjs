@@ -1,13 +1,12 @@
 // Prerender public pages (SEO) after `vite build`.
 //
-// For every URL in public/sitemap.xml (except "/" and "/app") this writes
+// For every URL in public/sitemap.xml (including "/") this writes
 // dist/<route>/index.html containing:
 //   - the real React markup of that page (so crawlers without JS see content)
 //   - its own <title>, description, canonical, hreflang, Open Graph + JSON-LD
 //
-// dist/index.html itself is NOT modified, so the editor (/app) and the desktop
-// app (Tauri loads dist/index.html) behave exactly as before. In the browser,
-// main.tsx still mounts with createRoot(), which simply replaces the markup.
+// The untouched build output is kept as dist/app.html for the editor (/app).
+// In the browser, main.tsx mounts with createRoot(), which replaces the markup.
 //
 // Usage: npm run build:web   (= npm run build && node scripts/prerender.mjs)
 import fs from 'node:fs';
@@ -18,7 +17,7 @@ import { createServer } from 'vite';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
 const ORIGIN = 'https://struktogrammer.dev';
-const SKIP = new Set(['/', '/app']);
+const SKIP = new Set(['/app']);
 
 const esc = (s) =>
   String(s)
@@ -140,10 +139,9 @@ async function main() {
     await vite.close();
   }
 
-  // dist/index.html must stay byte-identical (editor + desktop app entry).
-  if (fs.readFileSync(templatePath, 'utf8') !== template) {
-    throw new Error('prerender: dist/index.html was modified – aborting.');
-  }
+  // The editor keeps the untouched entry page; nginx serves it for /app.
+  // (The desktop app is built with `npm run build`, which never runs this script.)
+  fs.writeFileSync(path.join(DIST, 'app.html'), template);
   if (missing.length) {
     throw new Error(`prerender: no page for sitemap routes: ${missing.join(', ')}`);
   }

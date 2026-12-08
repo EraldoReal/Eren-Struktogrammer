@@ -67,8 +67,7 @@ export function renderPage(path: string): PrerenderedPage | null {
   const lang: 'de' | 'en' = path === '/en' || path.startsWith('/en/') ? 'en' : 'de';
   setLanguage(lang);
 
-  // Landing page (English only; "/" stays the untouched index.html for app + desktop).
-  if (path === '/en') {
+  if (path === '/' || path === '/en') {
     const html = renderToString(
       <LandingPage
         onLaunchEditor={noop}
@@ -81,8 +80,8 @@ export function renderPage(path: string): PrerenderedPage | null {
     return {
       path,
       lang,
-      title: 'Strukto Online – Structogram Editor (DIN 66261) for Browser, macOS, Windows & Linux',
-      description:
+      title: lang === 'de' ? 'Strukto Online & Struktogrammer – Struktogramme nach DIN 66261 erstellen' : 'Strukto Online – Structogram Editor (DIN 66261) for Browser, macOS, Windows & Linux',
+      description: lang === 'de' ? 'Strukto online nutzen: Struktogramme (Nassi-Shneiderman-Diagramme nach DIN 66261) kostenlos im Browser oder als App für Windows & macOS erstellen. Die moderne HuS-Struktogrammer-Alternative ohne Java.' :
         'Create Nassi-Shneiderman structograms (DIN 66261) for free in your browser or as a native app for macOS, Windows & Linux. The modern HuS Struktogrammer alternative without Java.',
       alternates: { de: `${SITE_ORIGIN}/`, en: `${SITE_ORIGIN}/en`, 'x-default': `${SITE_ORIGIN}/` },
       bodyHtml: html,

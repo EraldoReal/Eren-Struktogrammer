@@ -1,12 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Check, Sparkles } from 'lucide-react';
 import { OPERATOR_LISTS } from '../data/operatorLists';
 import { renderDiagramToSvgString } from '../engine/svgExport';
 import { createDefaultStyle } from '../model/defaults';
 import type { DiagramNode, StruktogrammDocument } from '../model/types';
-import { CHANGELOG_RELEASES } from '../data/changelog';
-
-type Tab = 'lists' | 'operators' | 'checks';
 
 /** The same little program in every pseudocode dialect: [lines before, loop condition, loop body]. */
 const DIALECT_PROGRAMS: Record<string, { before: string[]; condition: string; body: string[] }> = {
@@ -16,6 +12,15 @@ const DIALECT_PROGRAMS: Record<string, { before: string[]; condition: string; bo
   'python-style': { before: ['total = 0', 'limit = input()'], condition: 'total < limit', body: ['total = total + 1', 'print(total)'] },
   'ap-csp': { before: ['total ← 0', 'limit ← INPUT()'], condition: 'total < limit', body: ['total ← total + 1', 'DISPLAY(total)'] },
   ib: { before: ['total = 0', 'input limit'], condition: 'total < limit', body: ['total = total + 1', 'output total'] },
+};
+
+const SHORT_NAMES: Record<string, string> = {
+  'plain-en': 'Plain English',
+  cambridge: 'Cambridge',
+  aqa: 'AQA',
+  'python-style': 'OCR / Edexcel',
+  'ap-csp': 'AP CSP',
+  ib: 'IB',
 };
 
 let counter = 0;
@@ -34,15 +39,9 @@ function dialectDocument(id: string): StruktogrammDocument {
   };
 }
 
-export const NewInVersion3: React.FC<{
-  isDe: boolean;
-  onLaunchEditor: () => void;
-  onNavigate?: (path: string) => void;
-}> = ({ isDe, onLaunchEditor, onNavigate }) => {
+export const NewInVersion3: React.FC<{ isDe: boolean }> = ({ isDe }) => {
   const text = (de: string, en: string) => (isDe ? de : en);
-  const [tab, setTab] = useState<Tab>('lists');
   const [listId, setListId] = useState(OPERATOR_LISTS[1].id);
-  const latest = CHANGELOG_RELEASES[0];
 
   const svgs = useMemo(() => {
     const out: Record<string, string> = {};
@@ -53,168 +52,31 @@ export const NewInVersion3: React.FC<{
   }, []);
   const list = OPERATOR_LISTS.find((l) => l.id === listId) ?? OPERATOR_LISTS[0];
 
-  const tabs: { id: Tab; label: string }[] = [
-    { id: 'lists', label: text('Pseudocode-Listen', 'Pseudocode lists') },
-    { id: 'operators', label: text('Eigene Operatoren', 'Own operators') },
-    { id: 'checks', label: text('Prüfung', 'Checks') },
-  ];
-
   return (
-    <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
-      <div className="lg:col-span-6 space-y-5">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[0.6875rem] font-mono font-semibold tracking-wider uppercase">
-          <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-          <span>{`VERSION ${latest.version} LIVE`}</span>
-        </div>
-
-        <h2
-          id="v3-heading"
-          className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-[1.15] text-slate-900"
-        >
-          {text('Dein Pseudocode, dein Struktogramm.', 'Your pseudocode, your structogram.')}
-        </h2>
-
-        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-xl">
-          {text(
-            'Schreib so, wie dein Unterricht oder deine Prüfung es verlangt: Fertige Listen für Cambridge, AQA, OCR/Edexcel, AP CSP und IB, eigene Befehle mit Platzhaltern und die Struktogramm-Prüfung jetzt auch auf Englisch. Das Programm versteht, was du meinst, und macht daraus Python.',
-            'Write the way your class or exam expects it: ready-made lists for Cambridge, AQA, OCR/Edexcel, AP CSP and IB, own commands with placeholders, and the structogram checks now in English, too. The program understands what you mean and turns it into Python.',
-          )}
-        </p>
-
-        <div className="grid grid-cols-3 gap-3 pt-1 max-w-md">
-          {[
-            { value: '6', label: text('Pseudocode-Listen', 'pseudocode lists') },
-            { value: '2', label: text('Sprachen mit Prüfung', 'languages with checks') },
-            { value: '3', label: text('Windows · Mac · Linux', 'Windows · Mac · Linux') },
-          ].map((spec) => (
-            <div key={spec.label} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
-              <div className="text-base sm:text-lg font-extrabold text-slate-900 font-mono">{spec.value}</div>
-              <div className="text-[0.6875rem] text-slate-500">{spec.label}</div>
-            </div>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 pt-1">
+    <div data-testid="v3-lists">
+      <h3 id="v3-heading" className="text-base font-semibold text-neutral-900">
+        {text('Dein Pseudocode', 'Your pseudocode')}
+      </h3>
+      <p className="mt-1 text-sm leading-relaxed text-neutral-500">
+        {text('Fertige englische Listen für Prüfungen im Ausland.', 'Ready-made lists for the exam you take.')}
+      </p>
+      <div className="mt-4 flex flex-wrap gap-1.5">
+        {OPERATOR_LISTS.map((l) => (
           <button
+            key={l.id}
             type="button"
-            onClick={onLaunchEditor}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer"
+            onClick={() => setListId(l.id)}
+            aria-pressed={listId === l.id}
+            title={l.name}
+            className={`cursor-pointer rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+              listId === l.id ? 'bg-neutral-900 text-white' : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
+            }`}
           >
-            {text('Jetzt ausprobieren', 'Try it now')}
-            <ArrowRight className="w-3.5 h-3.5" />
+            {SHORT_NAMES[l.id] ?? l.name}
           </button>
-          <a
-            href="/download"
-            onClick={(e) => {
-              if (onNavigate) {
-                e.preventDefault();
-                onNavigate('/download');
-              }
-            }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-semibold border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 transition-colors"
-          >
-            {text('Alle Downloads', 'All downloads')}
-          </a>
-        </div>
+        ))}
       </div>
-
-      <div className="lg:col-span-6">
-        <div className="rounded-lg border border-slate-300 bg-white shadow-xs overflow-hidden">
-          <div role="tablist" aria-label={text('Neu in Version 3', 'New in version 3')} className="flex border-b border-slate-200 bg-slate-50">
-            {tabs.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={tab === t.id}
-                onClick={() => setTab(t.id)}
-                className={`flex-1 px-3 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
-                  tab === t.id ? 'bg-white text-blue-700 border-b-2 border-blue-600' : 'text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-
-          {tab === 'lists' && (
-            <div className="p-4 space-y-3" data-testid="v3-lists">
-              <div className="flex flex-wrap gap-1.5">
-                {OPERATOR_LISTS.map((l) => (
-                  <button
-                    key={l.id}
-                    type="button"
-                    onClick={() => setListId(l.id)}
-                    aria-pressed={listId === l.id}
-                    className={`rounded-full border px-2.5 py-1 text-[0.6875rem] font-medium cursor-pointer transition-colors ${
-                      listId === l.id ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-slate-300 text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    {l.name}
-                  </button>
-                ))}
-              </div>
-              <div className="rounded-md border border-slate-200 bg-white p-2 overflow-x-auto" dangerouslySetInnerHTML={{ __html: svgs[list.id] }} />
-              <p className="text-[0.6875rem] text-slate-500 leading-relaxed">
-                {!isDe && `${list.description} `}
-                {text('Diese Zeilen versteht der Struktogrammer: Umwandlung nach Python, Variablen und Prüfung.', 'The Struktogrammer understands these lines: Python conversion, variables and checks.')}
-              </p>
-            </div>
-          )}
-
-          {tab === 'operators' && (
-            <div className="p-4 space-y-3 text-xs" data-testid="v3-operators">
-              <p className="text-slate-600">{text('Eigenen Befehl anlegen: Platzhalter sagen dem Programm, was gemeint ist.', 'Create your own command: placeholders tell the program what you mean.')}</p>
-              <div className="rounded-md border border-slate-200 bg-slate-50 p-3 space-y-2 font-mono">
-                <div className="text-slate-500">{text('Befehl', 'Command')}</div>
-                <div className="text-sm text-slate-900">{text('Setze {name} auf {value}', 'Set {name} to {value}')}</div>
-                <div className="flex flex-wrap gap-1.5 pt-1 font-sans">
-                  {['{name}', '{type}', '{value}', '{function}', '{arguments}'].map((chip) => (
-                    <span key={chip} className="rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 font-mono text-[0.6875rem] text-blue-700">
-                      {chip}
-                    </span>
-                  ))}
-                </div>
-                <div className="text-slate-500 pt-1">{text('Bedeutung', 'Meaning')}</div>
-                <div className="font-sans text-emerald-700">{text('Wert zuweisen', 'Assign a value')}</div>
-              </div>
-              <div className="rounded-md border border-emerald-300 bg-emerald-50 p-3 font-mono space-y-1">
-                <div className="text-slate-900">{text('Setze x auf 5', 'Set x to 5')}</div>
-                <div className="text-slate-600">Python: <span className="text-emerald-700">x = 5</span></div>
-              </div>
-              <ul className="space-y-1 text-slate-600">
-                {[
-                  text('Wird in Python umgewandelt', 'Converted to Python'),
-                  text('Variablen werden erkannt und vorgeschlagen', 'Variables are recognised and suggested'),
-                  text('Auch auf Deutsch: eigene Schreibweisen für den Unterricht', 'In German, too: your own wording for class'),
-                ].map((item) => (
-                  <li key={item} className="flex items-start gap-1.5">
-                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {tab === 'checks' && (
-            <div className="p-4 space-y-3 text-xs" data-testid="v3-checks">
-              <p className="text-slate-600">{text('Tippfehler fallen sofort auf, auf Deutsch und auf Englisch.', 'Typos stand out right away, in German and in English.')}</p>
-              <div className="rounded-md border border-slate-200 bg-white p-3 font-mono text-sm text-slate-900 space-y-1">
-                <div className="border border-slate-800 px-2 py-1">{text('Deklaration: summe als Ganzzahl', 'DECLARE total : INTEGER')}</div>
-                <div className="border border-slate-800 border-l-4 border-l-amber-400 px-2 py-1">
-                  {text('Ausgabe: ', 'OUTPUT ')}
-                  <span className="underline decoration-wavy decoration-amber-500">{text('sume', 'totl')}</span>
-                </div>
-              </div>
-              <div role="note" className="rounded-md border border-amber-300 bg-amber-50 p-2.5 text-amber-900">
-                ⚠ {text('„sume“ wurde noch nicht deklariert. Meintest du „summe“?', '“totl” has not been declared yet. Did you mean “total”?')}
-              </div>
-              <p className="text-slate-500">{text('Gemeldet wird nur, wenn es sicher ist. Ob die Aufgabe richtig gelöst ist, erkennt die Prüfung nicht.', 'It only reports what is certain. The check cannot tell whether the task is solved correctly.')}</p>
-            </div>
-          )}
-        </div>
-      </div>
+      <div className="mt-3 [&>svg]:h-auto [&>svg]:w-full" aria-label={list.name} dangerouslySetInnerHTML={{ __html: svgs[list.id] }} />
     </div>
   );
 };
