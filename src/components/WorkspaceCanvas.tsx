@@ -44,6 +44,9 @@ export const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
       if (!container || !node) return;
       const view = container.getBoundingClientRect();
       const box = node.getBoundingClientRect();
+      // already fully in view: leave the canvas where it is (the desk check reveals every step)
+      const m = 16;
+      if (box.left >= view.left + m && box.right <= view.right - m && box.top >= view.top + m && box.bottom <= view.bottom - m) return;
       const left = box.width > view.width - 48 ? view.left + 24 : view.left + (view.width - box.width) / 2;
       const top = view.top + Math.max(24, (view.height - Math.min(box.height, view.height)) * 0.35);
       const state = useEditorStore.getState();
