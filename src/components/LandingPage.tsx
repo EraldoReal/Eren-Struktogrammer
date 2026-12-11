@@ -10,6 +10,7 @@ import { convertDiagramToPython } from '../engine/pythonExport';
 import { DEMO_DIAGRAM_DE, DEMO_DIAGRAM_EN } from '../data/examples';
 import { useEditorStore } from '../store/editorStore';
 import { DownloadNoticeModal, type DownloadPlatform } from './DownloadNoticeModal';
+import { Icon3D } from './Icon3D';
 import { AllFeaturesSection, CompareSection, DeskCheckSection, ExamSection, HeroShot, ShareCloudSection, StepsSection, SwitchSection } from './LandingSections';
 import { WIKI_ARTICLES, categoryLabel, getArticle } from '../data/wiki';
 
@@ -35,10 +36,14 @@ const WRAP = 'mx-auto w-full max-w-[88rem] px-4 sm:px-6 lg:px-8';
 const SECTION_TITLE = 'text-xl font-semibold tracking-tight text-neutral-900 sm:text-2xl';
 const CHIP = 'rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-xs font-medium text-neutral-700';
 
-const CardHead: React.FC<{ title: string; text: string }> = ({ title, text }) => (
-  <div className="mb-4">
-    <h3 className="text-base font-semibold text-neutral-900">{title}</h3>
-    <p className="mt-1 text-sm leading-relaxed text-neutral-500">{text}</p>
+/** Card heading, optionally with a 3D picture on the right. */
+const CardHead: React.FC<{ title: string; text: string; icon?: string }> = ({ title, text, icon }) => (
+  <div className="mb-4 flex items-start gap-3">
+    <div className="min-w-0 flex-1">
+      <h3 className="text-base font-semibold text-neutral-900">{title}</h3>
+      <p className="mt-1 text-sm leading-relaxed text-neutral-500">{text}</p>
+    </div>
+    {icon && <Icon3D name={icon} className="-mt-2 -mr-1 h-16 w-16 sm:h-20 sm:w-20" />}
   </div>
 );
 
@@ -268,6 +273,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className={`${WRAP} grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12`}>
             <div className={`${CARD} lg:col-span-7`}>
               <CardHead
+                icon="draw"
                 title={t('Zeichnen', 'Draw')}
                 text={t('Alle sieben DIN-Elemente, per Klick oder mit den Tasten 1 bis 7.', 'All seven DIN elements, by click or with keys 1 to 7.')}
               />
@@ -283,15 +289,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             <div className={`${CARD} flex flex-col lg:col-span-5`}>
-              <div className="flex items-start gap-3">
-                <div className="min-w-0 flex-1">
-                  <CardHead
-                    title={t('Wird zu Python', 'Turns into Python')}
-                    text={t('Dasselbe Struktogramm, per Klick umgewandelt und direkt ausgeführt, auch mit Eingaben. Im Browser oder offline in der Desktop-App.', 'The same diagram, converted in one click and run right away, with input. In the browser or offline in the desktop app.')}
-                  />
-                </div>
-                <img src="/screenshots/python-3d.webp" width={480} height={480} alt="" className="-mt-2 -mr-1 h-16 w-16 shrink-0 mix-blend-multiply sm:h-20 sm:w-20" decoding="async" loading="lazy" />
-              </div>
+              <CardHead
+                icon="python"
+                title={t('Wird zu Python', 'Turns into Python')}
+                text={t('Dasselbe Struktogramm, per Klick umgewandelt und direkt ausgeführt, auch mit Eingaben. Im Browser oder offline in der Desktop-App.', 'The same diagram, converted in one click and run right away, with input. In the browser or offline in the desktop app.')}
+              />
               <pre className="flex-1 overflow-x-auto rounded-t-xl bg-neutral-900 p-4 font-mono text-[0.8125rem] leading-6 text-neutral-100">
                 <code>{demoPython}</code>
               </pre>
@@ -314,6 +316,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
             <div className={`${CARD} hidden sm:block lg:col-span-4`}>
               <CardHead
+                icon="operators"
                 title={t('Eigene Operatoren', 'Your own operators')}
                 text={t('Lege Befehle mit Platzhaltern an. Das Programm versteht, was sie bedeuten.', 'Create commands with placeholders. The app understands what they mean.')}
               />
@@ -335,6 +338,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
             <div className={`${CARD} hidden sm:block lg:col-span-4`}>
               <CardHead
+                icon="check"
                 title={t('Prüfung auf Fehler', 'Error checks')}
                 text={t('Unbekannte Variablen werden direkt am Element markiert, auf Deutsch und Englisch.', 'Unknown variables are marked right on the element, in German and English.')}
               />
@@ -364,6 +368,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
             <div className={`${CARD} flex flex-col lg:col-span-4`}>
               <CardHead
+                icon="exam"
                 title={t('Prüfungsmodus', 'Exam mode')}
                 text={t('Schaltet alle Hilfen ab und zeigt das deutlich an. Für Schulen gibt es eine eigene Prüfungsversion.', 'Switches every helper off and shows it clearly. Schools get a separate exam edition.')}
               />
@@ -378,6 +383,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
             <div className={`${CARD} hidden flex-col sm:flex lg:col-span-4`}>
               <CardHead
+                icon="data"
                 title={t('Deine Daten bleiben bei dir', 'Your data stays with you')}
                 text={t('Kein Konto nötig. Projekte speicherst du als Datei auf deinem Gerät, die Cloud ist freiwillig.', 'No account needed. Projects are saved as files on your device; the cloud is optional.')}
               />

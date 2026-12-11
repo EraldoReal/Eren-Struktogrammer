@@ -1,3 +1,4 @@
+import { Icon3D } from './Icon3D';
 import React, { useMemo, useState } from 'react';
 import { OPERATOR_LISTS } from '../data/operatorLists';
 import { renderDiagramToSvgString } from '../engine/svgExport';
@@ -54,12 +55,17 @@ export const NewInVersion3: React.FC<{ isDe: boolean }> = ({ isDe }) => {
 
   return (
     <div data-testid="v3-lists">
-      <h3 id="v3-heading" className="text-base font-semibold text-neutral-900">
-        {text('Dein Pseudocode', 'Your pseudocode')}
-      </h3>
-      <p className="mt-1 text-sm leading-relaxed text-neutral-500">
-        {text('Fertige englische Listen für Prüfungen im Ausland.', 'Ready-made lists for the exam you take.')}
-      </p>
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <h3 id="v3-heading" className="text-base font-semibold text-neutral-900">
+            {text('Dein Pseudocode', 'Your pseudocode')}
+          </h3>
+          <p className="mt-1 text-sm leading-relaxed text-neutral-500">
+            {text('Fertige englische Listen für Prüfungen im Ausland.', 'Ready-made lists for the exam you take.')}
+          </p>
+        </div>
+        <Icon3D name="pseudocode" className="-mt-2 -mr-1 h-16 w-16 sm:h-20 sm:w-20" />
+      </div>
       <div className="mt-4 flex flex-wrap gap-1.5">
         {OPERATOR_LISTS.map((l) => (
           <button

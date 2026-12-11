@@ -1,14 +1,11 @@
 /** Extra sections of the landing page: exam edition, switching over, sharing & cloud, all features. */
 import React from 'react';
+import { Icon3D } from './Icon3D';
 import {
   Check,
-  Cloud,
   Code2,
   Download,
-  FileInput,
   GraduationCap,
-  Languages,
-  Link2,
   Lock,
   MonitorSmartphone,
   PenTool,
@@ -125,8 +122,8 @@ export const SwitchSection: React.FC<{ t: T; isDe: boolean }> = ({ t, isDe }) =>
     </p>
     <div className="mt-6 grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-3">
       <div className={CARD}>
-        <FileInput className="h-5 w-5 text-blue-600" />
-        <h3 className="mt-3 text-base font-semibold text-neutral-900">{t('Structorizer-Dateien öffnen', 'Open Structorizer files')}</h3>
+        <Icon3D name="switch" className="-ml-1 h-16 w-16" />
+        <h3 className="mt-2 text-base font-semibold text-neutral-900">{t('Structorizer-Dateien öffnen', 'Open Structorizer files')}</h3>
         <p className="mt-1 text-sm leading-relaxed text-neutral-600">
           {t(
             'Öffne deine .nsd-Dateien aus dem Structorizer einfach weiter und speichere sie bei Bedarf wieder als .nsd. Hunderte alte Aufgabenblätter bleiben nutzbar.',
@@ -135,8 +132,8 @@ export const SwitchSection: React.FC<{ t: T; isDe: boolean }> = ({ t, isDe }) =>
         </p>
       </div>
       <div className={CARD}>
-        <MonitorSmartphone className="h-5 w-5 text-blue-600" />
-        <h3 className="mt-3 text-base font-semibold text-neutral-900">{t('Ohne Java, auf jedem Gerät', 'No Java, on every device')}</h3>
+        <Icon3D name="devices" className="-ml-1 h-16 w-16" />
+        <h3 className="mt-2 text-base font-semibold text-neutral-900">{t('Ohne Java, auf jedem Gerät', 'No Java, on every device')}</h3>
         <p className="mt-1 text-sm leading-relaxed text-neutral-600">
           {t(
             'Die moderne Alternative zum HuS Struktogrammer: läuft im Browser, auf dem iPad und als App für macOS, Windows und Linux. Keine Java-Installation, kein Konto.',
@@ -145,8 +142,8 @@ export const SwitchSection: React.FC<{ t: T; isDe: boolean }> = ({ t, isDe }) =>
         </p>
       </div>
       <div className={CARD}>
-        <Languages className="h-5 w-5 text-blue-600" />
-        <h3 className="mt-3 text-base font-semibold text-neutral-900">{t('Deine Schreibweise', 'Your notation')}</h3>
+        <Icon3D name="pseudocode" className="-ml-1 h-16 w-16" />
+        <h3 className="mt-2 text-base font-semibold text-neutral-900">{t('Deine Schreibweise', 'Your notation')}</h3>
         <p className="mt-1 text-sm leading-relaxed text-neutral-600">
           {isDe
             ? 'Auf Deutsch mit der Operatorenliste für das Abitur in Baden-Württemberg, auf Englisch mit fertigen Pseudocode-Listen (Cambridge, AQA, OCR, AP, IB). Eigene Operatoren kannst du jederzeit ergänzen.'
@@ -170,8 +167,8 @@ export const ShareCloudSection: React.FC<{ t: T }> = ({ t }) => (
       </p>
       <div className="mt-6 grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
         <div className={CARD}>
-          <Link2 className="h-5 w-5 text-blue-600" />
-          <h3 className="mt-3 text-base font-semibold text-neutral-900">{t('Link zum Teilen, ohne Konto', 'Share link, no account')}</h3>
+          <Icon3D name="link" className="-ml-1 h-16 w-16" />
+          <h3 className="mt-2 text-base font-semibold text-neutral-900">{t('Link zum Teilen, ohne Konto', 'Share link, no account')}</h3>
           <p className="mt-1 text-sm leading-relaxed text-neutral-600">
             {t(
               'Ein Klick, und der Link liegt in der Zwischenablage. Ideal für Hausaufgaben, Gruppenarbeit oder schnelle Hilfe. Das Projekt wird vorher auf deinem Gerät verschlüsselt und nach 24 Stunden gelöscht.',
@@ -181,10 +178,10 @@ export const ShareCloudSection: React.FC<{ t: T }> = ({ t }) => (
         </div>
         <div className={CARD}>
           <div className="flex items-center gap-2">
-            <Cloud className="h-5 w-5 text-blue-600" />
+            <Icon3D name="cloud" className="-ml-1 h-16 w-16" />
             <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">{t('Neu · freiwillig', 'New · optional')}</span>
           </div>
-          <h3 className="mt-3 text-base font-semibold text-neutral-900">{t('Best-Tools Cloud', 'Best-Tools Cloud')}</h3>
+          <h3 className="mt-2 text-base font-semibold text-neutral-900">{t('Best-Tools Cloud', 'Best-Tools Cloud')}</h3>
           <p className="mt-1 text-sm leading-relaxed text-neutral-600">
             {t(
               'Speichere Projekte online und öffne sie in der Schule im Browser und zu Hause in der App. Mit Ordnern, Strg+S und automatischem Speichern. 20 MB kostenlos, Server in Deutschland. Ohne Konto funktioniert alles wie bisher.',
