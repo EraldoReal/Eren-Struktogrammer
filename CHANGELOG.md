@@ -2,6 +2,25 @@
 
 Alle Änderungen an **Eren Struktogrammer** (Deutsch & English).
 
+## [4.0.0] - 2026-12-11
+### Deutsch
+- Python direkt im Browser: Struktogramme auf der Website ausführen, auch mit Eingaben. Python wird erst nach deiner Zustimmung geladen, die du in den Einstellungen jederzeit widerrufen kannst. In der Desktop-App läuft es weiter komplett offline.
+- Schreibtischtest im Bereich „Prüfen“: Das Struktogramm läuft Schritt für Schritt, der aktuelle Kasten leuchtet auf und eine Trace-Tabelle zeigt alle Variablen. Blättern mit den Pfeiltasten, Abspielen, Zweige, Schleifendurchläufe, Eingaben und Rekursion, Export als CSV.
+- „Prüfen“ ist jetzt ein Menü wie „Python“: Hinweise und Schreibtischtest an einer Stelle.
+- Best-Tools Cloud (freiwillig): Projekte mit Konto speichern und auf jedem Gerät weiterarbeiten. Standardmäßig bleibt alles auf deinem Gerät.
+- Neue Startseite mit echten Bildschirmfotos, 3D-Bildern, Vergleich und eigenem Aufbau für das Handy.
+- Neues Wiki mit 40 Anleitungen in vier Kategorien, mit echten Struktogrammen, Python-Beispielen und Öffnen im Editor. Englische Artikel mit englischen Struktogrammen.
+- Neue Datenschutzerklärung; viele kleine Verbesserungen und Fehlerbehebungen.
+
+### English
+- Python right in the browser: run structograms on the website, with input. Python is only loaded after you agree, and you can withdraw that in the settings at any time. The desktop app keeps running it fully offline.
+- Desk check in “Check”: the structogram runs step by step, the current element lights up and a trace table shows every variable. Step with the arrow keys, play, branches, loop passes, input and recursion, export as CSV.
+- “Check” is now a menu like “Python”: hints and desk check in one place.
+- Best-Tools Cloud (optional): save projects with an account and keep working on any device. By default everything stays on your device.
+- A new landing page with real screenshots, 3D images, a comparison and its own phone layout.
+- A new wiki with 40 guides in four categories, with real structograms, Python examples and opening in the editor. English articles come with English structograms.
+- A new privacy policy; many small improvements and fixes.
+
 ## [3.3.0] - 2026-12-06
 ### Deutsch
 - Eigene Operatoren mit Bedeutung: Befehle mit Platzhaltern wie „Setze {name} auf {value}“ anlegen. Umwandlung nach Python, Variablenverfolgung, Prüfung und Vorschläge verstehen sie.

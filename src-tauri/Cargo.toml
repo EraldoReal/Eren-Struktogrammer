@@ -1,6 +1,6 @@
 [package]
 name = "hus-struktogrammer-modern"
-version = "3.3.0"
+version = "4.0.0"
 description = "Moderner, plattformübergreifender Editor für Nassi-Shneiderman-Struktogramme nach DIN 66261"
 authors = ["Eren Kazokoglu"]
 edition = "2021"

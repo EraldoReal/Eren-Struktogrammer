@@ -1,7 +1,7 @@
 {
   "name": "hus-struktogrammer-modern",
   "private": true,
-  "version": "3.3.0",
+  "version": "4.0.0",
   "license": "PolyForm-Noncommercial-1.0.0",
   "description": "Moderner, plattformübergreifender Nachbau des HuS Struktogrammers (DIN 66261)",
   "type": "module",
