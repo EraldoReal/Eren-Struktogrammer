@@ -105,7 +105,14 @@ export const DeskCheckPanel: React.FC<{ isDe: boolean; isDark: boolean }> = ({ i
   }, [playing, current, rows.length, speed, go]);
 
   useEffect(() => {
-    tableRef.current?.querySelector('[data-current="true"]')?.scrollIntoView({ block: 'nearest' });
+    // scroll only the table: scrollIntoView would also move the canvas and the page around it
+    const box = tableRef.current;
+    const tr = box?.querySelector<HTMLElement>('[data-current="true"]');
+    if (!box || !tr) return;
+    const head = box.querySelector('thead')?.getBoundingClientRect().height ?? 0;
+    const top = tr.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+    if (top - head < box.scrollTop) box.scrollTop = top - head;
+    else if (top + tr.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top + tr.offsetHeight - box.clientHeight;
   }, [current]);
 
   // Arrow keys step through the trace wherever the focus is, as long as nobody is typing.
