@@ -4,10 +4,7 @@ Stand: 2026-12-11. Reihenfolge = Vorschlag für die nächsten Releases.
 
 | Release | Inhalt |
 | :--- | :--- |
-| **v3.4.0** | Cloud (fertig), neue Landingpage (fertig), Datenschutzerklärung, Sitemap-Skript |
-| **v3.4.x** (nur Web) | Blog-Umbau in 4 Wellen à 10 Artikel |
-| **v3.5.0** | Schreibtischtest / Ablauf-Simulator |
-| **v3.6.0** | Java-Export |
+| **v4.0.0** | alles unten zusammen (siehe 05-roadmap) |
 
 Gestrichen: **Code → Struktogramm** (zu viel Aufwand für zu wenig Nutzen).
 
@@ -85,7 +82,7 @@ Englisch: volle Fassung für die Pseudocode-Artikel (Cambridge, AQA, OCR, AP, IB
 
 *Programmieren (6)*
 35. Struktogramm in Python umwandeln und ausführen
-36. Struktogramm in Java übersetzen (passend zu v3.6)
+36. Struktogramm in Java übersetzen 
 37. Exportieren für Word, PowerPoint, LaTeX und PDF
 38. Eigene Operatoren mit Platzhaltern
 39. Pseudocode-Stile: Cambridge, AQA, OCR, AP CSP, IB (EN)
@@ -103,7 +100,7 @@ Englisch: volle Fassung für die Pseudocode-Artikel (Cambridge, AQA, OCR, AP, IB
 - Test: jede Sitemap-Adresse hat eine vorgerenderte Seite, keine Adresse doppelt, keine alte Adresse ohne Ziel
 - `/app` bleibt draußen
 
-## 4. Schreibtischtest / Ablauf-Simulator (v3.5)
+## 4. Schreibtischtest / Ablauf-Simulator
 
 **Was der Nutzer sieht:** Knopf „▶ Schritt für Schritt“ in der Werkzeugleiste. Unten öffnet sich eine Leiste mit ⏮ ◀ ▶ ⏭ und Geschwindigkeit. Das aktuelle Element ist im Struktogramm farbig hervorgehoben, bei Verzweigungen leuchtet der gewählte Zweig. Daneben eine **Trace-Tabelle**: eine Zeile pro Schritt, eine Spalte pro Variable, geänderte Werte fett. Eingaben (`input`) fragt ein kleines Feld ab, oder man trägt sie vorher als Liste ein.
 
@@ -115,7 +112,7 @@ Englisch: volle Fassung für die Pseudocode-Artikel (Cambridge, AQA, OCR, AP, IB
 
 **Lernwert:** Export der Trace-Tabelle als Bild/CSV für Hausaufgaben. Modus „Selbst ausfüllen“: Schüler füllen die Tabelle, das Programm vergleicht.
 
-## 5. Java-Export (v3.6)
+## 5. Java-Export
 
 - Neuer Konverter `javaExport.ts` mit derselben Struktur wie `pythonExport.ts` (teilt sich die Erkennung von Operatoren, Variablen und Typen aus `variableContext.ts`)
 - Typen aus Deklarationen (`Ganzzahl` → `int`, `Kommazahl` → `double`, `Text` → `String`, `Wahrheitswert` → `boolean`, Arrays → `int[]` …); ohne Typ: Hinweis wie beim Python-Export

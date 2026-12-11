@@ -138,7 +138,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
           <button
             type="button"
             onClick={onLaunchEditor}
-            className={`${NAV_BTN_PRIMARY} hidden sm:inline-flex`}
+            className={`${NAV_BTN_PRIMARY} max-sm:hidden`}
           >
             {t('Editor öffnen', 'Open editor')}
           </button>

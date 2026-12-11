@@ -36,6 +36,8 @@ import { SeoSubPage, type SeoPageRoute } from './components/SeoPages';
 import { SettingsModal } from './components/SettingsModal';
 import { ShareModal } from './components/ShareModal';
 import { CloudModal, type CloudMode } from './components/CloudModal';
+import { findExample } from './data/examples';
+import { serializeStruktogramm } from './model/serializer';
 import { useCloudAutoSave } from './cloud/autoSave';
 import { loadSession, useCloudSession } from './cloud/cloudClient';
 import { useCloudLinks } from './cloud/cloudLinks';
@@ -310,6 +312,17 @@ export const App: React.FC = () => {
       return;
     }
     void openCloudItem(itemId, useEditorStore.getState().appSettings.language === 'de');
+  }, []);
+
+  // Built-in example (?example=bubblesort, ?example=blog:<slug>): opens it in the editor.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const id = new URLSearchParams(window.location.search).get('example');
+    if (!id) return;
+    const diagram = findExample(id);
+    setCurrentPath('/app');
+    window.history.replaceState(null, '', '/app');
+    if (diagram) useEditorStore.getState().openDiagramFromContent(serializeStruktogramm(diagram));
   }, []);
 
   // Auto-open shared link (#s=ID.KEY) in URL hash (disabled in Exam Edition)

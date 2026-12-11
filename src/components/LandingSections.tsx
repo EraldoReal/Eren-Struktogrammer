@@ -76,7 +76,7 @@ export const ExamSection: React.FC<{ t: T; onDownload: (p: 'mac-exam' | 'windows
               <ul className="space-y-1.5 text-neutral-700">
                 <Row ok>{t('Alle sieben DIN-Elemente', 'All seven DIN elements')}</Row>
                 <Row ok>{t('Speichern, Drucken, Export', 'Saving, printing, export')}</Row>
-                <Row ok>{t('Freier Python-Editor ohne Hilfen (Desktop)', 'Plain Python editor without help (desktop)')}</Row>
+                <Row ok>{t('Freier Python-Editor ohne Hilfen (Desktop-App)', 'Plain Python editor without help (desktop app)')}</Row>
               </ul>
             </div>
           </div>
@@ -225,8 +225,9 @@ const groups = (t: T, isDe: boolean) => [
     title: 'Python',
     items: [
       t('Struktogramm per Klick in Python umwandeln', 'Convert a structogram to Python in one click'),
-      t('In der Desktop-App direkt ausführen, auch mit Eingaben, offline', 'Run it right in the desktop app, with input, offline'),
+      t('Direkt ausführen, auch mit Eingaben, offline', 'Run it right away, with input, offline'),
       t('Freier Python-Editor neben dem Struktogramm', 'Plain Python editor next to the diagram'),
+      t('Alles davon in der Desktop-App', 'All of this in the desktop app'),
     ],
   },
   {
@@ -261,26 +262,142 @@ const groups = (t: T, isDe: boolean) => [
   },
 ];
 
-/** Compact list of everything, grouped. */
-export const AllFeaturesSection: React.FC<{ t: T; isDe: boolean }> = ({ t, isDe }) => (
-  <section id="alle-funktionen" className={`${WRAP} scroll-mt-14 py-8 sm:py-10`}>
-    <h2 className={SECTION_TITLE}>{t('Alle Funktionen auf einen Blick', 'Every feature at a glance')}</h2>
-    <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
-      {groups(t, isDe).map((g) => (
-        <div key={g.title}>
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-neutral-900">
-            <g.icon className="h-4 w-4 text-blue-600" /> {g.title}
-          </h3>
-          <ul className="mt-2.5 space-y-1.5 text-sm text-neutral-600">
-            {g.items.map((item) => (
-              <li key={item} className="flex items-start gap-2">
-                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-neutral-400" />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
+/** Compact list of everything, grouped. Phones get collapsible groups instead of one long list. */
+export const AllFeaturesSection: React.FC<{ t: T; isDe: boolean }> = ({ t, isDe }) => {
+  const list = groups(t, isDe);
+  const items = (g: (typeof list)[number]) => (
+    <ul className="mt-2.5 space-y-1.5 text-sm text-neutral-600">
+      {g.items.map((item) => (
+        <li key={item} className="flex items-start gap-2">
+          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-neutral-400" />
+          {item}
+        </li>
       ))}
-    </div>
-  </section>
+    </ul>
+  );
+  return (
+    <section id="alle-funktionen" className={`${WRAP} scroll-mt-14 py-8 sm:py-10`}>
+      <h2 className={SECTION_TITLE}>{t('Alle Funktionen auf einen Blick', 'Every feature at a glance')}</h2>
+      <div className="mt-4 divide-y divide-neutral-200 rounded-2xl border border-neutral-200 bg-white sm:hidden">
+        {list.map((g) => (
+          <details key={g.title} className="group px-4 py-3">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-neutral-900">
+              <span className="flex items-center gap-2">
+                <g.icon className="h-4 w-4 text-blue-600" /> {g.title}
+              </span>
+              <span className="text-xs font-normal text-neutral-400 group-open:hidden">{g.items.length}</span>
+            </summary>
+            {items(g)}
+          </details>
+        ))}
+      </div>
+      <div className="mt-6 hidden grid-cols-2 gap-x-8 gap-y-6 sm:grid lg:grid-cols-3 2xl:grid-cols-6">
+        {list.map((g) => (
+          <div key={g.title}>
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-neutral-900">
+              <g.icon className="h-4 w-4 text-blue-600" /> {g.title}
+            </h3>
+            {items(g)}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+/** Real screenshot of the app under the hero (phones get the phone picture). */
+export const HeroShot: React.FC<{ t: T; isDe: boolean }> = ({ t, isDe }) => (
+  <div className={`${WRAP} -mt-2 pb-8 sm:pb-10`}>
+    <picture>
+      <source media="(max-width: 639px)" srcSet="/screenshots/mobile-de.webp" width={780} height={1560} />
+      <img
+        src={isDe ? '/screenshots/editor-de.webp' : '/screenshots/editor-en.webp'}
+        width={2880}
+        height={1720}
+        alt={t(
+          'Eren Struktogrammer mit einem Bubblesort-Struktogramm und der Operatoren-Leiste',
+          'Eren Struktogrammer with a structogram and the operator panel',
+        )}
+        className="mx-auto h-auto w-full max-w-sm rounded-2xl border border-neutral-200 shadow-xl sm:max-w-none"
+        decoding="async"
+      />
+    </picture>
+  </div>
 );
+
+/** How it works in three steps. */
+export const StepsSection: React.FC<{ t: T }> = ({ t }) => {
+  const steps = [
+    {
+      title: t('Element wählen', 'Pick an element'),
+      text: t('Klicke oben auf einen der sieben Bausteine oder drücke 1 bis 7. Er landet an der markierten Stelle.', 'Click one of the seven elements or press 1 to 7. It lands at the marked spot.'),
+    },
+    {
+      title: t('Text eintippen', 'Type the text'),
+      text: t('Schreib einfach los. Vorschläge aus der Operatorenliste und Fehlerhinweise helfen dir dabei.', 'Just type. Suggestions from the operator list and hints help you along.'),
+    },
+    {
+      title: t('Abgeben oder ausführen', 'Hand in or run'),
+      text: t('Als Bild, PDF oder Datei speichern, per Link teilen oder in der Desktop-App als Python laufen lassen.', 'Save as image, PDF or file, share as a link, or run it as Python in the desktop app.'),
+    },
+  ];
+  return (
+    <section className={`${WRAP} pb-8 sm:pb-10`}>
+      <ol className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+        {steps.map((s, i) => (
+          <li key={s.title} className="flex gap-3 rounded-2xl border border-neutral-200 bg-white p-4">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">{i + 1}</span>
+            <div>
+              <h3 className="text-sm font-semibold text-neutral-900">{s.title}</h3>
+              <p className="mt-0.5 text-sm leading-relaxed text-neutral-600">{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+};
+
+const Mark: React.FC<{ ok: boolean; label: string }> = ({ ok, label }) =>
+  ok ? <Check className="mx-auto h-4 w-4 text-emerald-600" aria-label={label} /> : <X className="mx-auto h-4 w-4 text-neutral-300" aria-label={label} />;
+
+/** Factual comparison with the two classic tools. */
+export const CompareSection: React.FC<{ t: T }> = ({ t }) => {
+  const yes = t('ja', 'yes');
+  const no = t('nein', 'no');
+  const rows: [string, boolean, boolean, boolean][] = [
+    [t('Kostenlos', 'Free'), true, true, true],
+    [t('Läuft im Browser, ohne Installation', 'Runs in the browser, no install'), true, false, false],
+    [t('Ohne Java', 'No Java needed'), true, false, false],
+    [t('Auf iPad und Tablet', 'On iPad and tablets'), true, false, false],
+    [t('Eigene Prüfungsversion für Schulen', 'Separate exam edition for schools'), true, false, false],
+  ];
+  return (
+    <section className={`${WRAP} py-8 sm:py-10`}>
+      <h2 className={SECTION_TITLE}>{t('Im Vergleich', 'Compared')}</h2>
+      <div className="mt-4 overflow-x-auto rounded-2xl border border-neutral-200 bg-white">
+        <table className="w-full min-w-[32rem] text-sm">
+          <thead>
+            <tr className="border-b border-neutral-200 text-left text-xs text-neutral-500">
+              <th className="px-4 py-3 font-medium" />
+              <th className="px-3 py-3 text-center font-semibold text-blue-700">Eren Struktogrammer</th>
+              <th className="px-3 py-3 text-center font-medium">HuS Struktogrammer</th>
+              <th className="px-3 py-3 text-center font-medium">Structorizer</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-neutral-100">
+            {rows.map(([label, a, b, c]) => (
+              <tr key={label}>
+                <td className="px-4 py-2.5 text-neutral-700">{label}</td>
+                <td className="bg-blue-50/50 px-3 py-2.5"><Mark ok={a} label={a ? yes : no} /></td>
+                <td className="px-3 py-2.5"><Mark ok={b} label={b ? yes : no} /></td>
+                <td className="px-3 py-2.5"><Mark ok={c} label={c ? yes : no} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-xs text-neutral-400">{t('Stand Dezember 2026, nach bestem Wissen. Beide Programme sind gute Werkzeuge mit langer Geschichte.', 'As of December 2026, to the best of our knowledge. Both are good tools with a long history.')}</p>
+    </section>
+  );
+};

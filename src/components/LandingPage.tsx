@@ -7,10 +7,11 @@ import { NewInVersion3 } from './NewInVersion3';
 import { renderDiagramToSvgString } from '../engine/svgExport';
 import { createDefaultStyle } from '../model/defaults';
 import { convertDiagramToPython } from '../engine/pythonExport';
-import type { StruktogrammDocument } from '../model/types';
+import { DEMO_DIAGRAM_DE, DEMO_DIAGRAM_EN } from '../data/examples';
 import { useEditorStore } from '../store/editorStore';
 import { DownloadNoticeModal, type DownloadPlatform } from './DownloadNoticeModal';
-import { AllFeaturesSection, ExamSection, ShareCloudSection, SwitchSection } from './LandingSections';
+import { AllFeaturesSection, CompareSection, ExamSection, HeroShot, ShareCloudSection, StepsSection, SwitchSection } from './LandingSections';
+import { BLOG_POSTS } from '../data/blogPosts';
 
 const GITHUB_REPO_URL = 'https://github.com/EraldoReal/Eren-Struktogrammer';
 const VERSION_BAND_KEY = 'strukto.versionBand.dismissed';
@@ -24,116 +25,6 @@ export interface LandingPageProps {
   onOpenStats?: () => void;
   onReportBug?: () => void;
 }
-
-const DEMO_DIAGRAM_DE: StruktogrammDocument = {
-  id: 'demo-struktogramm-de',
-  name: 'notenschnittBerechnen',
-  parameterList: 'noten: Array',
-  x: 0,
-  y: 0,
-  width: 560,
-  zIndex: 1,
-  nodes: [
-    {
-      id: 'd1',
-      type: 'sequence',
-      text: 'Deklaration und Initialisierung: summe = 0',
-    },
-    {
-      id: 'd2',
-      type: 'sequence',
-      text: 'Deklaration und Initialisierung: anzahl = Anzahl der Elemente des Arrays noten',
-    },
-    {
-      id: 'd3',
-      type: 'for',
-      text: 'Zähle i von 0 bis anzahl - 1, Schrittweite 1',
-      body: [
-        {
-          id: 'd4',
-          type: 'sequence',
-          text: 'Zuweisung: summe = summe + noten[i]',
-        },
-      ],
-    },
-    {
-      id: 'd5',
-      type: 'if',
-      text: 'anzahl > 0',
-      trueLabel: 'wahr',
-      falseLabel: 'falsch',
-      thenBranch: [
-        {
-          id: 'd6',
-          type: 'sequence',
-          text: 'Rückgabe: summe / anzahl',
-        },
-      ],
-      elseBranch: [
-        {
-          id: 'd7',
-          type: 'sequence',
-          text: 'Rückgabe: 0',
-        },
-      ],
-    },
-  ],
-};
-
-const DEMO_DIAGRAM_EN: StruktogrammDocument = {
-  id: 'demo-struktogramm-en',
-  name: 'calculateAverage',
-  parameterList: 'grades: Array',
-  x: 0,
-  y: 0,
-  width: 560,
-  zIndex: 1,
-  nodes: [
-    {
-      id: 'e1',
-      type: 'sequence',
-      text: 'sum ← 0',
-    },
-    {
-      id: 'e2',
-      type: 'sequence',
-      text: 'count ← length(grades)',
-    },
-    {
-      id: 'e3',
-      type: 'for',
-      text: 'for i ← 0 to count - 1',
-      body: [
-        {
-          id: 'e4',
-          type: 'sequence',
-          text: 'sum ← sum + grades[i]',
-        },
-      ],
-    },
-    {
-      id: 'e5',
-      type: 'if',
-      text: 'count > 0',
-      trueLabel: 'true',
-      falseLabel: 'false',
-      thenBranch: [
-        {
-          id: 'e6',
-          type: 'sequence',
-          text: 'return sum / count',
-        },
-      ],
-      elseBranch: [
-        {
-          id: 'e7',
-          type: 'sequence',
-          text: 'return 0',
-        },
-      ],
-    },
-  ],
-};
 
 const BTN_PRIMARY =
   'inline-flex items-center justify-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 cursor-pointer';
@@ -227,7 +118,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         },
         {
           q: 'Kann ich das Struktogramm als Programm laufen lassen?',
-          a: 'Ja. Jedes Struktogramm lässt sich in Python umwandeln. In der Desktop-App kannst du das Programm direkt ausführen, auch mit Eingaben über input(), komplett offline. Im Browser kannst du den Code kopieren.',
+          a: 'Ja, in der Desktop-App: Jedes Struktogramm lässt sich dort per Klick in Python umwandeln und direkt ausführen, auch mit Eingaben über input(), komplett offline. Im Browser ist Python noch nicht verfügbar.',
         },
         {
           q: 'Kann ich eigene Operatoren ergänzen?',
@@ -253,7 +144,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         },
         {
           q: 'Can I run my structogram as a program?',
-          a: 'Yes. Every structogram converts to Python. In the desktop app you can run it directly, including input(), fully offline. In the browser you can copy the code.',
+          a: 'Yes, in the desktop app: every structogram converts to Python in one click and runs directly, including input(), fully offline. Python is not available in the browser yet.',
         },
         {
           q: 'Can I add my own custom operators?',
@@ -346,6 +237,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </ul>
         </section>
 
+        <HeroShot t={t} isDe={isDe} />
+        <StepsSection t={t} />
+
         {/* The product, shown with its own output */}
         <section id="funktionen" aria-label={t('Funktionen', 'Features')} className="scroll-mt-14 border-y border-neutral-200/80 bg-neutral-50/80 py-8 sm:py-10">
           <div className={`${WRAP} grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12`}>
@@ -368,7 +262,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <div className={`${CARD} flex flex-col lg:col-span-5`}>
               <CardHead
                 title={t('Wird zu Python', 'Turns into Python')}
-                text={t('Dasselbe Struktogramm, per Klick umgewandelt. In der Desktop-App läuft es direkt, auch mit Eingaben und ohne Internet.', 'The same diagram, converted in one click. The desktop app runs it right away, with input and without internet.')}
+                text={t('Dasselbe Struktogramm, in der Desktop-App per Klick umgewandelt und direkt ausgeführt, auch mit Eingaben und ohne Internet.', 'The same diagram, converted in one click in the desktop app and run right away, with input and without internet.')}
               />
               <pre className="flex-1 overflow-x-auto rounded-t-xl bg-neutral-900 p-4 font-mono text-[0.8125rem] leading-6 text-neutral-100">
                 <code>{demoPython}</code>
@@ -386,11 +280,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
             </div>
 
-            <div className={`${CARD} lg:col-span-4`}>
+            <div className={`${CARD} hidden sm:block lg:col-span-4`}>
               <NewInVersion3 isDe={isDe} />
             </div>
 
-            <div className={`${CARD} lg:col-span-4`}>
+            <div className={`${CARD} hidden sm:block lg:col-span-4`}>
               <CardHead
                 title={t('Eigene Operatoren', 'Your own operators')}
                 text={t('Lege Befehle mit Platzhaltern an. Das Programm versteht, was sie bedeuten.', 'Create commands with placeholders. The app understands what they mean.')}
@@ -411,7 +305,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </dl>
             </div>
 
-            <div className={`${CARD} lg:col-span-4`}>
+            <div className={`${CARD} hidden sm:block lg:col-span-4`}>
               <CardHead
                 title={t('Prüfung auf Fehler', 'Error checks')}
                 text={t('Unbekannte Variablen werden direkt am Element markiert, auf Deutsch und Englisch.', 'Unknown variables are marked right on the element, in German and English.')}
@@ -428,7 +322,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </p>
             </div>
 
-            <div className={`${CARD} flex flex-col lg:col-span-4`}>
+            <div className={`${CARD} hidden flex-col sm:flex lg:col-span-4`}>
               <CardHead
                 title={t('Export', 'Export')}
                 text={t('Für Word, LaTeX, Arbeitsblätter und Klausuren.', 'For Word, LaTeX, worksheets and exams.')}
@@ -454,7 +348,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
             </div>
 
-            <div className={`${CARD} flex flex-col lg:col-span-4`}>
+            <div className={`${CARD} hidden flex-col sm:flex lg:col-span-4`}>
               <CardHead
                 title={t('Deine Daten bleiben bei dir', 'Your data stays with you')}
                 text={t('Kein Konto nötig. Projekte speicherst du als Datei auf deinem Gerät, die Cloud ist freiwillig.', 'No account needed. Projects are saved as files on your device; the cloud is optional.')}
@@ -470,6 +364,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
         <ExamSection t={t} onDownload={setDownloadModal} />
         <SwitchSection t={t} isDe={isDe} />
+        <CompareSection t={t} />
         <ShareCloudSection t={t} />
         <AllFeaturesSection t={t} isDe={isDe} />
 
@@ -479,7 +374,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <p className="mt-1 text-sm leading-relaxed text-neutral-500">
             {t('Die Desktop-App arbeitet komplett offline und aktualisiert sich selbst.', 'The desktop app works fully offline and updates itself.')}
           </p>
-          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+          <div className="mt-4 rounded-2xl border border-neutral-200 bg-white p-4 text-sm leading-relaxed text-neutral-600 sm:hidden">
+            {t(
+              'Auf Handy und iPad nutzt du einfach die Browser-Version. Die Apps für macOS, Windows und Linux lädst du am Computer herunter.',
+              'On phones and iPads just use the browser version. Get the apps for macOS, Windows and Linux on your computer.',
+            )}
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" onClick={onLaunchEditor} className={BTN_PRIMARY}>{t('Im Browser öffnen', 'Open in browser')}</button>
+              <a href="/download" onClick={go('/download')} className={BTN_SECONDARY}>{t('Alle Downloads', 'All downloads')}</a>
+            </div>
+          </div>
+          <div className="mt-5 hidden gap-4 sm:grid sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
             {[
               { name: 'macOS', info: 'Universal (.dmg)', onClick: () => setDownloadModal('mac') },
               { name: 'Windows', info: 'Installer (.exe)', onClick: () => setDownloadModal('windows') },
@@ -505,6 +410,29 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button type="button" onClick={() => setDownloadModal('windows-exam')} className={BTN_SECONDARY}>Windows</button>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* From the blog */}
+        <section className={`${WRAP} pb-8 sm:pb-10`}>
+          <div className="flex items-end justify-between gap-3">
+            <h2 className={SECTION_TITLE}>{t('Aus dem Blog', 'From the blog')}</h2>
+            <a href={isDe ? '/blog' : '/en/blog'} onClick={go(isDe ? '/blog' : '/en/blog')} className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-blue-700 hover:underline">
+              {t('Alle Artikel', 'All articles')}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </a>
+          </div>
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+            {BLOG_POSTS.slice(0, 3).map((post) => {
+              const href = `${isDe ? '' : '/en'}/blog/${post.slug}`;
+              return (
+                <a key={post.slug} href={href} onClick={go(href)} className={`${CARD} block transition-colors hover:border-blue-300`}>
+                  <div className="text-xs text-neutral-500">{isDe ? post.categoryDe : post.categoryEn}</div>
+                  <h3 className="mt-1 text-sm font-semibold leading-snug text-neutral-900">{isDe ? post.titleDe : post.titleEn}</h3>
+                  <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-neutral-600">{isDe ? post.excerptDe : post.excerptEn}</p>
+                </a>
+              );
+            })}
           </div>
         </section>
 
