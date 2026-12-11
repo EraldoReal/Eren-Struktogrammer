@@ -82,9 +82,9 @@ export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = (
         ))}
       </div>
 
-      {tab === 'desk' ? (
-        <DeskCheckPanel isDe={isDe} isDark={isDark} />
-      ) : (
+      {/* stays mounted while the hints are shown, so a finished desk check is not lost */}
+      <DeskCheckPanel isDe={isDe} isDark={isDark} active={tab === 'desk'} />
+      {tab !== 'desk' && (
       <>
 
       <div className="px-2.5 py-2 border-b border-slate-200 dark:border-slate-800 space-y-1">

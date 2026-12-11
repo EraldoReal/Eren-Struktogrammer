@@ -20,7 +20,7 @@ const BTN =
  * "Schreibtischtest": runs the structogram step by step (Python via Pyodide), highlights the
  * current element and fills a trace table. Lives in the "Prüfen" sidebar.
  */
-export const DeskCheckPanel: React.FC<{ isDe: boolean; isDark: boolean }> = ({ isDe, isDark }) => {
+export const DeskCheckPanel: React.FC<{ isDe: boolean; isDark: boolean; active?: boolean }> = ({ isDe, isDark, active = true }) => {
   const project = useEditorStore((s) => s.getActiveProject());
   const revealNode = useEditorStore((s) => s.revealNode);
   const consent = usePyodideConsent();
@@ -60,12 +60,18 @@ export const DeskCheckPanel: React.FC<{ isDe: boolean; isDark: boolean }> = ({ i
     [steps, isDe],
   );
   const rows = table?.rows ?? [];
+  // the structogram was edited after the run: the table shows the old version
+  const contentOf = (p: typeof project) => p.diagrams.map((d) => `${d.id}|${d.name}|${d.parameterList ?? ''}|${JSON.stringify(d.nodes)}`).join('\n');
+  const currentContent = useMemo(() => contentOf(project), [project]);
+  const [runContent, setRunContent] = useState<string | null>(null);
+  const stale = steps !== null && runContent !== null && runContent !== currentContent;
   const row = rows[current];
 
   const start = () => {
     const activeId = project.activeDiagramId ?? project.diagrams[0]?.id ?? null;
     const program = buildDeskCheckProgram(project, activeId, isDe ? 'de' : 'en');
     runProject.current = project;
+    setRunContent(contentOf(project));
     setWarnings(program.warnings.length);
     setOutput('');
     setSteps(null);
@@ -95,6 +101,10 @@ export const DeskCheckPanel: React.FC<{ isDe: boolean; isDark: boolean }> = ({ i
   }, [table]);
 
   useEffect(() => {
+    if (!active) setPlaying(false);
+  }, [active]);
+
+  useEffect(() => {
     if (!playing) return;
     if (current >= rows.length - 1) {
       setPlaying(false);
@@ -118,14 +128,15 @@ export const DeskCheckPanel: React.FC<{ isDe: boolean; isDark: boolean }> = ({ i
   // Arrow keys step through the trace wherever the focus is, as long as nobody is typing.
   const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
   keyRef.current = (e: KeyboardEvent) => {
-    if (!rows.length || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!active || !rows.length || e.altKey || e.ctrlKey || e.metaKey) return;
     const t = e.target as HTMLElement | null;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.closest('[role=dialog]'))) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') go(current + 1);
     else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') go(current - 1);
     else if (e.key === 'Home') go(0);
     else if (e.key === 'End') go(rows.length - 1);
-    else if (e.key === ' ' && t?.tagName !== 'BUTTON') setPlaying((p) => !p);
+    // Space only inside the panel: on the canvas it pans (Space + drag)
+    else if (e.key === ' ' && t?.tagName !== 'BUTTON' && t?.closest('[data-testid=desk-check]')) setPlaying((p) => !p);
     else return;
     e.preventDefault();
     e.stopPropagation();
@@ -145,6 +156,8 @@ export const DeskCheckPanel: React.FC<{ isDe: boolean; isDark: boolean }> = ({ i
       mimeType: 'text/csv;charset=utf-8',
     });
   };
+
+  if (!active) return null;
 
   if (needsConsent) {
     return (
@@ -188,6 +201,14 @@ export const DeskCheckPanel: React.FC<{ isDe: boolean; isDark: boolean }> = ({ i
           {phase === 'loading' && <span className="text-slate-500">{isDe ? 'Python wird geladen …' : 'Loading Python …'}</span>}
           {phase === 'running' && <span className="text-slate-500">{isDe ? 'Läuft …' : 'Running …'}</span>}
         </div>
+        {stale && (
+          <p className="flex gap-1.5 rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-2 py-1.5 leading-snug" data-testid="desk-check-stale">
+            <TriangleAlert className="mt-px h-3.5 w-3.5 shrink-0 text-amber-600" />
+            {isDe
+              ? 'Das Struktogramm wurde seitdem geändert. Starte neu, um die aktuelle Fassung zu prüfen.'
+              : 'The structogram has changed since. Restart to check the current version.'}
+          </p>
+        )}
         {warnings > 0 && (
           <p className="flex gap-1.5 rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-2 py-1.5 leading-snug">
             <TriangleAlert className="mt-px h-3.5 w-3.5 shrink-0 text-amber-600" />
@@ -269,7 +290,7 @@ export const DeskCheckPanel: React.FC<{ isDe: boolean; isDark: boolean }> = ({ i
               <span className="font-mono break-words" data-testid="desk-check-current">{row.label}</span>
               {row.scope && <span className="ml-1.5 text-slate-500">· {row.scope}()</span>}
               <div className="mt-0.5 text-[0.625rem] text-slate-500 dark:text-slate-400" data-testid="desk-check-keys">
-                {isDe ? '← → Schritt · Pos1/Ende · Leertaste abspielen' : '← → step · Home/End · Space play'}
+                {isDe ? '← → Schritt · Pos1/Ende' : '← → step · Home/End'}
               </div>
             </div>
           )}

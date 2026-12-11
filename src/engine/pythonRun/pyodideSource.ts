@@ -15,11 +15,15 @@ export function needsPyodideConsent(isDesktop = getPlatformAdapter().isDesktop):
   return !isDesktop;
 }
 
+/** Fallback when the browser blocks storage: consent then lasts for this page only. */
+let consentInMemory: boolean | null = null;
+
 export function hasPyodideConsent(): boolean {
   try {
+    if (consentInMemory !== null) return consentInMemory;
     return window.localStorage.getItem(PYODIDE_CONSENT_KEY) === 'granted';
   } catch {
-    return false;
+    return consentInMemory ?? false;
   }
 }
 
@@ -27,8 +31,9 @@ export function setPyodideConsent(granted: boolean): void {
   try {
     if (granted) window.localStorage.setItem(PYODIDE_CONSENT_KEY, 'granted');
     else window.localStorage.removeItem(PYODIDE_CONSENT_KEY);
+    consentInMemory = null;
   } catch {
-    // private mode: consent lasts for this page only
+    consentInMemory = granted; // storage blocked: consent lasts for this page only
   }
   window.dispatchEvent(new CustomEvent(PYODIDE_CONSENT_EVENT, { detail: granted }));
 }
