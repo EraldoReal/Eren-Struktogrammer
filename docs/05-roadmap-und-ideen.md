@@ -11,11 +11,11 @@ Wird erst als Ganzes veröffentlicht (Web und Desktop gleichzeitig). Bis dahin w
 | **Cloud** | Freiwillige Best-Tools Cloud: Anmelden, Explorer zum Öffnen/Speichern mit Ordnern, Strg+S, automatisches Speichern, Konflikte, Wolke im Tab, „Zuletzt in der Cloud“, Konto im Portal. Schul- und Lehrerfunktionen vorerst aus. | ✅ fertig |
 | **Datenschutz** | Neue Datenschutzerklärung auf `/datenschutz` (Cloudflare, Cloud, GitHub, Rechte), Zustimmung bei Registrierung, Server-Protokolle rotieren | ✅ fertig |
 | **Startseite** | Prüfungsmodus vs. Prüfungsversion, Umstieg (.nsd, ohne Java), Teilen & Cloud, alle Funktionen, Python-Konsole | ✅ fertig |
-| **Startseite, Rest** | Echte Bildschirmfotos (per Skript), Vergleich mit HuS/Structorizer, „In 3 Schritten“, Blog-Vorschau, eigener Aufbau fürs Handy | 🔨 in Arbeit |
-| **Blog** | 40 vollständige Artikel nach Wiki-Art mit Struktogramm-Bildern und Screenshots statt 64 dünner Seiten; alte Adressen leiten weiter | ⏳ geplant |
-| **Sitemap-Skript** | Sitemap und Weiterleitungen automatisch beim Web-Build, mit Prüfung | ⏳ geplant |
-| **Schreibtischtest** | ▶ Schritt für Schritt durchs Struktogramm, Hervorhebung, Trace-Tabelle, Eingaben, zurückspulen | ⏳ geplant |
-| **Python im Browser** | Pyodide auch auf der Website (Ausführen + Simulator), Laden erst beim ersten Klick | ⏳ geplant |
+| **Startseite, Rest** | Echte Bildschirmfotos (per Skript), Vergleich mit HuS/Structorizer, „In 3 Schritten“, Blog-Vorschau, eigener Aufbau fürs Handy | ✅ fertig |
+| **Blog** | 40 vollständige Artikel nach Wiki-Art mit Struktogramm-Bildern und Screenshots statt 64 dünner Seiten; alte Adressen leiten weiter | ✅ fertig |
+| **Sitemap-Skript** | Sitemap und Weiterleitungen automatisch beim Web-Build, mit Prüfung | ✅ fertig |
+| **Schreibtischtest** | ▶ Schritt für Schritt durchs Struktogramm, Hervorhebung, Trace-Tabelle, Eingaben, zurückspulen | ✅ fertig |
+| **Python im Browser** | Pyodide auf der Website von jsDelivr, erst nach Einwilligung (widerrufbar), Datenschutz §8 | ✅ fertig |
 | **Java-Export** | Struktogramm → Java (`Main`, `Scanner`, Typen aus Deklarationen) | ⏳ geplant |
 
 Vor dem Release: Desktop-Apps (Mac, Windows, Linux) gegen die echte Cloud testen, Cloudflare-Auftragsverarbeitungsvertrag prüfen, Versionsnummer an allen Stellen auf 4.0.0 (siehe CLAUDE.md, Regel 6), Changelog.

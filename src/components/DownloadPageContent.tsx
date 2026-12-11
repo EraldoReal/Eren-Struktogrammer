@@ -140,7 +140,7 @@ export const DownloadPageContent: React.FC<{
           <Globe className="w-4 h-4" /> {text('Ohne Installation', 'Without installing')}
         </h2>
         <p className="text-xs text-neutral-600">
-          {text('Im Browser läuft der Editor sofort, auch auf iPad und Chromebook (Python-Umwandlung und -Ausführen gibt es nur in der Desktop-App).', 'The editor runs right away in the browser, also on iPad and Chromebook (Python conversion and running are in the desktop app only).')}
+          {text('Im Browser läuft der Editor sofort, auch auf iPad und Chromebook. Python lädt dort nach deiner Zustimmung, in der Desktop-App ist es enthalten und läuft offline.', 'The editor runs right away in the browser, also on iPad and Chromebook. Python loads there after your consent; the desktop app includes it and works offline.')}
         </p>
         <button type="button" onClick={onLaunchEditor} className={`${button} bg-neutral-100 text-neutral-900 hover:bg-neutral-200`}>
           {text('Editor im Browser öffnen', 'Open the editor in the browser')}
