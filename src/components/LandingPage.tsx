@@ -10,7 +10,7 @@ import { convertDiagramToPython } from '../engine/pythonExport';
 import { DEMO_DIAGRAM_DE, DEMO_DIAGRAM_EN } from '../data/examples';
 import { useEditorStore } from '../store/editorStore';
 import { DownloadNoticeModal, type DownloadPlatform } from './DownloadNoticeModal';
-import { AllFeaturesSection, CompareSection, ExamSection, HeroShot, ShareCloudSection, StepsSection, SwitchSection } from './LandingSections';
+import { AllFeaturesSection, CompareSection, DeskCheckSection, ExamSection, HeroShot, ShareCloudSection, StepsSection, SwitchSection } from './LandingSections';
 import { WIKI_ARTICLES, categoryLabel, getArticle } from '../data/wiki';
 
 const GITHUB_REPO_URL = 'https://github.com/EraldoReal/Eren-Struktogrammer';
@@ -283,10 +283,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             <div className={`${CARD} flex flex-col lg:col-span-5`}>
-              <CardHead
-                title={t('Wird zu Python', 'Turns into Python')}
-                text={t('Dasselbe Struktogramm, per Klick umgewandelt und direkt ausgeführt, auch mit Eingaben. Im Browser oder offline in der Desktop-App.', 'The same diagram, converted in one click and run right away, with input. In the browser or offline in the desktop app.')}
-              />
+              <div className="flex items-start gap-3">
+                <div className="min-w-0 flex-1">
+                  <CardHead
+                    title={t('Wird zu Python', 'Turns into Python')}
+                    text={t('Dasselbe Struktogramm, per Klick umgewandelt und direkt ausgeführt, auch mit Eingaben. Im Browser oder offline in der Desktop-App.', 'The same diagram, converted in one click and run right away, with input. In the browser or offline in the desktop app.')}
+                  />
+                </div>
+                <img src="/screenshots/python-3d.webp" width={480} height={480} alt="" className="-mt-2 -mr-1 h-16 w-16 shrink-0 mix-blend-multiply sm:h-20 sm:w-20" decoding="async" loading="lazy" />
+              </div>
               <pre className="flex-1 overflow-x-auto rounded-t-xl bg-neutral-900 p-4 font-mono text-[0.8125rem] leading-6 text-neutral-100">
                 <code>{demoPython}</code>
               </pre>
@@ -385,6 +390,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </section>
 
+        <DeskCheckSection t={t} isDe={isDe} onNavigate={(p) => (onNavigate ? onNavigate(p) : window.location.assign(p))} />
         <ExamSection t={t} onDownload={setDownloadModal} />
         <SwitchSection t={t} isDe={isDe} />
         <CompareSection t={t} />

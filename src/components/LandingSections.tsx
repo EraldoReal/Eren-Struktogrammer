@@ -400,3 +400,107 @@ export const CompareSection: React.FC<{ t: T }> = ({ t }) => {
     </section>
   );
 };
+
+/** The desk check: a small animated trace table next to the 3D picture. */
+export const DeskCheckSection: React.FC<{ t: T; isDe: boolean; onNavigate: (path: string) => void }> = ({ t, isDe, onNavigate }) => {
+  const rows: [string, string, string, string][] = [
+    [t('Start', 'start'), '472', '0', t('ja', 'yes')],
+    [t('Durchlauf 1', 'pass 1'), '47', '2', t('ja', 'yes')],
+    [t('Durchlauf 2', 'pass 2'), '4', '9', t('ja', 'yes')],
+    [t('Durchlauf 3', 'pass 3'), '0', '13', t('nein', 'no')],
+  ];
+  const article = '/blog/tracertabelle-schreibtischtest-struktogramm';
+  const articleHref = isDe ? article : `/en${article}`;
+  return (
+    <section id="schreibtischtest" className="relative scroll-mt-14 overflow-hidden border-b border-neutral-200/80 bg-gradient-to-b from-blue-50/70 via-white to-white py-10 sm:py-14">
+      <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-amber-200/30 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -left-24 bottom-0 h-72 w-72 rounded-full bg-blue-200/40 blur-3xl" />
+      <div className={`${WRAP} relative grid items-center gap-8 lg:grid-cols-2 lg:gap-14`}>
+        <div>
+          <div className="flex items-center gap-4">
+            <img src="/screenshots/desk-3d.webp" width={480} height={480} alt="" className="h-20 w-20 shrink-0 mix-blend-multiply sm:h-24 sm:w-24 lg:hidden" decoding="async" loading="lazy" />
+            <div>
+              <div className="text-sm font-medium text-blue-700">{t('Neu in 4.0', 'New in 4.0')}</div>
+              <h2 className={`${SECTION_TITLE} mt-1`}>{t('Schreibtischtest, Schritt für Schritt', 'Desk check, step by step')}</h2>
+            </div>
+          </div>
+          <p className={`${LEAD} mt-3`}>
+            {t(
+              'Was macht mein Struktogramm eigentlich? Der Schreibtischtest führt es aus und zeigt nach jedem Kasten die Werte aller Variablen. Mit den Pfeiltasten gehst du vor und zurück, der aktuelle Kasten leuchtet im Struktogramm auf.',
+              'What does my structogram actually do? The desk check runs it and shows every variable after each box. Step back and forth with the arrow keys while the current box lights up in the diagram.',
+            )}
+          </p>
+          <ul className="mt-5 grid grid-cols-1 gap-2 text-sm text-neutral-700 sm:grid-cols-2">
+            <Row ok>{t('Trace-Tabelle, geänderte Werte fett', 'Trace table, changed values in bold')}</Row>
+            <Row ok>{t('Zweige und Schleifendurchläufe benannt', 'Branches and loop passes named')}</Row>
+            <Row ok>{t('Eingaben, Ausgabe, Rekursion', 'Input, output, recursion')}</Row>
+            <Row ok>{t('Als CSV für Excel speichern', 'Save as CSV for Excel')}</Row>
+          </ul>
+          <div className="mt-6 flex flex-wrap gap-2">
+            <a href="/app?example=notenschnitt" className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+              {t('Ausprobieren', 'Try it')}
+            </a>
+            <a
+              href={articleHref}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(articleHref);
+              }}
+              className={BTN_SECONDARY}
+            >
+              {t('So funktioniert ein Schreibtischtest', 'How a desk check works')}
+            </a>
+          </div>
+        </div>
+
+        <div className="relative">
+          <img
+            src="/screenshots/desk-3d.webp"
+            width={480}
+            height={480}
+            alt=""
+            className="pointer-events-none relative z-10 -mb-12 ml-auto mr-6 hidden w-36 animate-[float_7s_ease-in-out_infinite] mix-blend-multiply lg:block xl:w-40"
+            decoding="async"
+            loading="lazy"
+          />
+          <div className={`${CARD} relative overflow-hidden p-0 sm:p-0 shadow-lg`}>
+            <div className="flex items-center justify-between border-b border-neutral-200 bg-neutral-50 px-4 py-2.5 text-xs">
+              <span className="font-mono font-semibold text-neutral-800">quersumme(472)</span>
+              <span className="flex items-center gap-1 font-mono text-neutral-500">
+                <kbd className="rounded border border-neutral-300 bg-white px-1.5 font-sans shadow-xs">←</kbd>
+                <kbd className="rounded border border-neutral-300 bg-white px-1.5 font-sans shadow-xs">→</kbd>
+              </span>
+            </div>
+            <table className="w-full border-collapse font-mono text-sm">
+              <thead>
+                <tr className="text-left text-xs text-neutral-500">
+                  <th className="whitespace-nowrap px-3 py-2 font-medium sm:px-4">{t('Schritt', 'Step')}</th>
+                  <th className="whitespace-nowrap px-3 py-2 font-medium sm:px-4">zahl</th>
+                  <th className="whitespace-nowrap px-3 py-2 font-medium sm:px-4">summe</th>
+                  <th className="whitespace-nowrap px-3 py-2 font-medium sm:px-4">zahl &gt; 0?</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r, i) => (
+                  <tr
+                    key={r[0]}
+                    className="border-t border-neutral-100 motion-safe:animate-[trace-row_8s_infinite]"
+                    style={{ animationDelay: `${i * 2}s` }}
+                  >
+                    <td className="whitespace-nowrap px-3 py-2.5 font-sans text-neutral-600 sm:px-4">{r[0]}</td>
+                    <td className="px-3 py-2.5 sm:px-4 font-semibold text-neutral-900">{r[1]}</td>
+                    <td className="px-3 py-2.5 sm:px-4 font-semibold text-blue-700">{r[2]}</td>
+                    <td className="whitespace-nowrap px-3 py-2.5 text-neutral-600 sm:px-4">{r[3]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="border-t border-neutral-200 bg-neutral-950 px-4 py-2.5 font-mono text-xs text-neutral-300">
+              <span className="text-neutral-500">{t('Rückgabe', 'Returns')}: </span>13
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
