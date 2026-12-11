@@ -3,7 +3,7 @@
 // These tests run the generated code through the REAL Python interpreter (python3 ≥ 3.10).
 // They are skipped automatically when python3 is not installed.
 import { describe, expect, it } from 'vitest';
-import { BLOG_POSTS } from '../data/blogPosts.ts';
+import { WIKI_ARTICLES } from '../data/wiki/index.ts';
 import { OPERATOR_LISTS } from '../data/operatorLists.ts';
 import type { CustomOperatorEntry } from '../model/types.ts';
 import { setCustomOperators } from './customOperators.ts';
@@ -62,13 +62,11 @@ function runProgram(
 // ---------------------------------------------------------------------------
 // 1. Real example diagrams from the app
 // ---------------------------------------------------------------------------
-const blogDiagrams: StruktogrammDocument[] = BLOG_POSTS.flatMap((p) =>
-  p.exampleDiagram ? [p.exampleDiagram] : [],
-);
+const blogDiagrams: StruktogrammDocument[] = WIKI_ARTICLES.flatMap((a) => Object.values(a.diagrams));
 
 describe.skipIf(!hasPython)('python export – app corpus', () => {
   it('has a meaningful corpus', () => {
-    expect(blogDiagrams.length).toBeGreaterThanOrEqual(15);
+    expect(blogDiagrams.length).toBeGreaterThanOrEqual(60);
   });
 
   it('every blog / demo / operator example compiles in all option combinations', () => {
@@ -153,42 +151,38 @@ function callFunction(d: StruktogrammDocument, invocation: string, stdin = ''): 
 
 describe.skipIf(!hasPython)('python export – algorithms behave correctly', () => {
   const cases: [string, string, string][] = [
-    ['fakultaetBerechnen', 'fakultaetBerechnen(5)', '120'],
-    ['fakultaetBerechnen', 'fakultaetBerechnen(0)', '1'],
-    // the diagram reads "punkte" again inside the function, so it needs stdin
-    ['notenRechner', 'notenRechner(None)', 'Bestanden'],
-    ['tarifAuswahl', 'tarifAuswahl("M")', '14.99'],
-    ['lineareSuche', 'print(lineareSuche([1, 2, 3], 2), lineareSuche([1, 2, 3], 9))', 'True False'],
-    ['findeMaximum', 'print(findeMaximum([3, 9, 2]))', '9'],
-    ['bubbleSort', 'a = [5, 2, 9, 1, 5, 6]; bubbleSort(a); print(a)', '[1, 2, 5, 5, 6, 9]'],
-    ['bubbleSort', 'a = []; bubbleSort(a); print(a)', '[]'],
-    ['bubbleSort', 'a = [1]; bubbleSort(a); print(a)', '[1]'],
-    ['fakRekursiv', 'print(fakRekursiv(6))', '720'],
-    ['binaereSuche', 'print(binaereSuche([1, 3, 5, 7, 9], 7), binaereSuche([1, 3, 5, 7, 9], 4))', '3 -1'],
-    ['selectionSort', 'a = [4, 3, 2, 1, 0]; selectionSort(a); print(a)', '[0, 1, 2, 3, 4]'],
-    ['insertionSort', 'a = [4, 3, 2, 1, 0, 7]; insertionSort(a); print(a)', '[0, 1, 2, 3, 4, 7]'],
-    ['berechneGGT', 'print(berechneGGT(48, 18))', '6'],
-    ['istPrimzahl', 'print([istPrimzahl(n) for n in (1, 2, 13, 15, 97)])', '[False, True, True, False, True]'],
+    ['fakultaet', 'print(fakultaet(5), fakultaet(0), fakultaet(1))', '120 1 1'],
     ['fibonacci', 'print([fibonacci(n) for n in range(10)])', '[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]'],
-    ['istSchaltjahr', '[istSchaltjahr(y) for y in (2000, 1900, 2024)]', 'Schaltjahr\nKein Schaltjahr\nSchaltjahr'],
-    ['durchschnitt', 'print(durchschnitt([2, 4, 6]))', '4.0'],
-    ['istPalindrom', 'print(istPalindrom("anna"), istPalindrom("abc"))', 'True False'],
-    ['rabattBerechnen', 'print(rabattBerechnen(100, True), rabattBerechnen(100, False))', '90.0 100'],
-    ['fakultaet', 'print(fakultaet(5))', '120'],
-    ['findeMax', 'print(findeMax([1, 7, 3], 3))', '7'],
+    ['fibonacciIterativ', 'print([fibonacciIterativ(n) for n in range(10)])', '[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]'],
+    ['ggt', 'print(ggt(48, 18), ggt(7, 13), ggt(12, 12))', '6 1 12'],
+    ['ggtRekursiv', 'print(ggtRekursiv(48, 18), ggtRekursiv(7, 13))', '6 1'],
+    ['istPrimzahl', 'print([istPrimzahl(n) for n in (1, 2, 13, 15, 97)])', '[False, True, True, False, True]'],
+    ['istSchaltjahr', 'print([istSchaltjahr(y) for y in (2000, 1900, 2024, 2023)])', '[True, False, True, False]'],
+    ['schaltjahrKurz', 'print([schaltjahrKurz(y) for y in (2000, 1900, 2024, 2023)])', '[True, False, True, False]'],
+    ['istPalindrom', 'print(istPalindrom("anna"), istPalindrom("abc"), istPalindrom(""))', 'True False True'],
+    ['umdrehen', 'print(umdrehen("abc"), repr(umdrehen("")))', "cba ''"],
+    ['vokaleZaehlen', 'print(vokaleZaehlen("Informatik"))', '4'],
+    ['quersumme', 'print(quersumme(472), quersumme(0))', '13 0'],
+    ['lineareSuche', 'print(lineareSuche([4, 2, 7], 7), lineareSuche([4, 2, 7], 9), lineareSuche([], 1))', '2 -1 -1'],
+    ['binaereSuche', 'print(binaereSuche([1, 3, 5, 7, 9], 7), binaereSuche([1, 3, 5, 7, 9], 4), binaereSuche([], 1))', '3 -1 -1'],
+    ['bubblesort', 'a = [5, 2, 9, 1, 5, 6]; bubblesort(a); print(a)', '[1, 2, 5, 5, 6, 9]'],
+    ['bubblesort', 'a = []; bubblesort(a); print(a)', '[]'],
+    ['selectionsort', 'a = [4, 3, 2, 1, 0]; selectionsort(a); print(a)', '[0, 1, 2, 3, 4]'],
+    ['insertionsort', 'a = [4, 3, 2, 1, 0, 7]; insertionsort(a); print(a)', '[0, 1, 2, 3, 4, 7]'],
+    ['insertionsort', 'a = [1]; insertionsort(a); print(a)', '[1]'],
+    ['maximum', 'print(maximum(3, 9), maximum(9, 3))', '9 9'],
+    ['zaehleGerade', 'print(zaehleGerade([1, 2, 4, 7]))', '2'],
+    ['zaehleUeber', 'print(zaehleUeber([1, 5, 8, 3], 4))', '2'],
+    ['summeRichtig', 'print(summeRichtig([1, 2, 3]))', '6'],
+    ['notenspiegel', 'print(notenspiegel([1, 2, 2, 6]))', '[1, 2, 0, 0, 0, 1]'],
+    ['mittelwertUeber', 'print(mittelwertUeber([1, 5, 9], 4), mittelwertUeber([1], 4))', '7.0 0'],
+    ['notenstufe', 'print(notenstufe(14), notenstufe(10), notenstufe(7), notenstufe(2))', 'sehr gut gut befriedigend darunter'],
   ];
   for (const [name, invocation, expected] of cases) {
     it(`${invocation}`, () => {
       expect(callFunction(findExample(name), invocation).join('\n')).toBe(expected);
     });
   }
-
-  it('pinPruefen reads stdin', () => {
-    const out = callFunction(findExample('pinPruefen'), 'pinPruefen("1234")', '1\n2\n1234\n');
-    expect(out).toEqual(['Falsche PIN', 'Falsche PIN', 'Willkommen']);
-    const locked = callFunction(findExample('pinPruefen'), 'pinPruefen("1234")', '1\n2\n3\n');
-    expect(locked.slice(-1)).toEqual(['Karte gesperrt']);
-  });
 
   it('the generated __main__ block is directly runnable', () => {
     const run = (name: string, stdin: string) => {
@@ -197,14 +191,10 @@ describe.skipIf(!hasPython)('python export – algorithms behave correctly', () 
       expect(r.status, r.stderr).toBe(0);
       return r.stdout.trim();
     };
-    expect(run('fakultaetBerechnen', '5\n')).toBe('120');
-    expect(run('bubbleSort', '5 3 9 1\n')).toBe('[1, 3, 5, 9]');
-    expect(run('berechneGGT', '48\n18\n')).toBe('6');
-    expect(run('notenRechner', '75\n')).toBe('Bestanden');
-    expect(run('notenRechner', '10\n')).toBe('Nicht bestanden');
-    expect(run('binaereSuche', '1 3 5 7\n5\n')).toBe('2');
+    expect(run('fakultaet', '5\n')).toBe('120');
+    expect(run('ggt', '48\n18\n')).toBe('6');
+    expect(run('quersumme', '472\n')).toBe('13');
     expect(run('istPalindrom', 'otto\n')).toBe('True');
-    expect(run('durchschnitt', '2 4 9\n')).toBe('5.0');
   });
 
   it('the built-in operator example diagram runs and prints the expected result', () => {

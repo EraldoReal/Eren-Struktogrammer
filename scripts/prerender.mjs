@@ -121,9 +121,24 @@ async function main() {
   });
 
   let written = 0;
+  let redirects = 0;
   const missing = [];
   try {
-    const { renderPage } = await vite.ssrLoadModule('/scripts/prerender-entry.tsx');
+    const { renderPage, redirectPages } = await vite.ssrLoadModule('/scripts/prerender-entry.tsx');
+    // Old blog addresses: a tiny page that forwards (meta refresh + canonical), so links and rankings survive.
+    for (const { from, to } of redirectPages()) {
+      const outDir = path.join(DIST, ...from.split('/').filter(Boolean));
+      fs.mkdirSync(outDir, { recursive: true });
+      const url = `${ORIGIN}${to}`;
+      fs.writeFileSync(
+        path.join(outDir, 'index.html'),
+        `<!doctype html><html><head><meta charset="utf-8"><title>Weiterleitung</title>` +
+          `<link rel="canonical" href="${url}"><meta name="robots" content="noindex">` +
+          `<meta http-equiv="refresh" content="0; url=${to}"></head>` +
+          `<body><a href="${to}">${url}</a><script>location.replace(${JSON.stringify(to)})</script></body></html>`,
+      );
+      redirects += 1;
+    }
     for (const route of sitemapPaths()) {
       const page = renderPage(route);
       if (!page) {
@@ -145,7 +160,7 @@ async function main() {
   if (missing.length) {
     throw new Error(`prerender: no page for sitemap routes: ${missing.join(', ')}`);
   }
-  console.log(`prerender: wrote ${written} static pages to dist/`);
+  console.log(`prerender: wrote ${written} static pages and ${redirects} redirect pages to dist/`);
 }
 
 main().catch((err) => {

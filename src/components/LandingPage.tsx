@@ -11,7 +11,7 @@ import { DEMO_DIAGRAM_DE, DEMO_DIAGRAM_EN } from '../data/examples';
 import { useEditorStore } from '../store/editorStore';
 import { DownloadNoticeModal, type DownloadPlatform } from './DownloadNoticeModal';
 import { AllFeaturesSection, CompareSection, ExamSection, HeroShot, ShareCloudSection, StepsSection, SwitchSection } from './LandingSections';
-import { BLOG_POSTS } from '../data/blogPosts';
+import { WIKI_ARTICLES, categoryLabel, getArticle } from '../data/wiki';
 
 const GITHUB_REPO_URL = 'https://github.com/EraldoReal/Eren-Struktogrammer';
 const VERSION_BAND_KEY = 'strukto.versionBand.dismissed';
@@ -446,13 +446,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </a>
           </div>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-            {BLOG_POSTS.slice(0, 3).map((post) => {
-              const href = `${isDe ? '' : '/en'}/blog/${post.slug}`;
+            {['struktogramm-erstellen-anleitung', 'tracertabelle-schreibtischtest-struktogramm', 'sortieralgorithmen-bubblesort-selectionsort-struktogramm']
+              .map((slug) => getArticle(slug) ?? WIKI_ARTICLES[0])
+              .map((post) => {
+              const en = !isDe && post.en;
+              const text = en ? post.en! : post.de;
+              const href = `${en ? '/en' : ''}/blog/${post.slug}`;
               return (
                 <a key={post.slug} href={href} onClick={go(href)} className={`${CARD} block transition-colors hover:border-blue-300`}>
-                  <div className="text-xs text-neutral-500">{isDe ? post.categoryDe : post.categoryEn}</div>
-                  <h3 className="mt-1 text-sm font-semibold leading-snug text-neutral-900">{isDe ? post.titleDe : post.titleEn}</h3>
-                  <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-neutral-600">{isDe ? post.excerptDe : post.excerptEn}</p>
+                  <div className="text-xs text-neutral-500">{categoryLabel(post.category, isDe ? 'de' : 'en')}</div>
+                  <h3 className="mt-1 text-sm font-semibold leading-snug text-neutral-900">{text.title}</h3>
+                  <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-neutral-600">{text.excerpt}</p>
                 </a>
               );
             })}

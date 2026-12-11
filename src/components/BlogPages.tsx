@@ -1,13 +1,20 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, BarChart3, BookOpen, Calendar, Clock, Play } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BarChart3, BookOpen, Calendar, Clock, Play, Search } from 'lucide-react';
 import { SiteHeader } from './SiteHeader';
-import { BLOG_POSTS, getBlogPostBySlug, type BlogPost } from '../data/blogPosts';
-import { renderDiagramToSvgString } from '../engine/svgExport';
-import { createDefaultStyle } from '../model/defaults';
-import { serializeStruktogramm } from '../model/serializer';
+import { WikiDiagram, WikiMarkdown, headingId, parseWiki, wikiWordCount } from './wiki/WikiMarkdown';
+import {
+  WIKI_ARTICLES,
+  WIKI_CATEGORIES,
+  blogRedirectTarget,
+  categoryLabel,
+  getArticle,
+  type WikiArticle,
+  type WikiCategory,
+} from '../data/wiki';
 import { useEditorStore } from '../store/editorStore';
 
 const GITHUB_REPO_URL = 'https://github.com/EraldoReal/Eren-Struktogrammer';
+const SITE = 'https://struktogrammer.dev';
 
 export interface BlogPageProps {
   slug?: string;
@@ -17,460 +24,320 @@ export interface BlogPageProps {
   onOpenStats?: () => void;
 }
 
-export const BlogPage: React.FC<BlogPageProps> = ({
-  slug,
-  onNavigate,
-  onLaunchEditor,
-  onOpenImprint,
-  onOpenStats,
-}) => {
+type Lang = 'de' | 'en';
+
+/** The text of an article in a language; English falls back to German. */
+export function articleText(a: WikiArticle, lang: Lang) {
+  return lang === 'en' && a.en ? a.en : a.de;
+}
+
+export function readMinutes(a: WikiArticle, lang: Lang): number {
+  return Math.max(2, Math.round(wikiWordCount(articleText(a, lang).body) / 180));
+}
+
+/** `/blog/x` inside an article → `/en/blog/x` on English pages, when that article exists in English. */
+function localizeHref(href: string, lang: Lang): string {
+  if (lang !== 'en') return href;
+  const m = /^\/blog\/([^/#?]+)(.*)$/.exec(href);
+  if (m && getArticle(m[1])?.en) return `/en/blog/${m[1]}${m[2]}`;
+  if (href === '/blog') return '/en/blog';
+  return href;
+}
+
+export const BlogPage: React.FC<BlogPageProps> = ({ slug, onNavigate, onLaunchEditor, onOpenImprint, onOpenStats }) => {
   const language = useEditorStore((s) => s.appSettings.language);
   const updateAppSettings = useEditorStore((s) => s.updateAppSettings);
-  const openDiagramFromContent = useEditorStore((s) => s.openDiagramFromContent);
-  const isDe = language === 'de';
-
-  const [categoryFilter, setCategoryFilter] = useState<'all' | BlogPost['category']>('all');
-  const scrollRef = useRef<HTMLDivElement | null>(null);
-  const post = slug ? getBlogPostBySlug(slug) : undefined;
-
+  const lang: Lang = language === 'de' ? 'de' : 'en';
+  const isDe = lang === 'de';
   const basePath = isDe ? '/blog' : '/en/blog';
 
+  const [category, setCategory] = useState<'all' | WikiCategory>('all');
+  const [query, setQuery] = useState('');
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const article = slug ? getArticle(slug) : undefined;
+  const text = article ? articleText(article, lang) : undefined;
+  const fallback = !!article && lang === 'en' && !article.en;
+
+  // old addresses and English pages that do not exist → the right article
   useEffect(() => {
-    const title = post
-      ? isDe
-        ? post.metaTitleDe
-        : post.metaTitleEn
-      : isDe
-        ? 'Struktogramm-Blog & Ratgeber (DIN 66261) | Eren Struktogrammer'
-        : 'Structogram Blog & Guides (DIN 66261) | Eren Struktogrammer';
+    if (typeof window === 'undefined') return;
+    const target = blogRedirectTarget(window.location.pathname.replace(/\/+$/, ''));
+    if (target) {
+      window.history.replaceState(null, '', target);
+      onNavigate(target);
+    }
+  }, [slug, onNavigate]);
 
-    const description = post
-      ? isDe
-        ? post.metaDescriptionDe
-        : post.metaDescriptionEn
+  useEffect(() => {
+    const title = text
+      ? text.metaTitle
       : isDe
-        ? 'Anleitungen, Beispiele, Vergleiche (HuS & Nassi-Editoren) sowie Abitur-Tipps rund um Struktogramme nach DIN 66261.'
-        : 'Step-by-step guides, comparisons, and exam tips for DIN 66261 Nassi-Shneiderman structograms.';
-
+        ? 'Struktogramm-Wiki: Anleitungen, Algorithmen, Prüfung | Eren Struktogrammer'
+        : 'Structogram Guides & Algorithms | Eren Struktogrammer';
+    const description = text
+      ? text.description
+      : isDe
+        ? 'Anleitungen zu Struktogrammen nach DIN 66261: alle Elemente, über 20 Algorithmen mit Struktogramm und Python, Abitur, Klassenarbeit, Schreibtischtest und Umstieg.'
+        : 'Guides for Nassi-Shneiderman structograms: elements, algorithms with diagram and Python, trace tables and exam-board pseudocode.';
     document.title = title;
-    const descEl = document.querySelector('meta[name="description"]');
-    if (descEl) descEl.setAttribute('content', description);
-
-    if (post) {
-      const kwEl = document.querySelector('meta[name="keywords"]');
-      if (kwEl) {
-        kwEl.setAttribute(
-          'content',
-          (isDe ? post.keywordsDe : post.keywordsEn).join(', '),
-        );
-      }
-    }
-
-    const canonicalUrl = post
-      ? `https://struktogrammer.dev${basePath}/${post.slug}`
-      : `https://struktogrammer.dev${basePath}`;
-    const canonicalEl = document.querySelector('link[rel="canonical"]');
-    if (canonicalEl) canonicalEl.setAttribute('href', canonicalUrl);
-
+    document.querySelector('meta[name="description"]')?.setAttribute('content', description);
+    if (text) document.querySelector('meta[name="keywords"]')?.setAttribute('content', text.keywords.join(', '));
+    const canonicalPath = article ? (article.en && !isDe ? `/en/blog/${article.slug}` : `/blog/${article.slug}`) : basePath;
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', `${SITE}${canonicalPath}`);
     scrollRef.current?.scrollTo({ top: 0 });
-  }, [post, isDe, basePath]);
+  }, [article, text, isDe, basePath]);
 
-  const exampleSvg = useMemo(() => {
-    if (!post?.exampleDiagram) return null;
-    return renderDiagramToSvgString(post.exampleDiagram, createDefaultStyle(), {
-      transparent: false,
-      padding: 16,
+  const go = (href: string) => onNavigate(localizeHref(href, lang));
+
+  const handleSwitchLanguage = (next: Lang) => {
+    updateAppSettings({ language: next });
+    if (article) onNavigate(next === 'en' && article.en ? `/en/blog/${article.slug}` : `/blog/${article.slug}`);
+    else onNavigate(next === 'de' ? '/blog' : '/en/blog');
+  };
+
+  const openExample = (a: WikiArticle) => {
+    if (typeof window !== 'undefined') window.location.href = `/app?example=blog:${a.slug}`;
+  };
+
+  const list = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return WIKI_ARTICLES.filter((a) => category === 'all' || a.category === category).filter((a) => {
+      if (!q) return true;
+      const t = articleText(a, lang);
+      return [t.title, t.excerpt, ...t.keywords].join(' ').toLowerCase().includes(q);
     });
-  }, [post]);
+  }, [category, query, lang]);
 
-  const handleOpenExampleInEditor = () => {
-    if (!post?.exampleDiagram) return;
-    const raw = serializeStruktogramm(post.exampleDiagram);
-    openDiagramFromContent(raw);
-    onLaunchEditor();
-  };
+  const toc = useMemo(
+    () => (text ? parseWiki(text.body).flatMap((b) => (b.kind === 'h2' ? [{ text: b.text }] : [])) : []),
+    [text],
+  );
 
-  const handleSwitchLanguage = (nextLang: 'de' | 'en') => {
-    updateAppSettings({ language: nextLang });
-    if (post) {
-      onNavigate(nextLang === 'de' ? `/blog/${post.slug}` : `/en/blog/${post.slug}`);
-    } else {
-      onNavigate(nextLang === 'de' ? '/blog' : '/en/blog');
-    }
-  };
-
-  const filteredPosts =
-    categoryFilter === 'all'
-      ? BLOG_POSTS
-      : BLOG_POSTS.filter((p) => p.category === categoryFilter);
-
-  const sections = post ? (isDe ? post.sectionsDe : post.sectionsEn) : [];
-  const faqs = post ? (isDe ? post.faqDe : post.faqEn) : undefined;
-  const relatedPosts = post
-    ? BLOG_POSTS.filter((p) => p.slug !== post.slug).slice(0, 6)
-    : [];
+  const link = (href: string, children: React.ReactNode, className: string) => (
+    <a
+      key={href}
+      href={href}
+      onClick={(e) => {
+        e.preventDefault();
+        onNavigate(href);
+      }}
+      className={className}
+    >
+      {children}
+    </a>
+  );
 
   return (
-    <div
-      ref={scrollRef}
-      className="min-h-0 w-full flex-1 overflow-y-auto bg-white text-neutral-900 select-text flex flex-col"
-    >
-      <SiteHeader
-        active="blog"
-        onNavigate={onNavigate}
-        onLaunchEditor={onLaunchEditor}
-        onSwitchLanguage={handleSwitchLanguage}
-      />
+    <div ref={scrollRef} className="flex min-h-0 w-full flex-1 select-text flex-col overflow-y-auto bg-white text-neutral-900">
+      <SiteHeader active="blog" onNavigate={onNavigate} onLaunchEditor={onLaunchEditor} onSwitchLanguage={handleSwitchLanguage} />
 
-      {/* Main */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-        {post && (
-          <button
-            type="button"
-            onClick={() => onNavigate(basePath)}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 hover:text-neutral-900 cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{isDe ? 'Alle Beiträge' : 'All Posts'}</span>
-          </button>
-        )}
-        {!post ? (
-          <>
-            <section className="bg-white border border-neutral-200 rounded-2xl p-6 shadow-xs space-y-3">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
-                <BookOpen className="w-3.5 h-3.5" />
-                <span>
-                  {isDe
-                    ? `Ratgeber & Vergleiche (${BLOG_POSTS.length} Beiträge)`
-                    : `Guides & Comparisons (${BLOG_POSTS.length} Articles)`}
-                </span>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
+        {!article || !text ? (
+          <div className="space-y-6">
+            <section className="space-y-3">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700">
+                <BookOpen className="h-3.5 w-3.5" />
+                {isDe ? `${WIKI_ARTICLES.length} Artikel` : `${WIKI_ARTICLES.filter((a) => a.en).length} articles in English, ${WIKI_ARTICLES.length} in German`}
               </div>
-              <h1 className="text-2xl sm:text-3xl font-semibold text-neutral-900">
-                {isDe
-                  ? 'Struktogramm-Blog: Anleitungen, Beispiele & Vergleiche'
-                  : 'Structogram Blog: Tutorials, Examples & Comparisons'}
+              <h1 className="text-2xl font-semibold tracking-tight sm:text-4xl">
+                {isDe ? 'Struktogramme verstehen' : 'Understanding structograms'}
               </h1>
-              <p className="text-sm sm:text-base text-neutral-600 leading-relaxed max-w-3xl">
+              <p className="max-w-3xl text-sm leading-relaxed text-neutral-600 sm:text-base">
                 {isDe
-                  ? 'Schritt-für-Schritt-Anleitungen nach DIN 66261, Vergleiche mit klassischen Nassi-Editoren und dem HuS Struktogrammer, Sortier- und Suchalgorithmen sowie direkte Beispiel-Diagramme zum Ausprobieren.'
-                  : 'Step-by-step DIN 66261 tutorials, honest comparisons with classic Nassi editors and HuS Struktogrammer, plus interactive diagrams ready to open in the editor.'}
+                  ? 'Alle Elemente nach DIN 66261, Algorithmen mit Struktogramm und Python-Code, Abitur und Klassenarbeit, Schreibtischtest und Umstieg von anderen Editoren. Jedes Beispiel lässt sich mit einem Klick im Editor öffnen.'
+                  : 'Elements, algorithms with diagram and Python, trace tables and exam-board pseudocode. Every example opens in the editor with one click. Articles without an English version are shown in German.'}
               </p>
+            </section>
 
-              {/* Category Filter */}
-              <div className="flex flex-wrap gap-2 pt-2">
-                {(
-                  [
-                    { id: 'all', de: `Alle (${BLOG_POSTS.length})`, en: `All (${BLOG_POSTS.length})` },
-                    { id: 'guide', de: 'Anleitungen & Beispiele', en: 'Guides & Examples' },
-                    { id: 'comparison', de: 'Vergleiche', en: 'Comparisons' },
-                    { id: 'exam', de: 'Prüfung & Theorie', en: 'Exams & Theory' },
-                  ] as const
-                ).map((cat) => (
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <label className="relative block sm:w-72">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={isDe ? 'Suchen, z. B. Bubblesort' : 'Search, e.g. binary search'}
+                  className="w-full rounded-full border border-neutral-300 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  data-testid="blog-search"
+                />
+              </label>
+              <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+                {[{ id: 'all' as const, de: 'Alle', en: 'All' }, ...WIKI_CATEGORIES].map((c) => (
                   <button
-                    key={cat.id}
+                    key={c.id}
                     type="button"
-                    onClick={() => setCategoryFilter(cat.id)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium border cursor-pointer transition-colors ${
-                      categoryFilter === cat.id
-                        ? 'bg-blue-600 text-white border-blue-600'
-                        : 'bg-neutral-50 text-neutral-700 border-neutral-300 hover:bg-neutral-100'
+                    onClick={() => setCategory(c.id)}
+                    className={`shrink-0 cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                      category === c.id
+                        ? 'border-blue-600 bg-blue-600 text-white'
+                        : 'border-neutral-300 bg-neutral-50 text-neutral-700 hover:bg-neutral-100'
                     }`}
                   >
-                    {isDe ? cat.de : cat.en}
+                    {c[lang]}
                   </button>
                 ))}
               </div>
-            </section>
+            </div>
 
-            <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {filteredPosts.map((item) => (
-                <a
-                  key={item.slug}
-                  href={`${basePath}/${item.slug}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate(`${basePath}/${item.slug}`);
-                  }}
-                  className="group bg-white border border-neutral-200 hover:border-neutral-400 rounded-2xl p-5 shadow-xs hover:shadow-sm transition-all flex flex-col justify-between gap-4"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="px-2 py-0.5 rounded bg-neutral-100 text-neutral-700 border border-neutral-200 font-medium">
-                        {isDe ? item.categoryDe : item.categoryEn}
+            {list.length === 0 ? (
+              <p className="py-10 text-center text-sm text-neutral-500">{isDe ? 'Kein Artikel gefunden.' : 'No article found.'}</p>
+            ) : (
+              <section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {list.map((a) => {
+                  const t = articleText(a, lang);
+                  const href = lang === 'en' && a.en ? `/en/blog/${a.slug}` : `/blog/${a.slug}`;
+                  return link(
+                    href,
+                    <>
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="rounded border border-neutral-200 bg-neutral-100 px-2 py-0.5 font-medium text-neutral-700">
+                            {categoryLabel(a.category, lang)}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-neutral-500">
+                            {lang === 'en' && !a.en && <span className="font-semibold text-neutral-400">DE</span>}
+                            <Clock className="h-3.5 w-3.5" />
+                            {readMinutes(a, lang)} min
+                          </span>
+                        </div>
+                        <h2 className="text-base font-semibold leading-snug text-neutral-900 transition-colors group-hover:text-blue-600">{t.title}</h2>
+                        <p className="line-clamp-3 text-sm leading-relaxed text-neutral-600">{t.excerpt}</p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600">
+                        {isDe ? 'Lesen' : 'Read'}
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                       </span>
-                      <span className="inline-flex items-center gap-1 text-neutral-500">
-                        <Clock className="w-3.5 h-3.5" />
-                        {item.readTimeMin} min
-                      </span>
-                    </div>
-                    <h2 className="text-base sm:text-lg font-semibold text-neutral-900 group-hover:text-blue-600 transition-colors">
-                      {isDe ? item.titleDe : item.titleEn}
-                    </h2>
-                    <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-                      {isDe ? item.excerptDe : item.excerptEn}
-                    </p>
-                  </div>
-                  <div className="flex items-center justify-between text-xs font-semibold text-blue-600 pt-1">
-                    <span>{isDe ? 'Beitrag lesen' : 'Read article'}</span>
-                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-                  </div>
-                </a>
-              ))}
-            </section>
-          </>
+                    </>,
+                    'group flex flex-col justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs transition-all hover:border-neutral-400 hover:shadow-sm',
+                  );
+                })}
+              </section>
+            )}
+          </div>
         ) : (
-          <article className="bg-white border border-neutral-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
-            {/* Breadcrumb & Meta */}
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500">
-                <a
-                  href={isDe ? '/' : '/en'}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate(isDe ? '/' : '/en');
-                  }}
-                  className="hover:text-neutral-900 underline underline-offset-2"
-                >
-                  {isDe ? 'Startseite' : 'Home'}
-                </a>
+          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-10">
+            <article className="min-w-0" data-testid="wiki-article">
+              <nav className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-neutral-500" aria-label="Breadcrumb">
+                {link(basePath, <><ArrowLeft className="h-3.5 w-3.5" />{isDe ? 'Alle Artikel' : 'All articles'}</>, 'inline-flex items-center gap-1 hover:text-neutral-900')}
                 <span>/</span>
-                <a
-                  href={basePath}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate(basePath);
-                  }}
-                  className="hover:text-neutral-900 underline underline-offset-2"
-                >
-                  Blog
-                </a>
-                <span>/</span>
-                <span className="text-neutral-700 font-medium">
-                  {isDe ? post.categoryDe : post.categoryEn}
+                <span className="font-medium text-neutral-700">{categoryLabel(article.category, lang)}</span>
+              </nav>
+
+              <h1 className="text-2xl font-semibold leading-tight tracking-tight sm:text-4xl">{text.title}</h1>
+              <p className="mt-3 text-base leading-relaxed text-neutral-600 sm:text-lg">{text.excerpt}</p>
+              <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-neutral-500">
+                <span className="inline-flex items-center gap-1">
+                  <Calendar className="h-3.5 w-3.5" />
+                  {new Date(article.date).toLocaleDateString(isDe ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="h-3.5 w-3.5" />
+                  {readMinutes(article, lang)} {isDe ? 'Min. Lesezeit' : 'min read'}
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-semibold text-neutral-900 leading-tight">
-                {isDe ? post.titleDe : post.titleEn}
-              </h1>
+              {fallback && (
+                <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                  This article is only available in German.
+                </p>
+              )}
 
-              <div className="flex flex-wrap items-center gap-4 text-xs text-neutral-500">
-                <span className="inline-flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5" />
-                  {post.date}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5" />
-                  {post.readTimeMin} {isDe ? 'Min. Lesezeit' : 'min read'}
-                </span>
+              {article.example && (
+                <button
+                  type="button"
+                  onClick={() => openExample(article)}
+                  className="mt-5 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                  data-testid="wiki-open-example"
+                >
+                  <Play className="h-3.5 w-3.5" />
+                  {isDe ? 'Beispiel im Editor öffnen' : 'Open example in the editor'}
+                </button>
+              )}
+
+              <div className="mt-2">
+                <WikiMarkdown body={text.body} diagrams={article.diagrams} lang={fallback ? 'de' : lang} onNavigate={go} />
               </div>
-            </div>
 
-            <hr className="border-neutral-200" />
-
-            {/* Article Sections */}
-            <div className="space-y-6">
-              {sections.map((sec) => (
-                <section key={sec.heading} className="space-y-3">
-                  <h2 className="text-lg sm:text-xl font-semibold text-neutral-900">
-                    {sec.heading}
-                  </h2>
-                  {sec.paragraphs.map((p, idx) => (
-                    <p key={idx} className="text-sm sm:text-base text-neutral-700 leading-relaxed">
-                      {p}
-                    </p>
-                  ))}
-                  {sec.bullets && (
-                    <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base text-neutral-700">
-                      {sec.bullets.map((b, idx) => (
-                        <li key={idx} className="leading-relaxed">
-                          {b}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {sec.codeBlock && (
-                    <pre className="rounded-lg bg-neutral-900 text-neutral-100 p-4 text-xs sm:text-sm font-mono overflow-x-auto">
-                      <code>{sec.codeBlock.code}</code>
-                    </pre>
-                  )}
-                  {sec.callout && (
-                    <div className="rounded-lg border-l-4 border-blue-600 bg-blue-50/70 px-4 py-3 text-xs sm:text-sm text-neutral-800 leading-relaxed">
-                      {sec.callout}
-                    </div>
-                  )}
-                  {sec.table && (
-                    <div className="overflow-x-auto rounded-xl border border-neutral-200">
-                      <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                        <thead className="bg-neutral-50 border-b border-neutral-200">
-                          <tr>
-                            {sec.table.headers.map((h) => (
-                              <th key={h} className="px-3.5 py-2.5 font-semibold text-neutral-900">
-                                {h}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-neutral-200">
-                          {sec.table.rows.map((row, rIdx) => (
-                            <tr key={rIdx} className="hover:bg-neutral-50/60">
-                              {row.map((cell, cIdx) => (
-                                <td
-                                  key={cIdx}
-                                  className={`px-3.5 py-2.5 ${
-                                    cIdx === 0 ? 'font-medium text-neutral-900' : 'text-neutral-700'
-                                  }`}
-                                >
-                                  {cell}
-                                </td>
-                              ))}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </section>
-              ))}
-            </div>
-
-            {/* Live Example Diagram */}
-            {exampleSvg && post.exampleDiagram && (
-              <section className="rounded-lg border border-blue-200 bg-blue-50/40 p-5 space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <h3 className="text-sm sm:text-base font-semibold text-neutral-900">
-                      {isDe ? 'Live-Beispiel (DIN 66261)' : 'Live Example (DIN 66261)'}
-                    </h3>
-                    <p className="text-xs text-neutral-600">
-                      {isDe
-                        ? 'Direkt gerendertes Struktogramm — mit einem Klick im Editor bearbeitbar.'
-                        : 'Rendered directly in DIN 66261 — click to open and edit in the workspace.'}
-                    </p>
+              {text.faq.length > 0 && (
+                <section className="mt-10 rounded-2xl bg-neutral-100/70 p-5 sm:p-6">
+                  <h2 id="faq" className="mb-3 text-lg font-semibold">{fallback || isDe ? 'Häufige Fragen' : 'FAQ'}</h2>
+                  <div className="divide-y divide-neutral-200">
+                    {text.faq.map((f) => (
+                      <details key={f.q} className="group py-2.5" open>
+                        <summary className="cursor-pointer list-none text-sm font-semibold text-neutral-900">{f.q}</summary>
+                        <p className="mt-1 text-sm leading-relaxed text-neutral-700">{f.a}</p>
+                      </details>
+                    ))}
                   </div>
-                  <button
-                    type="button"
-                    onClick={handleOpenExampleInEditor}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer shrink-0"
-                  >
-                    <Play className="w-3.5 h-3.5" />
-                    <span>
-                      {isDe ? 'Beispiel im Editor öffnen' : 'Open Example in Editor'}
-                    </span>
-                  </button>
-                </div>
-                <div
-                  className="bg-white rounded-xl border border-neutral-200 p-3 overflow-x-auto flex justify-center"
-                  dangerouslySetInnerHTML={{ __html: exampleSvg }}
-                />
-              </section>
-            )}
+                </section>
+              )}
 
-            {/* Article FAQ */}
-            {faqs && faqs.length > 0 && (
-              <section className="rounded-xl bg-neutral-100/70 p-5 space-y-3">
-                <h3 className="text-base font-semibold text-neutral-900">
-                  {isDe ? 'Häufige Fragen zum Thema' : 'Frequently Asked Questions'}
-                </h3>
-                <div className="space-y-3">
-                  {faqs.map((f) => (
-                    <div key={f.q} className="space-y-1">
-                      <h4 className="text-xs sm:text-sm font-semibold text-neutral-900">{f.q}</h4>
-                      <p className="text-xs sm:text-sm text-neutral-700 leading-relaxed">{f.a}</p>
-                    </div>
-                  ))}
+              <section className="mt-10 space-y-3">
+                <h2 className="text-base font-semibold">{isDe ? 'Passend dazu' : 'Related'}</h2>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  {article.related.map(getArticle).filter((a): a is WikiArticle => !!a).map((rel) =>
+                    link(
+                      lang === 'en' && rel.en ? `/en/blog/${rel.slug}` : `/blog/${rel.slug}`,
+                      <>
+                        <div className="text-[0.6875rem] font-medium text-blue-600">{categoryLabel(rel.category, lang)}</div>
+                        <div className="text-sm font-semibold leading-snug text-neutral-900">{articleText(rel, lang).title}</div>
+                      </>,
+                      'space-y-1 rounded-xl border border-neutral-200 bg-neutral-50/60 p-3.5 transition-all hover:border-blue-400 hover:bg-white',
+                    ),
+                  )}
                 </div>
               </section>
-            )}
+            </article>
 
-            {/* Related Articles */}
-            <hr className="border-neutral-200" />
-            <section className="space-y-3">
-              <h3 className="text-base font-semibold text-neutral-900">
-                {isDe ? 'Weitere Artikel im Blog' : 'More Articles'}
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {relatedPosts.map((rel) => (
-                  <a
-                    key={rel.slug}
-                    href={`${basePath}/${rel.slug}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(`${basePath}/${rel.slug}`);
-                    }}
-                    className="p-3.5 rounded-xl border border-neutral-200 hover:border-blue-400 bg-neutral-50/60 hover:bg-white transition-all space-y-1"
-                  >
-                    <div className="text-[0.6875rem] font-medium text-blue-600">
-                      {isDe ? rel.categoryDe : rel.categoryEn}
+            <aside className="hidden lg:block">
+              <div className="sticky top-6 space-y-5">
+                {toc.length > 0 && (
+                  <nav className="space-y-1.5 text-sm">
+                    <div className="text-xs font-semibold uppercase tracking-wide text-neutral-500">{isDe ? 'Inhalt' : 'Contents'}</div>
+                    {toc.map((h) => (
+                      <a key={h.text} href={`#${headingId(h.text)}`} className="block leading-snug text-neutral-600 hover:text-blue-700">
+                        {h.text}
+                      </a>
+                    ))}
+                  </nav>
+                )}
+                {article.example && article.diagrams[article.example] && (
+                  <div className="rounded-xl border border-neutral-200 p-3">
+                    <div className="origin-top scale-100 [&_figure]:my-0 [&_figcaption]:hidden">
+                      <WikiDiagram doc={article.diagrams[article.example]} />
                     </div>
-                    <div className="text-xs sm:text-sm font-semibold text-neutral-900 leading-snug">
-                      {isDe ? rel.titleDe : rel.titleEn}
-                    </div>
-                  </a>
-                ))}
+                    <button
+                      type="button"
+                      onClick={() => openExample(article)}
+                      className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                    >
+                      <Play className="h-3 w-3" />
+                      {isDe ? 'Im Editor öffnen' : 'Open in editor'}
+                    </button>
+                  </div>
+                )}
               </div>
-            </section>
-          </article>
+            </aside>
+          </div>
         )}
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-neutral-300 bg-white mt-4 shrink-0">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-neutral-500">
+      <footer className="mt-4 shrink-0 border-t border-neutral-300 bg-white">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-neutral-500 sm:flex-row sm:px-6">
           <span>Eren Struktogrammer · DIN 66261 Editor</span>
           <div className="flex flex-wrap items-center gap-4">
-            <a
-              href={isDe ? '/' : '/en'}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate(isDe ? '/' : '/en');
-              }}
-              className="hover:text-neutral-900 hover:underline underline-offset-4"
-            >
-              {isDe ? 'Startseite' : 'Home'}
-            </a>
-            <a
-              href={basePath}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate(basePath);
-              }}
-              className="hover:text-neutral-900 hover:underline underline-offset-4"
-            >
-              Blog
-            </a>
-            <a
-              href="/din-66261"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate('/din-66261');
-              }}
-              className="hover:text-neutral-900 hover:underline underline-offset-4"
-            >
-              DIN 66261
-            </a>
-            <a
-              href={GITHUB_REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-neutral-900 hover:underline underline-offset-4"
-            >
+            {link(isDe ? '/' : '/en', isDe ? 'Startseite' : 'Home', 'hover:text-neutral-900 hover:underline underline-offset-4')}
+            {link(basePath, 'Blog', 'hover:text-neutral-900 hover:underline underline-offset-4')}
+            {link('/din-66261', 'DIN 66261', 'hover:text-neutral-900 hover:underline underline-offset-4')}
+            <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className="hover:text-neutral-900 hover:underline underline-offset-4">
               GitHub
             </a>
-            <button
-              type="button"
-              onClick={onOpenImprint}
-              className="hover:text-neutral-900 hover:underline underline-offset-4 cursor-pointer"
-            >
+            <button type="button" onClick={onOpenImprint} className="cursor-pointer hover:text-neutral-900 hover:underline underline-offset-4">
               {isDe ? 'Impressum & Datenschutz' : 'Imprint & Privacy'}
             </button>
             {onOpenStats && (
-              <button
-                type="button"
-                onClick={onOpenStats}
-                className="inline-flex items-center gap-1 hover:text-neutral-900 hover:underline underline-offset-4 cursor-pointer"
-              >
-                <BarChart3 className="w-3.5 h-3.5" />
+              <button type="button" onClick={onOpenStats} className="inline-flex cursor-pointer items-center gap-1 hover:text-neutral-900 hover:underline underline-offset-4">
+                <BarChart3 className="h-3.5 w-3.5" />
                 Stats
               </button>
             )}
