@@ -20,6 +20,12 @@ Wird erst als Ganzes veröffentlicht (Web und Desktop gleichzeitig). Bis dahin w
 
 Vor dem Release: Desktop-Apps (Mac, Windows, Linux) gegen die echte Cloud testen, Cloudflare-Auftragsverarbeitungsvertrag prüfen, Versionsnummer an allen Stellen auf 4.0.0 (siehe CLAUDE.md, Regel 6), Changelog.
 
+## Version 4.1 (beauftragt)
+
+- Englische Datenschutzseite (`/en/privacy` o. ä.) mit hreflang und Sitemap; der englische Text liegt schon in `PrivacyPolicy.tsx`.
+- Schreibtischtest: Bei vielen Variablen läuft die Tabelle aus dem Bild – waagrecht scrollbar bzw. passend machen.
+- Schreibtischtest-Bereich größer ziehbar wie der Python-Editor, optional in eigenem Fenster öffnen.
+
 ## Danach (Ideen, nicht beauftragt)
 
 - **Unterrichtsvorlagen:** „Beispiel öffnen“ im Startbildschirm (Bubblesort, Binäre Suche, Notendurchschnitt …), gleiche Beispiele wie im Blog
