@@ -28,7 +28,6 @@ import { isPristineProject } from './utils/pristineProject';
 import { favoriteCommands, toggleFavorite } from './utils/favorites';
 import { structogramCheckMode } from './store/checkMode';
 import { applyWindowMode, startWindowMode, type StartWindowMode } from './platform/windowMode';
-import { DesktopOnlyModal } from './components/DesktopOnly';
 import { PythonWindowBridge } from './components/PythonWindowBridge';
 import { closePythonWindow, openPythonWindow } from './components/pythonWindow';
 import { pythonEditorAvailable } from './engine/pythonRun/availability';
@@ -215,13 +214,11 @@ export const App: React.FC = () => {
     );
   };
   // while the editor lives in its own window, the toolbar button brings that window to the front
-  // The website only advertises the Python features – they live in the desktop app.
-  const [desktopOnlyOpen, setDesktopOnlyOpen] = useState(false);
+  // Python runs offline in the desktop app and, after consent, in the browser (Pyodide from jsDelivr).
   const inDesktopApp = getPlatformAdapter().isDesktop;
-  const openPythonExport = () => (inDesktopApp ? setPythonExportOpen(true) : setDesktopOnlyOpen(true));
+  const openPythonExport = () => setPythonExportOpen(true);
   const togglePythonEditor = () => {
-    if (!inDesktopApp) setDesktopOnlyOpen(true);
-    else if (pythonPoppedOut) popOutPython();
+    if (inDesktopApp && pythonPoppedOut) popOutPython();
     else setPythonEditorOpen((v) => !v);
   };
   const [shareModalMode, setShareModalMode] = useState<'create' | 'open' | null>(null);
@@ -1122,12 +1119,6 @@ export const App: React.FC = () => {
       <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} onRequestLanguage={requestLanguage} />
       <LanguageRequestDialog isOpen={languageRequestOpen} onClose={() => setLanguageRequestOpen(false)} />
       <PrintModal isOpen={printOpen} onClose={() => setPrintOpen(false)} />
-      <DesktopOnlyModal
-        isOpen={desktopOnlyOpen}
-        onClose={() => setDesktopOnlyOpen(false)}
-        isDe={appLanguage === 'de'}
-        isDark={isDark}
-      />
       <PythonExportModal
         isOpen={!IS_EXAM_EDITION && pythonExportOpen && !examMode}
         onClose={() => setPythonExportOpen(false)}

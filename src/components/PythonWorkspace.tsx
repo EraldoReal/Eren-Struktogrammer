@@ -4,7 +4,7 @@ import { FolderOpen, Save, SquareTerminal } from 'lucide-react';
 import type { PythonDocState } from '../engine/pythonRun/windowSync.ts';
 import { getPlatformAdapter } from '../platform/adapter.ts';
 import { confirmAction } from '../utils/confirm.ts';
-import { DownloadHint, PythonConsole, type PythonConsoleHandle } from './PythonConsole.tsx';
+import { PythonConsole, type PythonConsoleHandle } from './PythonConsole.tsx';
 
 const PythonCodeEditor = lazy(() => import('./PythonCodeEditor.tsx'));
 
@@ -130,15 +130,7 @@ export const PythonWorkspace: React.FC<PythonWorkspaceProps> = (props) => {
         </div>
       </div>
 
-      {!isDesktop ? (
-        <div className="p-3">
-          <DownloadHint
-            isDe={isDe}
-            isDark={isDark}
-            text={isDe ? 'Den Python-Editor gibt es in der Desktop-App.' : 'The Python editor is part of the desktop app.'}
-          />
-        </div>
-      ) : (
+      {(
         <>
           <div className="flex items-center justify-between gap-3 px-2.5 py-1 border-b border-slate-200 dark:border-slate-800 text-[0.6875rem] text-slate-500 dark:text-slate-400">
             <span className="truncate">

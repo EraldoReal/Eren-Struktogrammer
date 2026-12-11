@@ -118,7 +118,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         },
         {
           q: 'Kann ich das Struktogramm als Programm laufen lassen?',
-          a: 'Ja, in der Desktop-App: Jedes Struktogramm lässt sich dort per Klick in Python umwandeln und direkt ausführen, auch mit Eingaben über input(), komplett offline. Im Browser ist Python noch nicht verfügbar.',
+          a: 'Ja. Jedes Struktogramm lässt sich per Klick in Python umwandeln und direkt ausführen, auch mit Eingaben über input(). In der Desktop-App komplett offline, im Browser nach einmaliger Zustimmung zum Laden von Python.',
         },
         {
           q: 'Kann ich eigene Operatoren ergänzen?',
@@ -144,7 +144,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         },
         {
           q: 'Can I run my structogram as a program?',
-          a: 'Yes, in the desktop app: every structogram converts to Python in one click and runs directly, including input(), fully offline. Python is not available in the browser yet.',
+          a: 'Yes. Every structogram converts to Python in one click and runs directly, including input(). Fully offline in the desktop app, in the browser after a one-time consent to load Python.',
         },
         {
           q: 'Can I add my own custom operators?',
@@ -285,7 +285,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <div className={`${CARD} flex flex-col lg:col-span-5`}>
               <CardHead
                 title={t('Wird zu Python', 'Turns into Python')}
-                text={t('Dasselbe Struktogramm, in der Desktop-App per Klick umgewandelt und direkt ausgeführt, auch mit Eingaben und ohne Internet.', 'The same diagram, converted in one click in the desktop app and run right away, with input and without internet.')}
+                text={t('Dasselbe Struktogramm, per Klick umgewandelt und direkt ausgeführt, auch mit Eingaben. Im Browser oder offline in der Desktop-App.', 'The same diagram, converted in one click and run right away, with input. In the browser or offline in the desktop app.')}
               />
               <pre className="flex-1 overflow-x-auto rounded-t-xl bg-neutral-900 p-4 font-mono text-[0.8125rem] leading-6 text-neutral-100">
                 <code>{demoPython}</code>

@@ -2,6 +2,8 @@ import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef,
 import { Apple, Monitor, Play, Square, Trash2 } from 'lucide-react';
 import { PythonRunSession, type ConsoleChunk, type RunOutcome, type RunPhase, type WorkerLike } from '../engine/pythonRun/runSession.ts';
 import { getPlatformAdapter } from '../platform/adapter.ts';
+import { PyodideConsent, usePyodideConsent } from './PyodideConsent.tsx';
+import { pyodideBaseUrl } from '../engine/pythonRun/pyodideSource.ts';
 import { DownloadNoticeModal, type DownloadPlatform } from './DownloadNoticeModal.tsx';
 
 export interface PythonConsoleProps {
@@ -133,7 +135,7 @@ const DesktopConsole = forwardRef<PythonConsoleHandle, PythonConsoleProps>(funct
         new Worker(new URL('../engine/pythonRun/pythonWorker.ts', import.meta.url), {
           type: 'module',
         }) as unknown as WorkerLike,
-      baseUrl: new URL('/pyodide/', window.location.href).href,
+      baseUrl: pyodideBaseUrl(),
       onPhase: setPhase,
       onChunks: (chunks) => setEntries((current) => append(current, chunks)),
       onOutcome: (outcome) => {
@@ -279,11 +281,13 @@ const DesktopConsole = forwardRef<PythonConsoleHandle, PythonConsoleProps>(funct
   );
 });
 
-/** Runs the generated program in the desktop app; the website only points to the download. */
+/** Runs the program: offline in the desktop app, on the website after consent to load Python from jsDelivr. */
 export const PythonConsole = forwardRef<PythonConsoleHandle, PythonConsoleProps>(function PythonConsole(props, ref) {
-  return getPlatformAdapter().isDesktop ? (
-    <DesktopConsole {...props} ref={ref} />
-  ) : (
-    <DownloadHint isDe={props.isDe} isDark={props.isDark} />
+  const consent = usePyodideConsent();
+  if (getPlatformAdapter().isDesktop || consent) return <DesktopConsole {...props} ref={ref} />;
+  return (
+    <div className={`${props.className ?? 'flex-[2] min-h-[13rem]'} flex items-center justify-center p-3`}>
+      <PyodideConsent isDe={props.isDe} isDark={props.isDark} />
+    </div>
   );
 });

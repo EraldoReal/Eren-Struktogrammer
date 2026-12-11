@@ -66,7 +66,13 @@ function sectionsDe(): Section[] {
       ],
     },
     {
-      title: '8. Best-Tools Cloud (freiwillig)',
+      title: '8. Python im Browser (jsDelivr, nur mit Einwilligung)',
+      body: [
+        'Wenn Sie auf der Website ein Python-Programm ausführen möchten, fragen wir vorher um Ihre Einwilligung. Erst danach lädt Ihr Browser den Python-Interpreter Pyodide (ca. 10 MB) vom Content-Delivery-Netzwerk jsDelivr (betrieben von Prospect One, Polen, über die Netzwerke von Cloudflare und Fastly, auch in den USA). Dabei werden Ihre IP-Adresse und technische Browserdaten an jsDelivr übermittelt. Ihr Programm, Ihre Eingaben und Ihre Struktogramme werden nicht übertragen; Python läuft vollständig auf Ihrem Gerät. Die Einwilligung wird nur lokal in Ihrem Browser gespeichert und kann jederzeit in den Einstellungen widerrufen werden. In der Desktop-App ist Python enthalten, dort findet keine Übertragung statt. Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO; Übermittlung in die USA auf Grundlage des EU-US Data Privacy Framework bzw. Ihrer Einwilligung (Art. 49 Abs. 1 lit. a DSGVO).',
+      ],
+    },
+    {
+      title: '9. Best-Tools Cloud (freiwillig)',
       body: [
         'Die Cloud ist ein kostenloses Zusatzangebot. Ohne Konto funktioniert alles wie bisher. Wenn Sie ein Konto anlegen, verarbeiten wir:',
         <ul className="list-disc space-y-1 pl-5">
@@ -85,14 +91,14 @@ function sectionsDe(): Section[] {
       ],
     },
     {
-      title: '9. Wichtig: Die Cloud ist kein garantiert sicherer Speicher',
+      title: '10. Wichtig: Die Cloud ist kein garantiert sicherer Speicher',
       body: [
         'Die Cloud wird privat und kostenlos betrieben. Wir geben uns Mühe und sichern die Daten täglich, können aber nicht garantieren, dass sie jederzeit erreichbar ist oder dass Daten nie verloren gehen (z. B. durch Hardware-Defekt, Fehler oder Einstellung des Angebots). Bewahren Sie von wichtigen Projekten immer auch eine Kopie auf Ihrem Gerät auf („Datei → Speichern“). Ein Anspruch auf Verfügbarkeit oder Wiederherstellung besteht nicht.',
         'Es gibt derzeit kein „Passwort vergessen“. Wenn Sie Ihr Passwort vergessen, können wir Ihr Konto nicht wiederherstellen, weil wir nicht prüfen können, ob es Ihnen gehört. Das Konto und seine Daten sind dann nicht mehr zugänglich. Notieren Sie Ihr Passwort sicher, z. B. in einem Passwort-Manager.',
       ],
     },
     {
-      title: '10. Ihre Rechte',
+      title: '11. Ihre Rechte',
       body: [
         <>Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen (Art. 21). Eine erteilte Einwilligung können Sie jederzeit für die Zukunft widerrufen. Schreiben Sie dazu formlos an {mail}. Konto löschen und Datenexport können Sie in der Cloud auch selbst erledigen.</>,
         'Sie können sich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der für uns zuständigen: Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg, Lautenschlagerstraße 20, 70173 Stuttgart, www.baden-wuerttemberg.datenschutz.de.',
@@ -149,7 +155,13 @@ function sectionsEn(): Section[] {
       ],
     },
     {
-      title: '8. Best-Tools Cloud (optional)',
+      title: '8. Python in the browser (jsDelivr, only with consent)',
+      body: [
+        'Before you run a Python program on the website we ask for your consent. Only then does your browser load the Pyodide interpreter (about 10 MB) from the jsDelivr CDN (operated by Prospect One, Poland, via the Cloudflare and Fastly networks, including in the USA). Your IP address and technical browser data are sent to jsDelivr. Your program, input and diagrams are not transmitted; Python runs entirely on your device. Consent is stored only in your browser and can be withdrawn in the settings at any time. The desktop app ships Python, so nothing is transmitted there. Legal basis: Art. 6(1)(a) GDPR.',
+      ],
+    },
+    {
+      title: '9. Best-Tools Cloud (optional)',
       body: [
         'The cloud is a free add-on. With an account we process your username and display name, optionally an e-mail address, your password only as an Argon2 hash, your files and folders with up to 15 older versions each, share links you create and reports about them, the time you accepted this policy at registration, and login sessions (random token with a device label, valid 30 days, stored in your browser\'s localStorage). Your IP address is kept in memory for about one hour (at most 65 minutes) to limit login attempts and is not stored in the database.',
         'Purpose: providing the cloud. Legal basis: Art. 6(1)(b) GDPR; rate limiting Art. 6(1)(f). No sharing with third parties, no ads, no analysis of your content; no processors besides Cloudflare.',
@@ -157,14 +169,14 @@ function sectionsEn(): Section[] {
       ],
     },
     {
-      title: '9. Important: the cloud is not guaranteed storage',
+      title: '10. Important: the cloud is not guaranteed storage',
       body: [
         'The cloud is run privately and free of charge. We back it up daily but cannot guarantee availability or that data is never lost. Always keep a copy of important projects on your device. There is no claim to availability or recovery.',
         'There is currently no password reset. If you forget your password we cannot restore your account, because we cannot verify that it is yours. Store your password safely, e.g. in a password manager.',
       ],
     },
     {
-      title: '10. Your rights',
+      title: '11. Your rights',
       body: [
         <>You have the right of access, rectification, erasure, restriction, data portability and objection (Art. 15–21 GDPR) and may withdraw consent at any time. Contact {mail}. You may also lodge a complaint with a supervisory authority, e.g. the State Commissioner for Data Protection Baden-Württemberg, Lautenschlagerstraße 20, 70173 Stuttgart. There is no automated decision-making or profiling.</>,
       ],

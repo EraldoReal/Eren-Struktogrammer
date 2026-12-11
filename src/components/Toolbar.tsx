@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import { pythonFeatureState } from '../engine/pythonRun/availability';
 import { collectProjectHints } from '../engine/structogramCheck';
-import { DesktopOnlyBubble } from './DesktopOnly';
 import { FavoritesBar } from './FavoritesBar';
 import type { Command } from '../utils/commands';
 import { formatShortcut } from './MenuBar';
@@ -24,7 +23,6 @@ import { structogramCheckMode } from '../store/checkMode';
 import { useEditorStore } from '../store/editorStore';
 import { getTranslations } from '../store/i18n';
 import type { DiagramNode, InsertionTarget, NodeType } from '../model/types';
-import { getPlatformAdapter } from '../platform/adapter';
 import { exportActivePng, exportActiveSvg, screenshotProject } from '../utils/diagramActions';
 
 export interface ToolbarProps {
@@ -234,7 +232,6 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   const examMode = appSettings.examMode ?? false;
   const pythonState = pythonFeatureState(examMode);
   // the website shows the Python button greyed out; clicking it offers the desktop app
-  const webOnly = !getPlatformAdapter().isDesktop;
   const isDark =
     appSettings.theme === 'dark' ||
     (appSettings.theme === 'system' &&
@@ -392,23 +389,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           </button>
         )}
 
-        {webOnly && pythonEntries.length > 0 ? (
-          <span className="group relative inline-flex">
-            <button
-              type="button"
-              onClick={onOpenPython ?? onTogglePythonEditor}
-              disabled={pythonState === 'locked'}
-              aria-disabled="true"
-              data-tool="python"
-              className={`${TOOL} ${IDLE} opacity-40`}
-            >
-              <Code2 className="w-4 h-4" />
-              <span className="hidden @min-[66.25rem]:inline">Python</span>
-            </button>
-            <DesktopOnlyBubble isDe={isDe} />
-          </span>
-        ) : (
-          pythonEntries.length > 0 && (
+        {pythonEntries.length > 0 && (
             <ToolbarMenu
               entries={pythonEntries}
               trigger={(open, toggle) => (
@@ -419,7 +400,6 @@ export const Toolbar: React.FC<ToolbarProps> = ({
                 </button>
               )}
             />
-          )
         )}
 
         <ToolbarMenu

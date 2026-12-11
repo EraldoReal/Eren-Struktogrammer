@@ -76,7 +76,7 @@ export const ExamSection: React.FC<{ t: T; onDownload: (p: 'mac-exam' | 'windows
               <ul className="space-y-1.5 text-neutral-700">
                 <Row ok>{t('Alle sieben DIN-Elemente', 'All seven DIN elements')}</Row>
                 <Row ok>{t('Speichern, Drucken, Export', 'Saving, printing, export')}</Row>
-                <Row ok>{t('Freier Python-Editor ohne Hilfen (Desktop-App)', 'Plain Python editor without help (desktop app)')}</Row>
+                <Row ok>{t('Freier Python-Editor ohne Hilfen', 'Plain Python editor without help')}</Row>
               </ul>
             </div>
           </div>
@@ -225,9 +225,8 @@ const groups = (t: T, isDe: boolean) => [
     title: 'Python',
     items: [
       t('Struktogramm per Klick in Python umwandeln', 'Convert a structogram to Python in one click'),
-      t('Direkt ausführen, auch mit Eingaben, offline', 'Run it right away, with input, offline'),
+      t('Direkt ausführen, auch mit Eingaben, im Browser oder offline in der App', 'Run it right away, with input, in the browser or offline in the app'),
       t('Freier Python-Editor neben dem Struktogramm', 'Plain Python editor next to the diagram'),
-      t('Alles davon in der Desktop-App', 'All of this in the desktop app'),
     ],
   },
   {
@@ -338,7 +337,7 @@ export const StepsSection: React.FC<{ t: T }> = ({ t }) => {
     },
     {
       title: t('Abgeben oder ausführen', 'Hand in or run'),
-      text: t('Als Bild, PDF oder Datei speichern, per Link teilen oder in der Desktop-App als Python laufen lassen.', 'Save as image, PDF or file, share as a link, or run it as Python in the desktop app.'),
+      text: t('Als Bild, PDF oder Datei speichern, per Link teilen oder als Python laufen lassen.', 'Save as image, PDF or file, share as a link, or run it as Python.'),
     },
   ];
   return (

@@ -7,6 +7,8 @@ import { useEditorStore } from '../store/editorStore';
 import { CheckModeControl } from './HintViews';
 import { getTranslations } from '../store/i18n';
 import { IS_EXAM_EDITION } from '../config/edition';
+import { setPyodideConsent } from '../engine/pythonRun/pyodideSource';
+import { usePyodideConsent } from './PyodideConsent';
 import { getPlatformAdapter } from '../platform/adapter';
 import { startWindowMode } from '../platform/windowMode';
 
@@ -28,6 +30,7 @@ const FONT_FAMILIES = [
 ];
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, onRequestLanguage }) => {
+  const pyodideConsent = usePyodideConsent();
   const appSettings = useEditorStore((s) => s.appSettings);
   const activeProject = useEditorStore((s) => s.getActiveProject());
   const updateAppSettings = useEditorStore((s) => s.updateAppSettings);
@@ -419,6 +422,28 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
                         {draftApp.language === 'de'
                           ? 'Gilt für Projekte, die schon in der Cloud liegen. Gespeichert wird 10 Sekunden nach der letzten Änderung, höchstens alle 2 Minuten.'
                           : 'For projects already in the cloud. Saves 10 seconds after the last change, at most every 2 minutes.'}
+                      </p>
+                    </div>
+                  )}
+
+                  {!getPlatformAdapter().isDesktop && !IS_EXAM_EDITION && (
+                    <div>
+                      <label className="flex items-center gap-2.5 select-none cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={pyodideConsent}
+                          onChange={(e) => setPyodideConsent(e.target.checked)}
+                          className="w-4 h-4 rounded accent-blue-600"
+                          data-testid="pyodide-consent-setting"
+                        />
+                        <span className="text-sm">
+                          {draftApp.language === 'de' ? 'Python im Browser von jsDelivr laden' : 'Load Python in the browser from jsDelivr'}
+                        </span>
+                      </label>
+                      <p className="mt-1 pl-6 text-xs text-slate-500 dark:text-slate-400">
+                        {draftApp.language === 'de'
+                          ? 'Nötig zum Ausführen und für den Schreibtischtest auf der Website. Dabei sieht jsDelivr deine IP-Adresse. Abschalten widerruft die Einwilligung sofort.'
+                          : 'Needed to run code and for the desk check on the website. jsDelivr sees your IP address. Turning it off withdraws consent immediately.'}
                       </p>
                     </div>
                   )}

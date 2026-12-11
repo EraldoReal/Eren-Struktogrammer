@@ -13,7 +13,6 @@ import { getPlatformAdapter } from '../platform/adapter';
 import { IS_EXAM_EDITION } from '../config/edition';
 import { pythonFeatureState } from '../engine/pythonRun/availability';
 import { DinNodeIcon, NODE_TOOL_ORDER } from './Toolbar';
-import { desktopOnlyText } from './DesktopOnly';
 
 import type { HelpTab } from './HelpModal';
 
@@ -545,8 +544,6 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                             : t.menu.exportPython
                         }
                         disabled={!activeDiagram || pythonState === 'locked'}
-                        muted={!isDesktop}
-                        title={isDesktop ? undefined : desktopOnlyText(isDe)}
                         onClick={() => closeAndRun(onOpenPythonExport)}
                       />
                     )}
@@ -752,8 +749,6 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                       <MenuItem
                         label={isDe ? 'Python-Editor' : 'Python editor'}
                         checked={pythonEditorOpen}
-                        muted={!isDesktop}
-                        title={isDesktop ? undefined : desktopOnlyText(isDe)}
                         onClick={() => closeAndRun(onTogglePythonEditor)}
                       />
                     )}
