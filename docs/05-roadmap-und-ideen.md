@@ -22,7 +22,6 @@ Vor dem Release: Desktop-Apps (Mac, Windows, Linux) gegen die echte Cloud testen
 
 ## Version 4.1 (beauftragt)
 
-- Englische Datenschutzseite (`/en/privacy` o. ä.) mit hreflang und Sitemap; der englische Text liegt schon in `PrivacyPolicy.tsx`.
 - Schreibtischtest: Bei vielen Variablen läuft die Tabelle aus dem Bild – waagrecht scrollbar bzw. passend machen.
 - Schreibtischtest-Bereich größer ziehbar wie der Python-Editor, optional in eigenem Fenster öffnen.
 
