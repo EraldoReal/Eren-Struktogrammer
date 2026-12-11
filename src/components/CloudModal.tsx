@@ -215,7 +215,7 @@ const SignIn: React.FC<{ t: T }> = ({ t }) => {
             <input type="checkbox" required checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="mt-0.5 h-4 w-4 accent-blue-600" data-testid="cloud-accept-privacy" />
             <span>
               {t('Ich habe die ', 'I have read and accept the ')}
-              <a href="/datenschutz" target="_blank" rel="noopener" className="text-blue-700 dark:text-blue-400 underline">
+              <a href={useEditorStore.getState().appSettings.language === 'de' ? '/datenschutz' : '/en/privacy'} target="_blank" rel="noopener" className="text-blue-700 dark:text-blue-400 underline">
                 {t('Datenschutzerklärung', 'privacy policy')}
               </a>
               {t(
@@ -239,7 +239,7 @@ const SignIn: React.FC<{ t: T }> = ({ t }) => {
           'Die Cloud läuft auf einem Server in Deutschland und ist kein garantiert sicherer Speicher – behalte von wichtigen Projekten eine Kopie auf deinem Gerät. Du kannst dein Konto jederzeit löschen. ',
           'The cloud runs on a server in Germany and is not guaranteed storage – keep a copy of important projects on your device. You can delete your account at any time. ',
         )}
-        <a href="/datenschutz" target="_blank" rel="noopener" className="text-blue-700 dark:text-blue-400 hover:underline">
+        <a href={useEditorStore.getState().appSettings.language === 'de' ? '/datenschutz' : '/en/privacy'} target="_blank" rel="noopener" className="text-blue-700 dark:text-blue-400 hover:underline">
           {t('Datenschutzerklärung', 'Privacy policy')}
         </a>
       </p>

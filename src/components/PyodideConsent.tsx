@@ -41,7 +41,7 @@ export const PyodideConsent: React.FC<{ isDe: boolean; isDark: boolean; onAccept
     </p>
     <p className="mt-1.5">
       {isDe ? 'Du kannst die Zustimmung jederzeit in den Einstellungen widerrufen. ' : 'You can withdraw consent at any time in the settings. '}
-      <a href="/datenschutz" target="_blank" rel="noreferrer" className="text-blue-600 underline dark:text-blue-400">
+      <a href={isDe ? '/datenschutz' : '/en/privacy'} target="_blank" rel="noreferrer" className="text-blue-600 underline dark:text-blue-400">
         {isDe ? 'Datenschutzerklärung' : 'Privacy policy'}
       </a>
       <span className="sr-only"> ({PYODIDE_CDN_URL})</span>

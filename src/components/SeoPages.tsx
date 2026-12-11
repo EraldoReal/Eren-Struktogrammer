@@ -18,7 +18,8 @@ export type SeoPageRoute =
   | '/hus-struktogrammer-alternative'
   | '/faq'
   | '/download'
-  | '/datenschutz';
+  | '/datenschutz'
+  | '/en/privacy';
 
 export interface SeoPageProps {
   route: SeoPageRoute;
@@ -77,6 +78,11 @@ export const PAGE_META: Record<SeoPageRoute, { title: string; description: strin
     description:
       'Impressum und Datenschutzerklärung für Eren Struktogrammer, die Desktop-Apps und die freiwillige Best-Tools Cloud.',
   },
+  '/en/privacy': {
+    title: 'Legal Notice & Privacy Policy | Eren Struktogrammer',
+    description:
+      'Legal notice and privacy policy for Eren Struktogrammer, the desktop apps, Python in the browser and the optional Best-Tools Cloud.',
+  },
   '/faq': {
     title: 'FAQ: Struktogramme online erstellen | Eren Struktogrammer',
     description:
@@ -129,14 +135,14 @@ export const SeoSubPage: React.FC<SeoPageProps> = ({
           className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 hover:text-neutral-900 cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          Zurück zur Startseite
+          {route === '/en/privacy' ? 'Back to home' : 'Zurück zur Startseite'}
         </button>
 
-        {route === '/datenschutz' && (
+        {(route === '/datenschutz' || route === '/en/privacy') && (
           <article className="bg-white border border-neutral-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-6 text-sm leading-relaxed text-neutral-700 max-w-3xl">
             <div className="space-y-2">
-              <h1 className="text-2xl sm:text-3xl font-semibold text-neutral-900">Impressum</h1>
-              <p className="text-xs text-neutral-500">Angaben gemäß § 5 DDG</p>
+              <h1 className="text-2xl sm:text-3xl font-semibold text-neutral-900">{route === '/en/privacy' ? 'Legal notice' : 'Impressum'}</h1>
+              <p className="text-xs text-neutral-500">{route === '/en/privacy' ? 'Information according to § 5 DDG (German Digital Services Act)' : 'Angaben gemäß § 5 DDG'}</p>
               <p>
                 Eren Kazokoglu
                 <br />
@@ -144,13 +150,13 @@ export const SeoSubPage: React.FC<SeoPageProps> = ({
                 <br />
                 73230 Kirchheim unter Teck
                 <br />
-                E-Mail: <a href="mailto:info@best-tools.app" className="text-blue-600 hover:underline">info@best-tools.app</a>
+                {route === '/en/privacy' ? 'Email' : 'E-Mail'}: <a href="mailto:info@best-tools.app" className="text-blue-600 hover:underline">info@best-tools.app</a>
               </p>
-              <p className="text-xs">Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Eren Kazokoglu, Anschrift wie oben.</p>
+              <p className="text-xs">{route === '/en/privacy' ? 'Responsible for the content according to § 18(2) MStV: Eren Kazokoglu, address as above.' : 'Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Eren Kazokoglu, Anschrift wie oben.'}</p>
             </div>
             <div className="space-y-3">
-              <h2 className="text-xl font-semibold text-neutral-900">Datenschutzerklärung</h2>
-              <PrivacyPolicy lang="de" headingClassName="font-semibold text-base text-neutral-900" />
+              <h2 className="text-xl font-semibold text-xl font-semibold text-neutral-900">{route === '/en/privacy' ? 'Privacy policy' : 'Datenschutzerklärung'}</h2>
+              <PrivacyPolicy lang={route === '/en/privacy' ? 'en' : 'de'} headingClassName="font-semibold text-base text-neutral-900" />
             </div>
           </article>
         )}
@@ -404,11 +410,11 @@ export const SeoSubPage: React.FC<SeoPageProps> = ({
               href="/blog"
               onClick={(e) => {
                 e.preventDefault();
-                onNavigate('/blog');
+                onNavigate(route === '/en/privacy' ? '/en/blog' : '/blog');
               }}
               className="hover:text-neutral-900 hover:underline underline-offset-4 font-medium"
             >
-              Blog &amp; Ratgeber
+              {route === '/en/privacy' ? 'Blog & guides' : 'Blog & Ratgeber'}
             </a>
             <a
               href={GITHUB_REPO_URL}
@@ -416,14 +422,14 @@ export const SeoSubPage: React.FC<SeoPageProps> = ({
               rel="noopener noreferrer"
               className="hover:text-neutral-900 hover:underline underline-offset-4"
             >
-              Quellcode (GitHub)
+              {route === '/en/privacy' ? 'Source code (GitHub)' : 'Quellcode (GitHub)'}
             </a>
             <button
               type="button"
               onClick={onOpenImprint}
               className="hover:text-neutral-900 hover:underline underline-offset-4 cursor-pointer"
             >
-              Impressum &amp; Datenschutz
+              {route === '/en/privacy' ? 'Imprint & Privacy' : 'Impressum & Datenschutz'}
             </button>
             {onOpenStats && (
               <button

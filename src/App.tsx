@@ -832,6 +832,7 @@ export const App: React.FC = () => {
     '/faq',
     '/download',
     '/datenschutz',
+    '/en/privacy',
   ];
 
   const isBlogRoute =

@@ -72,7 +72,9 @@ export function renderPage(path: string): PrerenderedPage | null {
         onOpenStats={noop}
       />,
     );
-    return { path, lang, ...SEO_META[route], alternates: {}, bodyHtml: html };
+    const privacy = { de: `${SITE_ORIGIN}/datenschutz`, en: `${SITE_ORIGIN}/en/privacy`, 'x-default': `${SITE_ORIGIN}/datenschutz` };
+    const alternates = route === '/datenschutz' || route === '/en/privacy' ? privacy : {};
+    return { path, lang, ...SEO_META[route], alternates, bodyHtml: html };
   }
 
   const blogMatch = /^(?:\/en)?\/blog(?:\/([^/]+))?$/.exec(path);
@@ -176,7 +178,8 @@ export function sitemapEntries(): SitemapEntry[] {
     { path: '/hus-struktogrammer-alternative', priority: 0.9, changefreq: 'monthly' },
     { path: '/download', priority: 0.9, changefreq: 'weekly' },
     { path: '/faq', priority: 0.8, changefreq: 'monthly' },
-    { path: '/datenschutz', priority: 0.2, changefreq: 'yearly' },
+    { path: '/datenschutz', priority: 0.2, changefreq: 'yearly', alternates: { de: `${SITE_ORIGIN}/datenschutz`, en: `${SITE_ORIGIN}/en/privacy` } },
+    { path: '/en/privacy', priority: 0.2, changefreq: 'yearly', alternates: { de: `${SITE_ORIGIN}/datenschutz`, en: `${SITE_ORIGIN}/en/privacy` } },
     { path: '/blog', lastmod: newest, priority: 0.9, changefreq: 'weekly', alternates: blog },
     { path: '/en/blog', lastmod: newest, priority: 0.7, changefreq: 'weekly', alternates: blog },
   ];
