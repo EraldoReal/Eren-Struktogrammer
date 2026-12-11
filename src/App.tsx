@@ -993,7 +993,9 @@ export const App: React.FC = () => {
             pythonEditorOpen={pythonEditorOpen || pythonPoppedOut}
             onTogglePythonEditor={pythonEditorAvailable() ? togglePythonEditor : undefined}
             checkOpen={checkOpen && !examMode}
-            onToggleCheck={checkAvailable ? () => { setCheckTab('hints'); setCheckOpen((v) => !v); } : undefined}
+            onToggleCheck={checkAvailable ? () => { setCheckOpen((v) => !(v && checkTab === 'hints')); setCheckTab('hints'); } : undefined}
+            checkTab={checkTab}
+            onOpenDeskCheck={deskCheckAvailable ? () => { if (checkOpen && checkTab === 'desk') setCheckOpen(false); else openDeskCheck(); } : undefined}
             onCreateShareLink={IS_EXAM_EDITION ? undefined : () => setShareModalMode('create')}
             favorites={pinned.length ? favoriteCommands(pinned, buildCommands()) : []}
             pinnedCount={pinned.length}

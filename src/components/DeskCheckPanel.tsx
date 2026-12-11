@@ -108,15 +108,26 @@ export const DeskCheckPanel: React.FC<{ isDe: boolean; isDark: boolean }> = ({ i
     tableRef.current?.querySelector('[data-current="true"]')?.scrollIntoView({ block: 'nearest' });
   }, [current]);
 
-  const onKey = (e: React.KeyboardEvent) => {
-    if ((e.target as HTMLElement).tagName === 'INPUT') return;
+  // Arrow keys step through the trace wherever the focus is, as long as nobody is typing.
+  const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  keyRef.current = (e: KeyboardEvent) => {
+    if (!rows.length || e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target as HTMLElement | null;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.closest('[role=dialog]'))) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') go(current + 1);
     else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') go(current - 1);
     else if (e.key === 'Home') go(0);
     else if (e.key === 'End') go(rows.length - 1);
+    else if (e.key === ' ' && t?.tagName !== 'BUTTON') setPlaying((p) => !p);
     else return;
     e.preventDefault();
+    e.stopPropagation();
   };
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => keyRef.current(e);
+    window.addEventListener('keydown', h, true);
+    return () => window.removeEventListener('keydown', h, true);
+  }, []);
 
   const exportCsv = async () => {
     if (!table) return;
@@ -143,7 +154,7 @@ export const DeskCheckPanel: React.FC<{ isDe: boolean; isDark: boolean }> = ({ i
   const ending = outcome && outcome.kind !== 'success' ? describeOutcome(outcome, isDe).text : null;
 
   return (
-    <div className="flex flex-1 min-h-0 flex-col text-xs" onKeyDown={onKey} tabIndex={-1} data-testid="desk-check">
+    <div className="flex flex-1 min-h-0 flex-col text-xs" data-testid="desk-check">
       <div className="space-y-2 border-b border-slate-200 dark:border-slate-800 px-2.5 py-2">
         <p className="leading-snug text-slate-500 dark:text-slate-400">
           {isDe
@@ -250,6 +261,9 @@ export const DeskCheckPanel: React.FC<{ isDe: boolean; isDark: boolean }> = ({ i
             <div className="border-b border-slate-200 dark:border-slate-800 bg-blue-50/70 dark:bg-blue-950/30 px-2.5 py-1.5 leading-snug" aria-live="polite">
               <span className="font-mono break-words" data-testid="desk-check-current">{row.label}</span>
               {row.scope && <span className="ml-1.5 text-slate-500">· {row.scope}()</span>}
+              <div className="mt-0.5 text-[0.625rem] text-slate-500 dark:text-slate-400" data-testid="desk-check-keys">
+                {isDe ? '← → Schritt · Pos1/Ende · Leertaste abspielen' : '← → step · Home/End · Space play'}
+              </div>
             </div>
           )}
 

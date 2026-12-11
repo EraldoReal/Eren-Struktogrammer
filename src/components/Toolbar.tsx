@@ -36,6 +36,10 @@ export interface ToolbarProps {
   checkOpen?: boolean;
   /** "Struktogramm prüfen" (greyed out in Exam Mode). */
   onToggleCheck?: () => void;
+  /** which part of "Prüfen" is open */
+  checkTab?: 'hints' | 'desk';
+  /** opens the desk check (absent when it is not available) */
+  onOpenDeskCheck?: () => void;
   onCreateShareLink?: () => void;
   /** Pinned commands that are available right now. */
   favorites?: Command[];
@@ -207,6 +211,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onToggleOperators,
   checkOpen = false,
   onToggleCheck,
+  checkTab = 'hints',
+  onOpenDeskCheck,
   onCreateShareLink,
   favorites = [],
   pinnedCount = 0,
@@ -277,6 +283,30 @@ export const Toolbar: React.FC<ToolbarProps> = ({
     },
     { id: 'print', label: isDe ? 'Drucken' : 'Print', hint: formatShortcut('Ctrl+P'), run: onOpenPrint },
     ...(onCreateShareLink ? [{ id: 'share', label: isDe ? 'Link zum Teilen' : 'Share link', run: onCreateShareLink }] : []),
+  ];
+
+  const lockedTitle = isDe ? 'Im Prüfungsmodus gesperrt' : 'Locked in Exam Mode';
+  const checkEntries: ToolbarMenuEntry[] = [
+    ...(onToggleCheck
+      ? [{
+          id: 'hints',
+          label: hintCount > 0 ? `${isDe ? 'Hinweise' : 'Hints'} (${hintCount})` : isDe ? 'Hinweise' : 'Hints',
+          checked: checkOpen && checkTab === 'hints',
+          disabled: examMode,
+          title: examMode ? lockedTitle : undefined,
+          run: onToggleCheck,
+        }]
+      : []),
+    ...(onOpenDeskCheck || (examMode && onToggleCheck)
+      ? [{
+          id: 'desk',
+          label: isDe ? 'Schreibtischtest' : 'Desk check',
+          checked: checkOpen && checkTab === 'desk',
+          disabled: examMode || !onOpenDeskCheck,
+          title: examMode ? lockedTitle : undefined,
+          run: () => onOpenDeskCheck?.(),
+        }]
+      : []),
   ];
 
   const pythonEntries: ToolbarMenuEntry[] = [
@@ -355,24 +385,30 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           <div className="flex-1" />
         )}
 
-        {onToggleCheck && (
-          <button
-            type="button"
-            onClick={onToggleCheck}
-            disabled={examMode}
-            aria-pressed={checkOpen}
-            data-tool="check"
-            title={examMode ? (isDe ? 'Im Prüfungsmodus gesperrt' : 'Locked in Exam Mode') : isDe ? 'Alle Hinweise zum Struktogramm anzeigen' : 'Show all hints for the structogram'}
-            className={`${TOOL} ${checkOpen ? ACTIVE : IDLE}`}
-          >
-            <ListChecks className="w-4 h-4" />
-            <span className="hidden @min-[66.25rem]:inline">{isDe ? 'Prüfen' : 'Check'}</span>
-            {hintCount > 0 && (
-              <span data-hint-count className="min-w-[1.125rem] rounded-full bg-amber-400 px-1 text-center text-[0.6875rem] font-bold leading-[1.125rem] text-amber-950 tabular-nums">
-                {hintCount}
-              </span>
+        {checkEntries.length > 0 && (
+          <ToolbarMenu
+            entries={checkEntries}
+            trigger={(open, toggle) => (
+              <button
+                type="button"
+                onClick={toggle}
+                aria-haspopup="menu"
+                aria-expanded={open}
+                data-tool="check"
+                title={examMode ? lockedTitle : isDe ? 'Hinweise und Schreibtischtest' : 'Hints and desk check'}
+                className={`${TOOL} ${open || checkOpen ? ACTIVE : IDLE}`}
+              >
+                <ListChecks className="w-4 h-4" />
+                <span className="hidden @min-[66.25rem]:inline">{isDe ? 'Prüfen' : 'Check'}</span>
+                {hintCount > 0 && (
+                  <span data-hint-count className="min-w-[1.125rem] rounded-full bg-amber-400 px-1 text-center text-[0.6875rem] font-bold leading-[1.125rem] text-amber-950 tabular-nums">
+                    {hintCount}
+                  </span>
+                )}
+                <ChevronDown className="w-3.5 h-3.5 opacity-60" />
+              </button>
             )}
-          </button>
+          />
         )}
 
         {onToggleOperators && (
