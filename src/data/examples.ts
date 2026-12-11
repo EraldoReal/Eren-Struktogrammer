@@ -1,6 +1,6 @@
 /** Built-in example diagrams: landing page, screenshots, blog and `/app?example=<id>`. */
 import type { StruktogrammDocument } from '../model/types';
-import { getArticle } from './wiki';
+import { articleDiagrams, getArticle } from './wiki';
 
 export const DEMO_DIAGRAM_DE: StruktogrammDocument = {
   id: 'demo-struktogramm-de',
@@ -163,8 +163,9 @@ const EXAMPLES: Record<string, StruktogrammDocument> = {
 /** `notenschnitt`, `bubblesort`, … or `blog:<slug>` for the example of a blog post. */
 export function findExample(id: string): StruktogrammDocument | undefined {
   if (id.startsWith('blog:')) {
-    const a = getArticle(id.slice(5));
-    return a?.example ? a.diagrams[a.example] : undefined;
+    const [slug, lang] = id.slice(5).split(':');
+    const a = getArticle(slug);
+    return a?.example ? articleDiagrams(a, lang === 'en' ? 'en' : 'de')[a.example] : undefined;
   }
   return EXAMPLES[id];
 }

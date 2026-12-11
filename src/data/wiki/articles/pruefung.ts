@@ -388,13 +388,13 @@ A **trace table** (desk check, dry run) means running an algorithm by hand. Afte
 
 ## Example: digit sum
 
-\`zahl mod 10\` gives the last digit, \`zahl div 10\` removes it.
+\`number MOD 10\` gives the last digit, \`number DIV 10\` removes it.
 
 [[diagram:quersumme]]
 
-For \`zahl = 472\`:
+For \`number = 472\`:
 
-| Step | zahl | summe | zahl > 0? |
+| Step | number | total | number > 0? |
 | --- | --- | --- | --- |
 | start | 472 | 0 | yes |
 | pass 1 | 47 | 2 | yes |
@@ -407,7 +407,7 @@ Result: **13**.
 
 Open **Check → Desk check** and press Start. The program runs once (asking for input when needed), then you step through it: the current box is highlighted, the table shows every variable after each element with changed values in bold, branches show which way was taken, loops show the pass number. The table can be saved as CSV. Endless loops stop after 10,000 steps.
 
-[[shot:desk-check-de.webp|The automatic desk check with trace table]]
+[[shot:desk-check-en.webp|The automatic desk check with trace table]]
 `,
       faq: [
         { q: 'What is a trace table?', a: 'A table with one column per variable that records their values after every step of an algorithm.' },

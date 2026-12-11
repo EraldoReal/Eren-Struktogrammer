@@ -295,7 +295,7 @@ Think of "guess my number between 1 and 100". The best strategy is always to gue
 
 ## The structogram
 
-Two variables, \`links\` (left) and \`rechts\` (right), bound the range where the value may still be. Each pass computes the middle and compares.
+Two variables, \`left\` and \`right\`, bound the range where the value may still be. Each pass computes the middle and compares.
 
 [[diagram:binaer]]
 

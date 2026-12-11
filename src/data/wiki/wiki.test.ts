@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { convertDiagramToPythonDetailed } from '../../engine/pythonExport';
 import { parseWiki, wikiWordCount } from '../../components/wiki/WikiMarkdown';
-import { BLOG_REDIRECTS, WIKI_ARTICLES, blogRedirectTarget, getArticle } from './index';
+import { BLOG_REDIRECTS, WIKI_ARTICLES, articleDiagrams, blogRedirectTarget, getArticle } from './index';
+import type { DiagramNode } from '../../model/types';
+
+const nodeTexts = (nodes: DiagramNode[]): string[] => [JSON.stringify(nodes)];
+const GERMAN = /Deklaration|Initialisierung|Zuweisung|Einlesen|Ausgabe|Rückgabe|Aufruf|Zähle|Wiederhole|Schrittweite|Ganzzahl|Dezimalzahl|Zeichenkette|Anzahl der|[äöüß]/;
 
 const texts = WIKI_ARTICLES.flatMap((a) => [
   { a, lang: 'de' as const, t: a.de },
@@ -44,6 +48,22 @@ describe('wiki articles', () => {
       }
       if (a.example) expect(a.diagrams[a.example], a.slug).toBeDefined();
       for (const r of a.related) expect(getArticle(r), `${a.slug} → ${r}`).toBeDefined();
+    }
+  });
+
+  it('show English structograms on English pages, and they convert to Python', () => {
+    for (const a of WIKI_ARTICLES.filter((x) => x.en)) {
+      const used = [...a.en!.body.matchAll(/\[\[(?:diagram|python):([^\]]+)\]\]/g)].map((m) => m[1]);
+      const docs = articleDiagrams(a, 'en');
+      for (const key of [...used, ...(a.example ? [a.example] : [])]) {
+        const doc = docs[key];
+        expect(doc, `${a.slug}/${key}`).toBeDefined();
+        const words = [doc.name, doc.parameterList ?? '', ...nodeTexts(doc.nodes)].filter((t) => GERMAN.test(t));
+        expect(words, `${a.slug}/${key} is still German`).toEqual([]);
+        const { warnings } = convertDiagramToPythonDetailed(doc, { lang: 'en' });
+        expect(warnings.map((w) => w.text), `${a.slug}/${key}`).toEqual([]);
+      }
+      for (const key of Object.keys(a.diagramsEn ?? {})) expect(a.diagrams[key], `${a.slug}/${key} has no German original`).toBeDefined();
     }
   });
 

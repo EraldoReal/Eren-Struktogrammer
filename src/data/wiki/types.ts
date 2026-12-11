@@ -37,6 +37,8 @@ export interface WikiArticle {
   en?: WikiText;
   /** structograms used by the embeds, keyed by name */
   diagrams: Record<string, StruktogrammDocument>;
+  /** English versions of some diagrams (same keys), used on English pages */
+  diagramsEn?: Record<string, StruktogrammDocument>;
   /** diagram opened by "Im Editor öffnen" */
   example?: string;
   /** slugs of related articles */

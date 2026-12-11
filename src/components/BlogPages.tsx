@@ -5,6 +5,7 @@ import { WikiDiagram, WikiMarkdown, headingId, parseWiki, wikiWordCount } from '
 import {
   WIKI_ARTICLES,
   WIKI_CATEGORIES,
+  articleDiagrams,
   blogRedirectTarget,
   categoryLabel,
   getArticle,
@@ -96,17 +97,29 @@ export const BlogPage: React.FC<BlogPageProps> = ({ slug, onNavigate, onLaunchEd
   };
 
   const openExample = (a: WikiArticle) => {
-    if (typeof window !== 'undefined') window.location.href = `/app?example=blog:${a.slug}`;
+    if (typeof window !== 'undefined') window.location.href = `/app?example=blog:${a.slug}${lang === 'en' && a.en ? ':en' : ''}`;
   };
+  const diagrams = article ? articleDiagrams(article, lang) : {};
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return WIKI_ARTICLES.filter((a) => category === 'all' || a.category === category).filter((a) => {
+    return WIKI_ARTICLES.filter((a) => (isDe || a.en) && (category === 'all' || a.category === category)).filter((a) => {
       if (!q) return true;
       const t = articleText(a, lang);
       return [t.title, t.excerpt, ...t.keywords].join(' ').toLowerCase().includes(q);
     });
-  }, [category, query, lang]);
+  }, [category, query, lang, isDe]);
+  const germanOnly = isDe ? [] : WIKI_ARTICLES.filter((a) => !a.en);
+  const categories = WIKI_CATEGORIES.filter((c) => isDe || WIKI_ARTICLES.some((a) => a.en && a.category === c.id));
+  const related = article
+    ? (() => {
+        const own = article.related.map(getArticle).filter((a): a is WikiArticle => !!a && (isDe || !!a.en));
+        if (isDe || own.length >= 3) return own.slice(0, 3);
+        const more = WIKI_ARTICLES.filter((a) => a.en && a.slug !== article.slug && !own.includes(a))
+          .sort((x, y) => Number(y.category === article.category) - Number(x.category === article.category));
+        return [...own, ...more].slice(0, 3);
+      })()
+    : [];
 
   const toc = useMemo(
     () => (text ? parseWiki(text.body).flatMap((b) => (b.kind === 'h2' ? [{ text: b.text }] : [])) : []),
@@ -137,7 +150,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ slug, onNavigate, onLaunchEd
             <section className="space-y-3">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700">
                 <BookOpen className="h-3.5 w-3.5" />
-                {isDe ? `${WIKI_ARTICLES.length} Artikel` : `${WIKI_ARTICLES.filter((a) => a.en).length} articles in English, ${WIKI_ARTICLES.length} in German`}
+                {isDe ? `${WIKI_ARTICLES.length} Artikel` : `${WIKI_ARTICLES.filter((a) => a.en).length} articles`}
               </div>
               <h1 className="text-2xl font-semibold tracking-tight sm:text-4xl">
                 {isDe ? 'Struktogramme verstehen' : 'Understanding structograms'}
@@ -145,7 +158,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ slug, onNavigate, onLaunchEd
               <p className="max-w-3xl text-sm leading-relaxed text-neutral-600 sm:text-base">
                 {isDe
                   ? 'Alle Elemente nach DIN 66261, Algorithmen mit Struktogramm und Python-Code, Abitur und Klassenarbeit, Schreibtischtest und Umstieg von anderen Editoren. Jedes Beispiel lässt sich mit einem Klick im Editor öffnen.'
-                  : 'Elements, algorithms with diagram and Python, trace tables and exam-board pseudocode. Every example opens in the editor with one click. Articles without an English version are shown in German.'}
+                  : 'Elements, algorithms with diagram and Python, trace tables and exam-board pseudocode. Every example opens in the editor with one click.'}
               </p>
             </section>
 
@@ -162,7 +175,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ slug, onNavigate, onLaunchEd
                 />
               </label>
               <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
-                {[{ id: 'all' as const, de: 'Alle', en: 'All' }, ...WIKI_CATEGORIES].map((c) => (
+                {[{ id: 'all' as const, de: 'Alle', en: 'All' }, ...categories].map((c) => (
                   <button
                     key={c.id}
                     type="button"
@@ -213,6 +226,20 @@ export const BlogPage: React.FC<BlogPageProps> = ({ slug, onNavigate, onLaunchEd
                 })}
               </section>
             )}
+
+            {germanOnly.length > 0 && !query && category === 'all' && (
+              <details className="group rounded-2xl border border-neutral-200 bg-neutral-50/60 p-5" data-testid="blog-german-only">
+                <summary className="cursor-pointer list-none text-sm font-semibold text-neutral-800">
+                  <span className="mr-1 inline-block transition-transform group-open:rotate-90">›</span>
+                  {`${germanOnly.length} more guides, in German only`}
+                </summary>
+                <ul className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2" lang="de">
+                  {germanOnly.map((a) => (
+                    <li key={a.slug}>{link(`/blog/${a.slug}`, a.de.title, 'text-neutral-700 underline decoration-neutral-300 underline-offset-2 hover:text-blue-700')}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </div>
         ) : (
           <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-10">
@@ -255,7 +282,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ slug, onNavigate, onLaunchEd
               )}
 
               <div className="mt-2">
-                <WikiMarkdown body={text.body} diagrams={article.diagrams} lang={fallback ? 'de' : lang} onNavigate={go} />
+                <WikiMarkdown body={text.body} diagrams={diagrams} lang={fallback ? 'de' : lang} onNavigate={go} />
               </div>
 
               {text.faq.length > 0 && (
@@ -275,7 +302,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ slug, onNavigate, onLaunchEd
               <section className="mt-10 space-y-3">
                 <h2 className="text-base font-semibold">{isDe ? 'Passend dazu' : 'Related'}</h2>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  {article.related.map(getArticle).filter((a): a is WikiArticle => !!a).map((rel) =>
+                  {related.map((rel) =>
                     link(
                       lang === 'en' && rel.en ? `/en/blog/${rel.slug}` : `/blog/${rel.slug}`,
                       <>
@@ -301,10 +328,10 @@ export const BlogPage: React.FC<BlogPageProps> = ({ slug, onNavigate, onLaunchEd
                     ))}
                   </nav>
                 )}
-                {article.example && article.diagrams[article.example] && (
+                {article.example && diagrams[article.example] && (
                   <div className="rounded-xl border border-neutral-200 p-3">
                     <div className="origin-top scale-100 [&_figure]:my-0 [&_figcaption]:hidden">
-                      <WikiDiagram doc={article.diagrams[article.example]} />
+                      <WikiDiagram doc={diagrams[article.example]} />
                     </div>
                     <button
                       type="button"

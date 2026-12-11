@@ -1,14 +1,23 @@
 /** The blog / wiki: 40 articles in 5 categories, plus redirects of the old blog addresses. */
 import type { WikiArticle, WikiCategory } from './types';
+import type { StruktogrammDocument } from '../../model/types';
 import { GRUNDLAGEN } from './articles/grundlagen';
 import { ALGORITHMEN } from './articles/algorithmen';
 import { PRUEFUNG } from './articles/pruefung';
 import { UMSTIEG } from './articles/umstieg';
 import { PROGRAMMIEREN } from './articles/programmieren';
+import { ENGLISH_DIAGRAMS } from './articles/english';
 
 export type { WikiArticle, WikiCategory, WikiText, WikiFaq } from './types';
 
-export const WIKI_ARTICLES: WikiArticle[] = [...GRUNDLAGEN, ...ALGORITHMEN, ...PRUEFUNG, ...UMSTIEG, ...PROGRAMMIEREN];
+export const WIKI_ARTICLES: WikiArticle[] = [...GRUNDLAGEN, ...ALGORITHMEN, ...PRUEFUNG, ...UMSTIEG, ...PROGRAMMIEREN].map((a) =>
+  ENGLISH_DIAGRAMS[a.slug] ? { ...a, diagramsEn: ENGLISH_DIAGRAMS[a.slug] } : a,
+);
+
+/** The diagrams an article shows in a language (English pages use the English versions where they exist). */
+export function articleDiagrams(a: WikiArticle, lang: 'de' | 'en'): Record<string, StruktogrammDocument> {
+  return lang === 'en' && a.en && a.diagramsEn ? { ...a.diagrams, ...a.diagramsEn } : a.diagrams;
+}
 
 export const WIKI_CATEGORIES: { id: WikiCategory; de: string; en: string }[] = [
   { id: 'grundlagen', de: 'Grundlagen', en: 'Basics' },

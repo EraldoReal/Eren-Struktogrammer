@@ -270,7 +270,7 @@ This already shows that we need a **loop** (several grades) and a **branch** (no
 
 ## Step 2: variables
 
-Everything the program has to remember becomes a variable: \`note\` (current grade), \`summe\` (sum) and \`anzahl\` (count). Decide the type and the start value of each. Sum and count start at 0.
+Everything the program has to remember becomes a variable: \`grade\` (current grade), \`total\` (sum) and \`count\`. Decide the type and the start value of each. Sum and count start at 0.
 
 ## Step 3: choose the loop
 

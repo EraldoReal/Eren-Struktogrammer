@@ -72,6 +72,7 @@ const SHOTS = [
   { file: 'mobile-de.webp', width: 390, height: 780, lang: 'de', theme: 'light', example: 'notenschnitt', mobile: true },
   { file: 'python-de.webp', width: 1440, height: 860, lang: 'de', theme: 'light', example: 'bubblesort', python: true },
   { file: 'exam-de.webp', width: 1440, height: 860, lang: 'de', theme: 'light', example: 'notenschnitt', exam: true },
+  { file: 'desk-check-en.webp', width: 1440, height: 860, lang: 'en', theme: 'light', example: 'average', deskCheck: '2 4 9', steps: 6 },
   { file: 'desk-check-de.webp', width: 1440, height: 860, lang: 'de', theme: 'light', example: 'notenschnitt', deskCheck: '2 1 3', steps: 6 },
 ];
 
@@ -110,7 +111,7 @@ try {
       await browser.ev(`[...document.querySelectorAll('[role=menuitem],button')].find(e => /In Python umwandeln|Convert to Python/.test(e.innerText))?.click(); 1`);
     }
     if (shot.deskCheck) {
-      await browser.ev(`[...document.querySelectorAll('button')].find(e => e.innerText.trim() === 'Ansicht')?.click(); 1`);
+      await browser.ev(`[...document.querySelectorAll('button')].find(e => /^(Ansicht|View)$/.test(e.innerText.trim()))?.click(); 1`);
       await sleep(300);
       await browser.ev(`[...document.querySelectorAll('button,[role=menuitem]')].find(e => /Schreibtischtest|Desk check/.test(e.innerText))?.click(); 1`);
       await waitFor('[data-testid=desk-check-start]');

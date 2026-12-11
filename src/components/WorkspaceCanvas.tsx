@@ -20,6 +20,7 @@ export const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
   const project = useEditorStore(
     (s) => s.projects.find((p) => p.id === s.activeProjectId) ?? s.projects[0],
   );
+  const isDe = useEditorStore((s) => s.appSettings.language) === 'de';
   const selectedDiagramId = useEditorStore((s) => s.selectedDiagramId);
   const activeInsertTool = useEditorStore((s) => s.activeInsertTool);
   const setZoom = useEditorStore((s) => s.setZoom);
@@ -251,9 +252,9 @@ export const WorkspaceCanvas: React.FC<WorkspaceCanvasProps> = ({
             resetView();
           }}
           className="no-print absolute bottom-3 right-3 z-50 px-2.5 py-1.5 text-xs font-medium rounded-md bg-white/95 dark:bg-slate-800/95 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
-          title="Ansicht zurücksetzen (100%)"
+          title={isDe ? 'Ansicht zurücksetzen (100 %)' : 'Reset view (100%)'}
         >
-          100% / Zentrieren
+          {isDe ? '100 % / Zentrieren' : '100% / Center'}
         </button>
       )}
     </div>

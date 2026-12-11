@@ -163,16 +163,21 @@ function diagramSvg(doc: StruktogrammDocument): string {
   return svg;
 }
 
-export const WikiDiagram: React.FC<{ doc: StruktogrammDocument; caption?: string }> = ({ doc, caption }) => (
+const defaultCaption = (doc: StruktogrammDocument, lang: 'de' | 'en') => {
+  const name = `${doc.name}${doc.parameterList ? `(${doc.parameterList})` : ''}`;
+  return lang === 'de' ? `Struktogramm „${name}“ nach DIN 66261` : `Structogram “${name}” (DIN 66261)`;
+};
+
+export const WikiDiagram: React.FC<{ doc: StruktogrammDocument; caption?: string; lang?: 'de' | 'en' }> = ({ doc, caption, lang = 'de' }) => (
   <figure className="my-5">
     <div
       role="img"
-      aria-label={caption ?? `Struktogramm ${doc.name}`}
+      aria-label={caption ?? defaultCaption(doc, lang)}
       className="overflow-x-auto rounded-xl border border-neutral-200 bg-white p-3 [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full"
       dangerouslySetInnerHTML={{ __html: diagramSvg(doc) }}
     />
     <figcaption className="mt-1.5 text-center text-xs text-neutral-500">
-      {caption ?? `Struktogramm „${doc.name}${doc.parameterList ? `(${doc.parameterList})` : ''}“ nach DIN 66261`}
+      {caption ?? defaultCaption(doc, lang)}
     </figcaption>
   </figure>
 );
@@ -251,7 +256,7 @@ export const WikiMarkdown: React.FC<WikiMarkdownProps> = ({ body, diagrams, lang
             );
           case 'diagram': {
             const doc = diagrams[b.key];
-            return doc ? <WikiDiagram key={i} doc={doc} /> : null;
+            return doc ? <WikiDiagram key={i} doc={doc} lang={lang} /> : null;
           }
           case 'python': {
             const doc = diagrams[b.key];
