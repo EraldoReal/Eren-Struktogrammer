@@ -73,7 +73,7 @@ export const BlogPage: React.FC<BlogPageProps> = ({ slug, onNavigate, onLaunchEd
     const title = text
       ? text.metaTitle
       : isDe
-        ? 'Struktogramm-Wiki: Anleitungen, Algorithmen, Prüfung | Eren Struktogrammer'
+        ? 'Struktogramm-Wiki: Anleitungen, Algorithmen & Prüfung'
         : 'Structogram Guides & Algorithms | Eren Struktogrammer';
     const description = text
       ? text.description

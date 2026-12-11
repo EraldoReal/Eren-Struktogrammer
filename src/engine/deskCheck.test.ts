@@ -135,6 +135,49 @@ describe.skipIf(!hasPython)('desk check – running programs', () => {
     expect(table.rows.some((r) => r.label === 'x = 2')).toBe(false);
   });
 
+  it('reports endless recursion as an error and keeps a usable table', () => {
+    const endlos = doc('endlos(n als Ganzzahl)', [s('Rückgabe: endlos(n + 1)')]);
+    const t = traced([endlos, doc('start', [s('Ausgabe: endlos(0)')])]);
+    const [result] = runWithRunner([{ code: t.code }]);
+    expect(['RecursionError', 'StepLimit']).toContain(result.error?.type);
+    const table = buildDeskCheckTable(result.trace, indexNodes(t.p), 'de');
+    expect(table.rows.length).toBeGreaterThan(10);
+    expect(table.rows.length).toBeLessThanOrEqual(10_001);
+  });
+
+  it('cuts huge values and survives a flood of output', () => {
+    const t = traced([doc('start', [
+      s('t = "x" * 100000'),
+      s('a = [i for i in range(5000)]'),
+      forN('Zähle i von 1 bis 3000', [s('Ausgabe: t[0:50], Zeilenumbruch')]),
+    ])]);
+    const [result] = runWithRunner([{ code: t.code }]);
+    expect(result.error).toBeFalsy();
+    const table = buildDeskCheckTable(result.trace, indexNodes(t.p), 'de');
+    for (const r of table.rows) for (const v of Object.values(r.values)) expect(v.length).toBeLessThanOrEqual(130);
+    // output positions only grow and never point past the output
+    const outs = result.trace.map((st) => st.out);
+    expect(outs.every((o, i) => i === 0 || o >= outs[i - 1])).toBe(true);
+    expect(Math.max(...outs)).toBeLessThanOrEqual(result.stdout.length);
+  });
+
+  it('is not confused by variables named like its helpers', () => {
+    const t = traced([doc('start', [s('__strukto_step__ = 5'), s('step = 1'), s('trace = [1]'), s('Ausgabe: step + __strukto_step__')])]);
+    const [result] = runWithRunner([{ code: t.code }]);
+    // the helper name may be shadowed; then the program must fail clearly, never hang or crash the runner
+    if (result.error) expect(typeof result.error.type).toBe('string');
+    else expect(result.stdout.trim()).toBe('6');
+  });
+
+  it('shows a division by zero in the right loop pass', () => {
+    const t = traced([doc('start', [forN('Zähle i von 3 bis 0, Schrittweite -1', [s('Ausgabe: 6 div i')])])]);
+    const [result] = runWithRunner([{ code: t.code }]);
+    expect(result.error?.type).toBe('ZeroDivisionError');
+    expect(result.stdout.trim().split('\n')).toEqual(['2', '3', '6']);
+    const table = buildDeskCheckTable(result.trace, indexNodes(t.p), 'de');
+    expect(table.rows.at(-1)?.values.i).toBe('0');
+  });
+
   it('works with input, also in replayed programs', () => {
     const t = traced([doc('start', [s('Einlesen: n als Ganzzahl'), s('Ausgabe: n * 2')])]);
     const [result] = runWithRunner([{ code: t.code, inputs: ['21'] }]);

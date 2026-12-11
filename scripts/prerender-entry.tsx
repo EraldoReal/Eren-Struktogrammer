@@ -5,44 +5,13 @@
 import { renderToString } from 'react-dom/server';
 import { BlogPage, articleText } from '../src/components/BlogPages';
 import { LandingPage } from '../src/components/LandingPage';
-import { SeoSubPage, type SeoPageRoute } from '../src/components/SeoPages';
+import { PAGE_META, SeoSubPage, type SeoPageRoute } from '../src/components/SeoPages';
 import { BLOG_REDIRECTS, WIKI_ARTICLES, getArticle } from '../src/data/wiki';
 import { useEditorStore } from '../src/store/editorStore';
 
 export const SITE_ORIGIN = 'https://struktogrammer.dev';
 
-// Copied verbatim from src/components/SeoPages.tsx (PAGE_META) – keep in sync.
-const SEO_META: Record<SeoPageRoute, { title: string; description: string }> = {
-  '/din-66261': {
-    title: 'DIN 66261 Struktogramm-Symbole & Elemente erklärt | Eren Struktogrammer',
-    description:
-      'Alle 7 Nassi-Shneiderman-Struktogramm-Elemente nach DIN 66261 einfach erklärt: Sequenz, Unterprogramm, Verzweigung, Fallunterscheidung, Kopf-, Fuß- und Zählschleife.',
-  },
-  '/operatorenliste-abitur': {
-    title: 'Operatorenliste für Struktogramme (BW Informatik Abitur v2.2) | Strukto Online',
-    description:
-      'Vollständige Operatorenliste für Struktogramme im Informatik-Abitur Baden-Württemberg (v2.2): Deklaration, Initialisierung, Schleifen, Arrays und Unterprogramme.',
-  },
-  '/hus-struktogrammer-alternative': {
-    title: 'HuS Struktogrammer Alternative ohne Java (Browser, Mac, Windows & Linux)',
-    description:
-      'Moderne HuS Struktogrammer Alternative: Läuft direkt im Browser sowie nativ unter macOS, Windows & Linux ohne Java. Mit Dark Mode, SVG/PNG-Export und Operatorenliste.',
-  },
-  '/download': {
-    title: 'Download: Struktogramm-Editor für Windows, macOS & Linux | Eren Struktogrammer',
-    description:
-      'Eren Struktogrammer herunterladen: Installer für Windows, macOS und Linux (AppImage, .deb, .rpm) sowie die Prüfungsversion. Kostenlos, ohne Java, komplett offline.',
-  },
-  '/datenschutz': {
-    title: 'Impressum & Datenschutzerklärung | Eren Struktogrammer',
-    description: 'Impressum und Datenschutzerklärung für Eren Struktogrammer, die Desktop-Apps und die freiwillige Best-Tools Cloud.',
-  },
-  '/faq': {
-    title: 'Häufige Fragen (FAQ) – Struktogramme online erstellen | Eren Struktogrammer',
-    description:
-      'Antworten zu Dateiformaten (.stgp, .stgr, .nsd), Datenschutz, Java-freier Nutzung, macOS/Windows-Download und Abitur-Operatoren im Struktogrammer.',
-  },
-};
+const SEO_META = PAGE_META;
 
 export interface PrerenderedPage {
   path: string;
@@ -84,9 +53,9 @@ export function renderPage(path: string): PrerenderedPage | null {
     return {
       path,
       lang,
-      title: lang === 'de' ? 'Strukto Online & Struktogrammer – Struktogramme nach DIN 66261 erstellen' : 'Strukto Online – Structogram Editor (DIN 66261) for Browser, macOS, Windows & Linux',
-      description: lang === 'de' ? 'Strukto online nutzen: Struktogramme (Nassi-Shneiderman-Diagramme nach DIN 66261) kostenlos im Browser oder als App für Windows & macOS erstellen. Die moderne HuS-Struktogrammer-Alternative ohne Java.' :
-        'Create Nassi-Shneiderman structograms (DIN 66261) for free in your browser or as a native app for macOS, Windows & Linux. The modern HuS Struktogrammer alternative without Java.',
+      title: lang === 'de' ? 'Strukto Online & Struktogrammer – Struktogramme nach DIN 66261' : 'Strukto Online – Free Structogram Editor (DIN 66261), no Java',
+      description: lang === 'de' ? 'Struktogramme nach DIN 66261 kostenlos im Browser oder als App für Windows, macOS & Linux erstellen. Die moderne HuS-Struktogrammer-Alternative ohne Java.' :
+        'Create Nassi-Shneiderman structograms (DIN 66261) for free in your browser or as an app for macOS, Windows & Linux. No Java needed.',
       alternates: { de: `${SITE_ORIGIN}/`, en: `${SITE_ORIGIN}/en`, 'x-default': `${SITE_ORIGIN}/` },
       bodyHtml: html,
     };
@@ -123,7 +92,7 @@ export function renderPage(path: string): PrerenderedPage | null {
         path,
         lang,
         title: de
-          ? 'Struktogramm-Wiki: Anleitungen, Algorithmen, Prüfung | Eren Struktogrammer'
+          ? 'Struktogramm-Wiki: Anleitungen, Algorithmen & Prüfung'
           : 'Structogram Guides & Algorithms | Eren Struktogrammer',
         description: de
           ? 'Anleitungen zu Struktogrammen nach DIN 66261: alle Elemente, über 20 Algorithmen mit Struktogramm und Python, Abitur, Klassenarbeit, Schreibtischtest und Umstieg.'

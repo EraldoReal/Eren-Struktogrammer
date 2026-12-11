@@ -51,24 +51,24 @@ const EXAMPLE_IF_LOOP: StruktogrammDocument = {
   ],
 };
 
-const PAGE_META: Record<SeoPageRoute, { title: string; description: string }> = {
+export const PAGE_META: Record<SeoPageRoute, { title: string; description: string }> = {
   '/din-66261': {
-    title: 'DIN 66261 Struktogramm-Symbole & Elemente erklärt | Eren Struktogrammer',
+    title: 'DIN 66261: Struktogramm-Symbole & Elemente erklärt',
     description:
       'Alle 7 Nassi-Shneiderman-Struktogramm-Elemente nach DIN 66261 einfach erklärt: Sequenz, Unterprogramm, Verzweigung, Fallunterscheidung, Kopf-, Fuß- und Zählschleife.',
   },
   '/operatorenliste-abitur': {
-    title: 'Operatorenliste für Struktogramme (BW Informatik Abitur v2.2) | Strukto Online',
+    title: 'Operatorenliste Struktogramme (Abitur BW v2.2)',
     description:
       'Vollständige Operatorenliste für Struktogramme im Informatik-Abitur Baden-Württemberg (v2.2): Deklaration, Initialisierung, Schleifen, Arrays und Unterprogramme.',
   },
   '/hus-struktogrammer-alternative': {
-    title: 'HuS Struktogrammer Alternative ohne Java (Browser, Mac, Windows & Linux)',
+    title: 'HuS Struktogrammer Alternative ohne Java | Struktogrammer',
     description:
-      'Moderne HuS Struktogrammer Alternative: Läuft direkt im Browser sowie nativ unter macOS, Windows & Linux ohne Java. Mit Dark Mode, SVG/PNG-Export und Operatorenliste.',
+      'Moderne HuS Struktogrammer Alternative: im Browser und nativ unter macOS, Windows & Linux, ohne Java. Mit Dark Mode, SVG/PNG-Export und Operatorenliste.',
   },
   '/download': {
-    title: 'Download: Struktogramm-Editor für Windows, macOS & Linux | Eren Struktogrammer',
+    title: 'Download: Struktogramm-Editor für Windows, macOS & Linux',
     description:
       'Eren Struktogrammer herunterladen: Installer für Windows, macOS und Linux (AppImage, .deb, .rpm) sowie die Prüfungsversion. Kostenlos, ohne Java, komplett offline.',
   },
@@ -78,7 +78,7 @@ const PAGE_META: Record<SeoPageRoute, { title: string; description: string }> = 
       'Impressum und Datenschutzerklärung für Eren Struktogrammer, die Desktop-Apps und die freiwillige Best-Tools Cloud.',
   },
   '/faq': {
-    title: 'Häufige Fragen (FAQ) – Struktogramme online erstellen | Eren Struktogrammer',
+    title: 'FAQ: Struktogramme online erstellen | Eren Struktogrammer',
     description:
       'Antworten zu Dateiformaten (.stgp, .stgr, .nsd), Datenschutz, Java-freier Nutzung, macOS/Windows-Download und Abitur-Operatoren im Struktogrammer.',
   },
