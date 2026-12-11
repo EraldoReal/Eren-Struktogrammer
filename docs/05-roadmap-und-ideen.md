@@ -1,18 +1,43 @@
-# 05 · Roadmap & Ideen für künftige Versionen (v2.3+)
+# 05 · Roadmap & Ideen
 
-Gesammelte Ideen, die als nächste Ausbaustufen sinnvoll auf dem aktuellen Stand aufbauen können:
+Stand: 2026-12-11. Alles bis zum nächsten Release kommt gesammelt in **Version 4.0**. Details zu Blog, Simulator und Java: [07-plan-landing-blog-features.md](07-plan-landing-blog-features.md).
 
-## 1. Weitere Code-Generatoren (Pseudocode, Java & C#)
-- **Python 3** ist seit v2.1.0 über `pythonExport.ts` umgesetzt; analog ließen sich aus der DIN-66261-Struktur und dem Scope-Wissen (`variableContext.ts`) auch **Java**, **C#** oder klassischer **Pseudocode** generieren.
+## Version 4.0
 
-## 2. Interaktive Schreibtischtest- / Trace-Tabelle
-- Step-by-Step-Simulation oder halbautomatische Trace-Tabelle für kleine Struktogramme (Schüler geben Eingabewerte vor und verfolgen jede Variablenänderung je Block).
+Wird erst als Ganzes veröffentlicht (Web und Desktop gleichzeitig). Bis dahin wird nichts deployt.
 
-## 3. 1-Klick-Unterrichtsvorlagen („Beispiele einfügen“)
-- Kleines Vorlagen-Menü unter `+ Einfügen` oder `Datei → Vorlagen…` für typische Aufgaben (*Notendurchschnitt*, *Binäre Suche*, *Bubblesort*, *Abo-Rechner mit Unterprogramm*).
+| Bereich | Inhalt | Stand |
+| :--- | :--- | :--- |
+| **Cloud** | Freiwillige Best-Tools Cloud: Anmelden, Explorer zum Öffnen/Speichern mit Ordnern, Strg+S, automatisches Speichern, Konflikte, Wolke im Tab, „Zuletzt in der Cloud“, Konto im Portal. Schul- und Lehrerfunktionen vorerst aus. | ✅ fertig |
+| **Datenschutz** | Neue Datenschutzerklärung auf `/datenschutz` (Cloudflare, Cloud, GitHub, Rechte), Zustimmung bei Registrierung, Server-Protokolle rotieren | ✅ fertig |
+| **Startseite** | Prüfungsmodus vs. Prüfungsversion, Umstieg (.nsd, ohne Java), Teilen & Cloud, alle Funktionen, Python-Konsole | ✅ fertig |
+| **Startseite, Rest** | Echte Bildschirmfotos (per Skript), Vergleich mit HuS/Structorizer, „In 3 Schritten“, Blog-Vorschau, eigener Aufbau fürs Handy | 🔨 in Arbeit |
+| **Blog** | 40 vollständige Artikel nach Wiki-Art mit Struktogramm-Bildern und Screenshots statt 64 dünner Seiten; alte Adressen leiten weiter | ⏳ geplant |
+| **Sitemap-Skript** | Sitemap und Weiterleitungen automatisch beim Web-Build, mit Prüfung | ⏳ geplant |
+| **Schreibtischtest** | ▶ Schritt für Schritt durchs Struktogramm, Hervorhebung, Trace-Tabelle, Eingaben, zurückspulen | ⏳ geplant |
+| **Python im Browser** | Pyodide auch auf der Website (Ausführen + Simulator), Laden erst beim ersten Klick | ⏳ geplant |
+| **Java-Export** | Struktogramm → Java (`Main`, `Scanner`, Typen aus Deklarationen) | ⏳ geplant |
 
-## 4. Cache-Buster für Desktop-Download-Links
-- In `src/components/DownloadNoticeModal.tsx` `?v=${__APP_VERSION__}` an die `.dmg`- und `.exe`-Download-URLs anhängen, sodass neue Desktop-Releases auch ohne manuelles Cloudflare Cache-Purge sofort geladen werden.
+Vor dem Release: Desktop-Apps (Mac, Windows, Linux) gegen die echte Cloud testen, Cloudflare-Auftragsverarbeitungsvertrag prüfen, Versionsnummer an allen Stellen auf 4.0.0 (siehe CLAUDE.md, Regel 6), Changelog.
 
-## 5. Automatische Update- & Sitemap-Skripte
-- `npm run` Helper-Skript für die automatische Aktualisierung von `public/sitemap.xml` aus `src/data/blogPosts*.ts` sowie ein kleines Release-Skript zum Spiegeln fertiger GitHub-Release-Installer in `/downloads/`.
+## Danach (Ideen, nicht beauftragt)
+
+- **Unterrichtsvorlagen:** „Beispiel öffnen“ im Startbildschirm (Bubblesort, Binäre Suche, Notendurchschnitt …), gleiche Beispiele wie im Blog
+- **Cloud für Schulen:** Klassen, Aufgaben, Abgaben, Lehrer-Konsole (Server kann es schon, Oberfläche ausgegraut)
+- **Versionsverlauf in der Cloud:** ältere Versionen ansehen und wiederherstellen (Server kann es schon)
+- **Dauerhafte Cloud-Links** statt 24-Stunden-Links für Angemeldete
+- **Explorer-Komfort:** Umbenennen (F2), Verschieben, Suche
+- **Übungsklausur / Testfälle** (siehe frühere Ideen)
+- **Cache-Buster** `?v=` für Desktop-Downloads
+- **Weitere Sprachen der Oberfläche** (Wunsch nach Türkisch liegt vor)
+- C#-/JavaScript-Export: nur bei Nachfrage
+
+## Gestrichen
+
+- **Code → Struktogramm:** zu viel Aufwand für zu wenig Nutzen
+
+## Erledigt aus früheren Notizen
+
+- Cloud-Anbindung (Gamechanger fürs Hin- und Herschicken) → in 4.0
+- Prüfungsmodus/Prüfungsversion, Python ausführen, .nsd-Import, Teilen-Link auf der Startseite groß zeigen → in 4.0
+- Ablauf-Simulator („Trockentest“, Vorsprung des Structorizers) → Schreibtischtest in 4.0
