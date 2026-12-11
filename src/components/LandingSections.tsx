@@ -1,0 +1,286 @@
+/** Extra sections of the landing page: exam edition, switching over, sharing & cloud, all features. */
+import React from 'react';
+import {
+  Check,
+  Cloud,
+  Code2,
+  Download,
+  FileInput,
+  GraduationCap,
+  Languages,
+  Link2,
+  Lock,
+  MonitorSmartphone,
+  PenTool,
+  ShieldCheck,
+  Sparkles,
+  X,
+} from 'lucide-react';
+
+const WRAP = 'mx-auto w-full max-w-[88rem] px-4 sm:px-6 lg:px-8';
+const CARD = 'min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 shadow-xs';
+const SECTION_TITLE = 'text-xl font-semibold tracking-tight text-neutral-900 sm:text-2xl';
+const LEAD = 'mt-1 max-w-3xl text-sm leading-relaxed text-neutral-600 sm:text-base';
+const BTN_SECONDARY =
+  'inline-flex items-center justify-center gap-2 rounded-full border border-neutral-200 bg-neutral-100 px-4 py-2 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-200 cursor-pointer';
+
+type T = (de: string, en: string) => string;
+
+const Row: React.FC<{ ok: boolean; children: React.ReactNode }> = ({ ok, children }) => (
+  <li className="flex items-start gap-2">
+    {ok ? <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> : <X className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />}
+    <span>{children}</span>
+  </li>
+);
+
+/** Exam mode vs. exam edition – the main argument for teachers. */
+export const ExamSection: React.FC<{ t: T; onDownload: (p: 'mac-exam' | 'windows-exam') => void }> = ({ t, onDownload }) => (
+  <section id="pruefung" className="scroll-mt-14 border-t border-neutral-200/80 py-8 sm:py-10">
+    <div className={WRAP}>
+      <div className="flex items-center gap-2 text-sm font-medium text-red-700">
+        <GraduationCap className="h-4 w-4" /> {t('Für Lehrkräfte und Schulen', 'For teachers and schools')}
+      </div>
+      <h2 className={`${SECTION_TITLE} mt-1`}>{t('Struktogramme in Klassenarbeiten und im Abitur', 'Structograms in tests and final exams')}</h2>
+      <p className={LEAD}>
+        {t(
+          'Im Unterricht helfen Vorschläge, Fehlerprüfung und Python. In der Prüfung muss das alles aus sein, und zwar so, dass es jeder sieht. Dafür gibt es zwei Wege.',
+          'In class, suggestions, checks and Python help. In an exam all of that must be off, visibly. There are two ways to do this.',
+        )}
+      </p>
+
+      <div className="mt-6 grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
+        <div className={CARD}>
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-base font-semibold text-neutral-900">{t('Prüfungsmodus', 'Exam mode')}</h3>
+            <span className="rounded-md bg-red-600 px-2 py-0.5 text-[0.6875rem] font-bold text-white">{t('! PRÜFUNG', '! EXAM')}</span>
+          </div>
+          <p className="mt-1 text-sm leading-relaxed text-neutral-600">
+            {t(
+              'Ein Schalter in den Einstellungen jeder normalen App und im Browser. Gut für Übungsklausuren und Tests im Unterricht. Oben rechts erscheint ein rotes Banner, damit die Aufsicht es sofort sieht.',
+              'A switch in the settings of every normal app and in the browser. Good for practice tests in class. A red banner appears top right so supervisors see it at once.',
+            )}
+          </p>
+          <div className="mt-4 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
+            <div>
+              <div className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-500">{t('Ausgeschaltet', 'Switched off')}</div>
+              <ul className="space-y-1.5 text-neutral-700">
+                <Row ok={false}>{t('Vorschläge und Autovervollständigung', 'Suggestions and autocomplete')}</Row>
+                <Row ok={false}>{t('Automatische Kleinschreibung', 'Automatic lower-casing')}</Row>
+                <Row ok={false}>{t('Fehlerhinweise und „Struktogramm prüfen“', 'Error hints and “Check structogram”')}</Row>
+                <Row ok={false}>{t('Umwandeln in Python und Ausführen', 'Converting to Python and running it')}</Row>
+                <Row ok={false}>{t('Cloud', 'Cloud')}</Row>
+              </ul>
+            </div>
+            <div>
+              <div className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-500">{t('Bleibt', 'Stays')}</div>
+              <ul className="space-y-1.5 text-neutral-700">
+                <Row ok>{t('Alle sieben DIN-Elemente', 'All seven DIN elements')}</Row>
+                <Row ok>{t('Speichern, Drucken, Export', 'Saving, printing, export')}</Row>
+                <Row ok>{t('Freier Python-Editor ohne Hilfen (Desktop)', 'Plain Python editor without help (desktop)')}</Row>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div className={`${CARD} border-red-200`}>
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-base font-semibold text-neutral-900">{t('Prüfungsversion für Schul-PCs', 'Exam edition for school PCs')}</h3>
+            <Lock className="h-4 w-4 text-red-600" />
+          </div>
+          <p className="mt-1 text-sm leading-relaxed text-neutral-600">
+            {t(
+              'Eine eigene App „Eren Struktogrammer Prüfung“ für macOS und Windows. Sie lässt sich neben der normalen App installieren, und der Prüfungsmodus ist fest eingeschaltet. Schüler können ihn nicht abschalten.',
+              'A separate app “Eren Struktogrammer Prüfung” for macOS and Windows. It installs next to the normal app and exam mode is locked on. Students cannot switch it off.',
+            )}
+          </p>
+          <ul className="mt-4 space-y-1.5 text-sm text-neutral-700">
+            <Row ok={false}>{t('Keine Internetverbindung: kein Teilen, keine Cloud, keine Updates, keine Fehlerberichte', 'No internet at all: no sharing, no cloud, no updates, no bug reports')}</Row>
+            <Row ok={false}>{t('Kein Python, keine Hilfen, kein Schalter zum Ausschalten', 'No Python, no helpers, no switch to turn it off')}</Row>
+            <Row ok>{t('Zeichnen, Speichern, Drucken und Export wie gewohnt', 'Drawing, saving, printing and export as usual')}</Row>
+            <Row ok>{t('Gleicher Stand wie die normale App, Updates per neuem Installer', 'Same features as the normal app, updates via a new installer')}</Row>
+          </ul>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <button type="button" onClick={() => onDownload('mac-exam')} className={BTN_SECONDARY}>
+              <Download className="h-4 w-4" /> {t('Prüfungsversion macOS', 'Exam edition macOS')}
+            </button>
+            <button type="button" onClick={() => onDownload('windows-exam')} className={BTN_SECONDARY}>
+              <Download className="h-4 w-4" /> {t('Prüfungsversion Windows', 'Exam edition Windows')}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+);
+
+/** Why switching costs nothing. */
+export const SwitchSection: React.FC<{ t: T; isDe: boolean }> = ({ t, isDe }) => (
+  <section className={`${WRAP} py-8 sm:py-10`}>
+    <h2 className={SECTION_TITLE}>{t('Umsteigen ohne Aufwand', 'Switch without effort')}</h2>
+    <p className={LEAD}>
+      {t(
+        'Alte Aufgabenblätter, gewohnte Begriffe, beide Sprachen: Du musst nichts neu anfangen.',
+        'Old worksheets, familiar wording, two languages: you do not have to start over.',
+      )}
+    </p>
+    <div className="mt-6 grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-3">
+      <div className={CARD}>
+        <FileInput className="h-5 w-5 text-blue-600" />
+        <h3 className="mt-3 text-base font-semibold text-neutral-900">{t('Structorizer-Dateien öffnen', 'Open Structorizer files')}</h3>
+        <p className="mt-1 text-sm leading-relaxed text-neutral-600">
+          {t(
+            'Öffne deine .nsd-Dateien aus dem Structorizer einfach weiter und speichere sie bei Bedarf wieder als .nsd. Hunderte alte Aufgabenblätter bleiben nutzbar.',
+            'Keep opening your Structorizer .nsd files and save back to .nsd when needed. Years of worksheets stay usable.',
+          )}
+        </p>
+      </div>
+      <div className={CARD}>
+        <MonitorSmartphone className="h-5 w-5 text-blue-600" />
+        <h3 className="mt-3 text-base font-semibold text-neutral-900">{t('Ohne Java, auf jedem Gerät', 'No Java, on every device')}</h3>
+        <p className="mt-1 text-sm leading-relaxed text-neutral-600">
+          {t(
+            'Die moderne Alternative zum HuS Struktogrammer: läuft im Browser, auf dem iPad und als App für macOS, Windows und Linux. Keine Java-Installation, kein Konto.',
+            'The modern alternative to HuS Struktogrammer: runs in the browser, on the iPad and as an app for macOS, Windows and Linux. No Java, no account.',
+          )}
+        </p>
+      </div>
+      <div className={CARD}>
+        <Languages className="h-5 w-5 text-blue-600" />
+        <h3 className="mt-3 text-base font-semibold text-neutral-900">{t('Deine Schreibweise', 'Your notation')}</h3>
+        <p className="mt-1 text-sm leading-relaxed text-neutral-600">
+          {isDe
+            ? 'Auf Deutsch mit der Operatorenliste für das Abitur in Baden-Württemberg, auf Englisch mit fertigen Pseudocode-Listen (Cambridge, AQA, OCR, AP, IB). Eigene Operatoren kannst du jederzeit ergänzen.'
+            : 'In English with ready-made pseudocode lists (Plain English, Cambridge, AQA, OCR/Edexcel, AP CSP, IB), in German with the Baden-Württemberg Abitur operator list. Add your own operators any time.'}
+        </p>
+      </div>
+    </div>
+  </section>
+);
+
+/** Share link and the optional cloud. */
+export const ShareCloudSection: React.FC<{ t: T }> = ({ t }) => (
+  <section className="border-t border-neutral-200/80 bg-neutral-50/60 py-8 sm:py-10">
+    <div className={WRAP}>
+      <h2 className={SECTION_TITLE}>{t('Teilen und überall weiterarbeiten', 'Share and keep working anywhere')}</h2>
+      <p className={LEAD}>
+        {t(
+          'Standardmäßig bleibt alles auf deinem Gerät. Wenn du willst, schickst du ein Projekt per Link oder legst es in die kostenlose Cloud.',
+          'By default everything stays on your device. If you like, send a project as a link or put it in the free cloud.',
+        )}
+      </p>
+      <div className="mt-6 grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
+        <div className={CARD}>
+          <Link2 className="h-5 w-5 text-blue-600" />
+          <h3 className="mt-3 text-base font-semibold text-neutral-900">{t('Link zum Teilen, ohne Konto', 'Share link, no account')}</h3>
+          <p className="mt-1 text-sm leading-relaxed text-neutral-600">
+            {t(
+              'Ein Klick, und der Link liegt in der Zwischenablage. Ideal für Hausaufgaben, Gruppenarbeit oder schnelle Hilfe. Das Projekt wird vorher auf deinem Gerät verschlüsselt und nach 24 Stunden gelöscht.',
+              'One click and the link is on your clipboard. Ideal for homework, group work or quick help. The project is encrypted on your device first and deleted after 24 hours.',
+            )}
+          </p>
+        </div>
+        <div className={CARD}>
+          <div className="flex items-center gap-2">
+            <Cloud className="h-5 w-5 text-blue-600" />
+            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">{t('Neu · freiwillig', 'New · optional')}</span>
+          </div>
+          <h3 className="mt-3 text-base font-semibold text-neutral-900">{t('Best-Tools Cloud', 'Best-Tools Cloud')}</h3>
+          <p className="mt-1 text-sm leading-relaxed text-neutral-600">
+            {t(
+              'Speichere Projekte online und öffne sie in der Schule im Browser und zu Hause in der App. Mit Ordnern, Strg+S und automatischem Speichern. 20 MB kostenlos, Server in Deutschland. Ohne Konto funktioniert alles wie bisher.',
+              'Save projects online and open them at school in the browser and at home in the app. With folders, Ctrl+S and autosave. 20 MB free, servers in Germany. Without an account everything works as before.',
+            )}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+);
+
+const groups = (t: T, isDe: boolean) => [
+  {
+    icon: PenTool,
+    title: t('Zeichnen', 'Drawing'),
+    items: [
+      t('Alle sieben Elemente nach DIN 66261, Tasten 1–7', 'All seven DIN 66261 elements, keys 1–7'),
+      t('Mehrere Struktogramme und Unterprogramme auf einer Fläche', 'Several diagrams and subroutines on one canvas'),
+      t('Projekte in Tabs, Rückgängig und Wiederholen', 'Projects in tabs, undo and redo'),
+      t('Farben und Schrift pro Element, Dunkelmodus', 'Colours and font per element, dark mode'),
+      t('Scharfes Zoomen, Bedienung mit Maus, Stift und Finger', 'Sharp zoom, works with mouse, pen and touch'),
+    ],
+  },
+  {
+    icon: Sparkles,
+    title: t('Lernen und prüfen', 'Learning and checks'),
+    items: [
+      t('Vorschläge beim Tippen aus der Operatorenliste', 'Suggestions from the operator list while typing'),
+      t('Fehlerhinweise am Element, z. B. nicht deklarierte Variablen', 'Hints on the element, e.g. undeclared variables'),
+      t('„Struktogramm prüfen“ für die ganze Arbeit', '“Check structogram” for the whole work'),
+      t('Eigene Operatoren mit Bedeutung', 'Your own operators with meaning'),
+      isDe ? 'Pseudocode-Listen für den Englischunterricht' : 'German Abitur operator list',
+    ],
+  },
+  {
+    icon: Code2,
+    title: 'Python',
+    items: [
+      t('Struktogramm per Klick in Python umwandeln', 'Convert a structogram to Python in one click'),
+      t('In der Desktop-App direkt ausführen, auch mit Eingaben, offline', 'Run it right in the desktop app, with input, offline'),
+      t('Freier Python-Editor neben dem Struktogramm', 'Plain Python editor next to the diagram'),
+    ],
+  },
+  {
+    icon: Download,
+    title: t('Export und Dateien', 'Export and files'),
+    items: [
+      t('SVG, PNG in 1x–3x, PDF und Drucken', 'SVG, PNG at 1x–3x, PDF and print'),
+      t('In die Zwischenablage für Word und Präsentationen', 'Copy to clipboard for Word and slides'),
+      t('Eigene Formate .stgp (Projekt) und .stgr (Struktogramm)', 'Own formats .stgp (project) and .stgr (diagram)'),
+      t('Structorizer .nsd öffnen und speichern', 'Open and save Structorizer .nsd'),
+    ],
+  },
+  {
+    icon: ShieldCheck,
+    title: t('Schule und Prüfung', 'School and exams'),
+    items: [
+      t('Prüfungsmodus mit rotem Banner', 'Exam mode with a red banner'),
+      t('Eigene Prüfungsversion ohne Internet', 'Separate exam edition without internet'),
+      t('Keine Werbung, kein Tracking', 'No ads, no tracking'),
+    ],
+  },
+  {
+    icon: MonitorSmartphone,
+    title: t('Überall', 'Everywhere'),
+    items: [
+      t('Browser, iPad, macOS, Windows und Linux', 'Browser, iPad, macOS, Windows and Linux'),
+      t('Desktop-App offline und mit automatischen Updates', 'Desktop app offline with automatic updates'),
+      t('Oberfläche auf Deutsch und Englisch', 'Interface in German and English'),
+      t('Befehlssuche mit Strg+K und eigene Favoriten', 'Command search with Ctrl+K and your own favourites'),
+      t('Teilen-Link und freiwillige Cloud', 'Share link and optional cloud'),
+    ],
+  },
+];
+
+/** Compact list of everything, grouped. */
+export const AllFeaturesSection: React.FC<{ t: T; isDe: boolean }> = ({ t, isDe }) => (
+  <section id="alle-funktionen" className={`${WRAP} scroll-mt-14 py-8 sm:py-10`}>
+    <h2 className={SECTION_TITLE}>{t('Alle Funktionen auf einen Blick', 'Every feature at a glance')}</h2>
+    <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
+      {groups(t, isDe).map((g) => (
+        <div key={g.title}>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-neutral-900">
+            <g.icon className="h-4 w-4 text-blue-600" /> {g.title}
+          </h3>
+          <ul className="mt-2.5 space-y-1.5 text-sm text-neutral-600">
+            {g.items.map((item) => (
+              <li key={item} className="flex items-start gap-2">
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-neutral-400" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+);

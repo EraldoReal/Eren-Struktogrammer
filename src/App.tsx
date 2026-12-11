@@ -35,6 +35,12 @@ import { pythonEditorAvailable } from './engine/pythonRun/availability';
 import { SeoSubPage, type SeoPageRoute } from './components/SeoPages';
 import { SettingsModal } from './components/SettingsModal';
 import { ShareModal } from './components/ShareModal';
+import { CloudModal, type CloudMode } from './components/CloudModal';
+import { useCloudAutoSave } from './cloud/autoSave';
+import { loadSession, useCloudSession } from './cloud/cloudClient';
+import { useCloudLinks } from './cloud/cloudLinks';
+import { isCloudProject, openCloudItem, saveToCloudQuietly, TOAST_EVENT } from './cloud/cloudSaved';
+import { CloudStatus } from './components/CloudStatus';
 import { BugReportModal } from './components/BugReportModal';
 import { StatusBar } from './components/StatusBar';
 import { Toolbar } from './components/Toolbar';
@@ -217,6 +223,23 @@ export const App: React.FC = () => {
     else setPythonEditorOpen((v) => !v);
   };
   const [shareModalMode, setShareModalMode] = useState<'create' | 'open' | null>(null);
+  const [cloudMode, setCloudMode] = useState<CloudMode | null>(null);
+  useCloudAutoSave();
+  const cloudSession = useCloudSession();
+  /** Ctrl+S / File → Save: cloud projects go to the cloud, everything else to disk. */
+  const saveActiveProject = useCallback(() => {
+    const state = useEditorStore.getState();
+    const id = state.activeProjectId;
+    if (!IS_EXAM_EDITION && !state.appSettings.examMode && isCloudProject(id)) {
+      void saveToCloudQuietly(id, state.appSettings.language === 'de').then((r) => {
+        if (r === 'conflict') setCloudMode('save');
+      });
+      return;
+    }
+    void state.saveProjectFile(false);
+  }, []);
+  const cloudRecentAll = useCloudLinks((s) => s.recent);
+  const cloudRecent = cloudSession ? cloudRecentAll.filter((r) => r.userId === cloudSession.user.id).slice(0, 3) : [];
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -230,6 +253,12 @@ export const App: React.FC = () => {
       toastTimerRef.current = null;
     }, 2500);
   }, []);
+
+  useEffect(() => {
+    const onToast = (e: Event) => showToast((e as CustomEvent<string>).detail);
+    window.addEventListener(TOAST_EVENT, onToast);
+    return () => window.removeEventListener(TOAST_EVENT, onToast);
+  }, [showToast]);
   const [nodeStyleTarget, setNodeStyleTarget] = useState<{
     diagramId: string;
     nodeId: string;
@@ -266,6 +295,22 @@ export const App: React.FC = () => {
       setSettingsLoaded(true);
     });
   }, [loadAppSettings]);
+
+  // Link from the cloud portal (?cloudItem=ID): open that cloud file, signing in first if needed.
+  useEffect(() => {
+    if (IS_EXAM_EDITION || typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const itemId = params.get('cloudItem');
+    if (!itemId) return;
+    setCurrentPath('/app');
+    window.history.replaceState(null, '', '/app');
+    if (useEditorStore.getState().appSettings.examMode) return;
+    if (!loadSession()) {
+      setCloudMode('open');
+      return;
+    }
+    void openCloudItem(itemId, useEditorStore.getState().appSettings.language === 'de');
+  }, []);
 
   // Auto-open shared link (#s=ID.KEY) in URL hash (disabled in Exam Edition)
   useEffect(() => {
@@ -390,7 +435,7 @@ export const App: React.FC = () => {
             void state.openProjectFile();
             break;
           case 'file-save-project':
-            void state.saveProjectFile(false);
+            saveActiveProject();
             break;
           case 'file-save-project-as':
             void state.saveProjectFile(true);
@@ -569,7 +614,8 @@ export const App: React.FC = () => {
 
       if (mod && key === 's') {
         e.preventDefault();
-        void state.saveProjectFile(e.shiftKey);
+        if (e.shiftKey) void state.saveProjectFile(true);
+        else saveActiveProject();
         return;
       }
 
@@ -717,7 +763,7 @@ export const App: React.FC = () => {
       command('new-project', t.menu.newProject, () => state.newProject(), 'Ctrl+N'),
       command('new-diagram', text('Neues Struktogramm', 'New structogram'), () => state.addDiagram(), 'Ctrl+Shift+N', 'diagramm'),
       command('open', t.menu.openProject, () => void state.openProjectFile(), 'Ctrl+O', 'datei file'),
-      command('save', text('Projekt speichern', 'Save project'), () => void state.saveProjectFile(false), 'Ctrl+S'),
+      command('save', text('Projekt speichern', 'Save project'), saveActiveProject, 'Ctrl+S'),
       command('save-as', text('Projekt speichern unter', 'Save project as'), () => void state.saveProjectFile(true), 'Ctrl+Shift+S'),
       ...NODE_TOOL_ORDER.map((type, i) => command(`insert-${type}`, `${text('Einfügen', 'Insert')}: ${t.tools[type]}`, () => state.setActiveInsertTool(type), String(i + 1), 'baustein element')),
       command('undo', t.menu.undo, () => state.undo(), 'Ctrl+Z'),
@@ -742,6 +788,9 @@ export const App: React.FC = () => {
       list.push(
         command('share', text('Link zum Teilen erstellen', 'Create share link'), () => setShareModalMode('create'), undefined, 'teilen share'),
         command('share-open', text('Geteilten Link öffnen', 'Open shared link'), () => setShareModalMode('open'), undefined, 'share'),
+        command('cloud-open', text('Aus Cloud öffnen', 'Open from cloud'), () => setCloudMode('open'), undefined, 'cloud online laden'),
+        command('cloud-save', text('In Cloud speichern', 'Save to cloud'), () => setCloudMode('save'), undefined, 'cloud online sync'),
+        command('cloud-save-as', text('In Cloud speichern unter', 'Save to cloud as'), () => setCloudMode('saveAs'), undefined, 'cloud online'),
         command('bug', text('Fehler melden', 'Report a bug'), () => setBugReportOpen(true), undefined, 'bug feedback'),
         command('language', text('Sprache anfragen', 'Request a language'), () => setLanguageRequestOpen(true), undefined, 'sprache language übersetzung translation wunsch'),
       );
@@ -765,6 +814,7 @@ export const App: React.FC = () => {
     '/hus-struktogrammer-alternative',
     '/faq',
     '/download',
+    '/datenschutz',
   ];
 
   const isBlogRoute =
@@ -901,8 +951,11 @@ export const App: React.FC = () => {
               onRequestLanguage={requestLanguage}
               onCreateShareLink={IS_EXAM_EDITION ? undefined : () => setShareModalMode('create')}
               onOpenShareLink={IS_EXAM_EDITION ? undefined : () => setShareModalMode('open')}
+              onOpenCloud={IS_EXAM_EDITION ? undefined : setCloudMode}
+              onSaveProject={saveActiveProject}
             />
             <ProjectTabs />
+            {!IS_EXAM_EDITION && <CloudStatus onOpenCloud={() => setCloudMode('save')} />}
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
@@ -989,6 +1042,9 @@ export const App: React.FC = () => {
               shortcutOpen={formatShortcut('Ctrl+O')}
               onStart={() => markStarted(activeProject.id)}
               onOpen={() => void useEditorStore.getState().openProjectFile()}
+              onOpenCloud={!IS_EXAM_EDITION && !examMode && cloudSession ? () => setCloudMode('open') : undefined}
+              cloudRecent={!IS_EXAM_EDITION && !examMode ? cloudRecent : []}
+              onOpenCloudItem={(itemId) => void openCloudItem(itemId, appLanguage === 'de')}
             />
           )}
           {toastMessage && (
@@ -1094,6 +1150,7 @@ export const App: React.FC = () => {
               setHelpOpen(true);
             }}
           />
+          {cloudMode && !IS_EXAM_EDITION && !examMode && <CloudModal mode={cloudMode} onClose={() => setCloudMode(null)} />}
           {shareModalMode && (
             <ShareModal
               mode={shareModalMode}

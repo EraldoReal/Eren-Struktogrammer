@@ -12,9 +12,9 @@ export interface SiteHeaderProps {
   onSwitchLanguage?: (lang: 'de' | 'en') => void;
 }
 
-const WRAP = 'mx-auto w-full max-w-7xl px-4 sm:px-6';
+const WRAP = 'mx-auto w-full max-w-[88rem] px-4 sm:px-6 lg:px-8';
 const NAV_BTN_PRIMARY =
-  'inline-flex items-center justify-center gap-2 rounded-full bg-blue-600 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 cursor-pointer';
+  'whitespace-nowrap inline-flex items-center justify-center gap-2 rounded-full bg-blue-600 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 cursor-pointer';
 
 export const SiteHeader: React.FC<SiteHeaderProps> = ({
   active,

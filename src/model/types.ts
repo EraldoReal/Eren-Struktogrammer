@@ -182,6 +182,8 @@ export interface AppSettings {
   defaultStyle: DiagramStyle;
   showInsertionHints: boolean;
   enableSuggestions: boolean;
+  /** Optional cloud: upload linked projects automatically after changes. */
+  cloudAutoSave?: boolean;
   acceptSuggestionsWithEnter: boolean;
   /** Superseded by structogramCheckMode, still read from older settings. */
   enableVariableCheck: boolean;

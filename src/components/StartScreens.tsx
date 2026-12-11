@@ -1,6 +1,6 @@
 /** What a user sees in a project in which nothing has happened yet. */
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { FileText, FilePlus2, FolderOpen, Lightbulb } from 'lucide-react';
+import { Cloud, FileText, FilePlus2, FolderOpen, Lightbulb } from 'lucide-react';
 import { START_TIPS } from '../data/startTips.ts';
 import { fileName, RECENT_ON_START } from '../utils/fileName.ts';
 import { pickForThisStart } from '../utils/motifRotation.ts';
@@ -25,7 +25,12 @@ export const EmptyProject: React.FC<{
   onStart: () => void;
   onOpen: () => void;
   onOpenRecent: (path: string) => void;
-}> = ({ isDe, exam, showRecent, motifs, recentFiles, mod, shortcutOpen, onStart, onOpen, onOpenRecent }) => {
+  /** only while signed in to the optional cloud */
+  onOpenCloud?: () => void;
+  /** last cloud files of the signed-in account */
+  cloudRecent?: readonly { itemId: string; name: string }[];
+  onOpenCloudItem?: (itemId: string) => void;
+}> = ({ isDe, exam, showRecent, motifs, recentFiles, mod, shortcutOpen, onStart, onOpen, onOpenRecent, onOpenCloud, cloudRecent = [], onOpenCloudItem }) => {
   const tip = START_TIPS[pickForThisStart('strukto.tip', START_TIPS.length)];
   const recent = showRecent ? recentFiles.slice(0, RECENT_ON_START) : [];
   const root = useRef<HTMLDivElement>(null);
@@ -74,9 +79,16 @@ export const EmptyProject: React.FC<{
             <span className="text-[0.8125rem] font-semibold">{isDe ? 'Datei öffnen' : 'Open a file'}</span>
             <span className="text-xs text-slate-400">{shortcutOpen}</span>
           </button>
+          {onOpenCloud && !exam && (
+            <button type="button" className={CHOICE} onClick={onOpenCloud} data-testid="start-cloud">
+              <Cloud className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              <span className="text-[0.8125rem] font-semibold">{isDe ? 'Aus Cloud laden' : 'Load from cloud'}</span>
+              <span className="text-xs text-slate-400">Best-Tools Cloud</span>
+            </button>
+          )}
         </div>
       </div>
-      {(!exam || recent.length > 0) && (
+      {(!exam || recent.length > 0 || cloudRecent.length > 0) && (
         <div className={`anim-rise flex w-[24.75rem] max-w-full flex-col gap-3 ${withMotif ? '@min-[86rem]:w-full' : ''}`}>
         {recent.length > 0 && (
           <div data-testid="start-recent" className="text-left">
@@ -91,6 +103,22 @@ export const EmptyProject: React.FC<{
               >
                 <FileText className="h-4 w-4 shrink-0 text-slate-400" />
                 <span className="truncate">{fileName(path)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {!exam && cloudRecent.length > 0 && onOpenCloudItem && (
+          <div data-testid="start-cloud-recent" className="text-left">
+            <h3 className="mb-1 text-xs font-semibold text-slate-500 dark:text-slate-400">{isDe ? 'Zuletzt in der Cloud' : 'Recent in the cloud'}</h3>
+            {cloudRecent.map((file) => (
+              <button
+                key={file.itemId}
+                type="button"
+                onClick={() => onOpenCloudItem(file.itemId)}
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left text-[0.8125rem] cursor-pointer transition-colors duration-150 hover:bg-white dark:hover:bg-slate-900"
+              >
+                <Cloud className="h-4 w-4 shrink-0 text-blue-500" />
+                <span className="truncate">{file.name}</span>
               </button>
             ))}
           </div>

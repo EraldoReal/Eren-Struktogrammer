@@ -8,6 +8,7 @@ import type { StruktogrammDocument } from '../model/types';
 import { DownloadNoticeModal, type DownloadPlatform } from './DownloadNoticeModal';
 import { DownloadPageContent } from './DownloadPageContent';
 import { useEditorStore } from '../store/editorStore';
+import { PrivacyPolicy } from './PrivacyPolicy';
 
 const GITHUB_REPO_URL = 'https://github.com/EraldoReal/Eren-Struktogrammer';
 
@@ -16,7 +17,8 @@ export type SeoPageRoute =
   | '/operatorenliste-abitur'
   | '/hus-struktogrammer-alternative'
   | '/faq'
-  | '/download';
+  | '/download'
+  | '/datenschutz';
 
 export interface SeoPageProps {
   route: SeoPageRoute;
@@ -69,6 +71,11 @@ const PAGE_META: Record<SeoPageRoute, { title: string; description: string }> = 
     title: 'Download: Struktogramm-Editor für Windows, macOS & Linux | Eren Struktogrammer',
     description:
       'Eren Struktogrammer herunterladen: Installer für Windows, macOS und Linux (AppImage, .deb, .rpm) sowie die Prüfungsversion. Kostenlos, ohne Java, komplett offline.',
+  },
+  '/datenschutz': {
+    title: 'Impressum & Datenschutzerklärung | Eren Struktogrammer',
+    description:
+      'Impressum und Datenschutzerklärung für Eren Struktogrammer, die Desktop-Apps und die freiwillige Best-Tools Cloud.',
   },
   '/faq': {
     title: 'Häufige Fragen (FAQ) – Struktogramme online erstellen | Eren Struktogrammer',
@@ -124,6 +131,29 @@ export const SeoSubPage: React.FC<SeoPageProps> = ({
           <ArrowLeft className="w-3.5 h-3.5" />
           Zurück zur Startseite
         </button>
+
+        {route === '/datenschutz' && (
+          <article className="bg-white border border-neutral-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-6 text-sm leading-relaxed text-neutral-700 max-w-3xl">
+            <div className="space-y-2">
+              <h1 className="text-2xl sm:text-3xl font-semibold text-neutral-900">Impressum</h1>
+              <p className="text-xs text-neutral-500">Angaben gemäß § 5 DDG</p>
+              <p>
+                Eren Kazokoglu
+                <br />
+                Wiesach 13
+                <br />
+                73230 Kirchheim unter Teck
+                <br />
+                E-Mail: <a href="mailto:info@best-tools.app" className="text-blue-600 hover:underline">info@best-tools.app</a>
+              </p>
+              <p className="text-xs">Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV: Eren Kazokoglu, Anschrift wie oben.</p>
+            </div>
+            <div className="space-y-3">
+              <h2 className="text-xl font-semibold text-neutral-900">Datenschutzerklärung</h2>
+              <PrivacyPolicy lang="de" headingClassName="font-semibold text-base text-neutral-900" />
+            </div>
+          </article>
+        )}
 
         {route === '/download' && (
           <DownloadPageContent isDe={language === 'de'} onDownload={setDownloadModal} onLaunchEditor={onLaunchEditor} />

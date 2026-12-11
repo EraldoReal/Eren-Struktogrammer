@@ -1,3 +1,4 @@
+import { PrivacyPolicy } from './PrivacyPolicy';
 import React, { useEffect, useState } from 'react';
 import {
   X,
@@ -539,46 +540,10 @@ export const HelpModal: React.FC<HelpModalProps> = ({
                     : 'border-slate-200 bg-white text-slate-600'
                 }`}
               >
-                <h4 className="font-semibold text-sm text-slate-800 dark:text-slate-100">
-                  {lang === 'de'
-                    ? 'Hinweis zu Datenschutz & lokaler Verarbeitung'
-                    : 'Privacy & Local Processing Notice'}
-                </h4>
-                <p>
-                  {lang === 'de'
-                    ? `${t.app.title} verarbeitet alle Struktogramme, Projekte und Einstellungen standardmäßig ausschließlich lokal in Ihrem Browser bzw. auf Ihrem Gerät. Alle Schriftarten sind lokal eingebunden und es werden keine Tracking-Cookies eingesetzt.`
-                    : `${t.app.title} processes all structograms, projects, and settings locally in your browser or on your device by default. All fonts are bundled locally and no tracking cookies are used.`}
-                </p>
-                <p>
-                  {lang === 'de'
-                    ? 'Optionales 24h-Link-Teilen: Wenn Sie aktiv „Datei → Link erstellen (24h)…“ auslösen, wird das Projekt vor dem Upload lokal per AES-GCM Ende-zu-Ende verschlüsselt. Der Server speichert ausschließlich die verschlüsselten Daten unter einer zufälligen Kurz-ID und löscht sie spätestens nach 24 Stunden automatisch. Der Entschlüsselungsschlüssel steht nur hinter dem „#“ im Link und wird niemals an den Server übertragen.'
-                    : 'Optional 24h Share Links: Only when you actively trigger “File → Create Share Link (24h)…” is the project encrypted locally using AES-GCM before upload. The server stores only the encrypted payload under a random short ID and deletes it automatically after at most 24 hours. The decryption key stays in the URL fragment (“#”) and is never sent to the server.'}
-                </p>
-                <p>
-                  {lang === 'de'
-                    ? 'Fehler melden: Wenn Sie über „Hilfe → Fehler melden…“ aktiv einen Bericht senden, speichert unser eigener Server in Deutschland Ihre Beschreibung, die App-Version, Plattform, Sprache, Fenstergröße und den Browser-Kennzeichner (User-Agent) sowie – nur falls angegeben – Ihre E-Mail-Adresse für Rückfragen. Ihre IP-Adresse wird nicht gespeichert, sondern nur kurzzeitig als anonymisierter Hash zur Spam-Abwehr genutzt. Ihre Struktogramme werden nicht übertragen. Die Desktop-App fragt beim Start bei GitHub nach einer neueren Version (in den Einstellungen abschaltbar). Berichte werden ausschließlich zur Fehlerbehebung verwendet und spätestens nach 12 Monaten automatisch gelöscht (Art. 6 Abs. 1 lit. a/f DSGVO). Nur bei „Falsche Übersetzung melden“ im Python-Fenster werden zusätzlich die umgewandelten Struktogramme, der erzeugte Python-Code und die Übersetzungs-Warnungen gespeichert.'
-                    : 'Bug reports: When you actively send a report via “Help → Report a Bug…”, our own server in Germany stores your description, the app version, platform, language, window size and browser identifier (user agent) and – only if provided – your email address for follow-up questions. Your IP address is not stored; it is only used briefly as an anonymized hash for spam protection. Your diagrams are not transmitted. The desktop app asks GitHub for a newer version at start-up (can be turned off in the settings). Reports are used solely to fix bugs and are automatically deleted after at most 12 months (Art. 6(1)(a)/(f) GDPR). Only “Report a wrong translation” in the Python dialog additionally stores the converted structograms, the generated Python code and the translation warnings.'}
-                </p>
-                <h4 className="font-semibold text-sm text-slate-800 dark:text-slate-100 pt-2">
-                  {lang === 'de'
-                    ? 'Webanalyse durch selbstgehostetes Umami'
-                    : 'Web Analytics via Self-Hosted Umami'}
-                </h4>
-                <p>
-                  {lang === 'de'
-                    ? 'Wir nutzen auf dieser Website das Open-Source-Analysetool Umami, um die Nutzung unserer Website statistisch auszuwerten und unser Angebot zu verbessern. Umami wird vollständig auf unseren eigenen Servern in Deutschland betrieben.'
-                    : 'We use the open-source analytics tool Umami on this website to statistically evaluate usage and improve our offering. Umami is operated entirely on our own servers in Germany.'}
-                </p>
-                <p>
-                  {lang === 'de'
-                    ? 'Das Tool verwendet keine Cookies und speichert keine personenbezogenen Daten. Ihre IP-Adresse wird nicht gespeichert, sondern unmittelbar nach dem Aufruf anonymisiert gehasht. Ein Rückschluss auf Ihre Person oder ein seitenübergreifendes Tracking (Cross-Site-Tracking) ist technisch ausgeschlossen.'
-                    : 'The tool does not use cookies and does not store personal data. Your IP address is not stored, but immediately anonymized via hashing upon request. Any identification of your person or cross-site tracking is technically excluded.'}
-                </p>
-                <p>
-                  {lang === 'de'
-                    ? 'Rechtsgrundlage für die Datenverarbeitung ist unser berechtigtes Interesse an der bedarfsgerechten Gestaltung und Optimierung unseres Webangebots gemäß Art. 6 Abs. 1 lit. f DSGVO.'
-                    : 'The legal basis for data processing is our legitimate interest in the needs-based design and optimization of our web offering pursuant to Art. 6(1)(f) GDPR.'}
-                </p>
+                <h3 className="font-semibold text-base text-slate-800 dark:text-slate-100">
+                  {lang === 'de' ? 'Datenschutzerklärung' : 'Privacy policy'}
+                </h3>
+                <PrivacyPolicy lang={lang} />
               </div>
             </div>
           )}

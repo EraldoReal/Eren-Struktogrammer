@@ -33,6 +33,10 @@ const SEO_META: Record<SeoPageRoute, { title: string; description: string }> = {
     description:
       'Eren Struktogrammer herunterladen: Installer für Windows, macOS und Linux (AppImage, .deb, .rpm) sowie die Prüfungsversion. Kostenlos, ohne Java, komplett offline.',
   },
+  '/datenschutz': {
+    title: 'Impressum & Datenschutzerklärung | Eren Struktogrammer',
+    description: 'Impressum und Datenschutzerklärung für Eren Struktogrammer, die Desktop-Apps und die freiwillige Best-Tools Cloud.',
+  },
   '/faq': {
     title: 'Häufige Fragen (FAQ) – Struktogramme online erstellen | Eren Struktogrammer',
     description:

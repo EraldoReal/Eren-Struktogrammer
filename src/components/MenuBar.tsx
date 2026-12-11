@@ -1,3 +1,4 @@
+import { useCloudLinks } from '../cloud/cloudLinks';
 import React, { useEffect, useRef, useState } from 'react';
 import { AppLogo } from './AppLogo';
 import { Check, ChevronRight } from 'lucide-react';
@@ -29,6 +30,9 @@ export interface MenuBarProps {
   onOpenUpdate?: () => void;
   onCreateShareLink?: () => void;
   onOpenShareLink?: () => void;
+  onOpenCloud?: (mode: 'open' | 'save' | 'saveAs') => void;
+  /** Save: cloud projects to the cloud, others to disk. */
+  onSaveProject?: () => void;
 }
 
 type MenuKey = 'file' | 'edit' | 'insert' | 'view' | 'options' | 'help';
@@ -162,6 +166,8 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   onOpenUpdate,
   onCreateShareLink,
   onOpenShareLink,
+  onOpenCloud,
+  onSaveProject,
 }) => {
   const isDesktop = getPlatformAdapter().isDesktop;
   const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
@@ -180,6 +186,8 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   const newProject = useEditorStore((s) => s.newProject);
   const openProjectFile = useEditorStore((s) => s.openProjectFile);
   const saveProjectFile = useEditorStore((s) => s.saveProjectFile);
+  const activeProjectIdForCloud = useEditorStore((s) => s.activeProjectId);
+  const cloudLinked = useCloudLinks((s) => !!s.links[activeProjectIdForCloud]);
   const closeProject = useEditorStore((s) => s.closeProject);
   const openRecentFile = useEditorStore((s) => s.openRecentFile);
   const clearRecentFiles = useEditorStore((s) => s.clearRecentFiles);
@@ -360,9 +368,9 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                       onClick={() => closeAndRun(() => void openProjectFile())}
                     />
                     <MenuItem
-                      label={t.menu.saveProject}
+                      label={t.menu.saveProject + (cloudLinked && !appSettings.examMode ? ' (Cloud)' : '')}
                       shortcut="Ctrl+S"
-                      onClick={() => closeAndRun(() => void saveProjectFile(false))}
+                      onClick={() => closeAndRun(() => (onSaveProject ? onSaveProject() : void saveProjectFile(false)))}
                     />
                     <MenuItem
                       label={t.menu.saveProjectAs}
@@ -458,6 +466,27 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                         </div>
                       )}
                     </div>
+
+                    {!IS_EXAM_EDITION && onOpenCloud && (
+                      <>
+                        <MenuDivider />
+                        <MenuItem
+                          label={isDe ? 'Aus Cloud öffnen…' : 'Open from cloud…'}
+                          disabled={appSettings.examMode}
+                          onClick={() => closeAndRun(() => onOpenCloud('open'))}
+                        />
+                        <MenuItem
+                          label={isDe ? 'In Cloud speichern' : 'Save to cloud'}
+                          disabled={appSettings.examMode}
+                          onClick={() => closeAndRun(() => onOpenCloud('save'))}
+                        />
+                        <MenuItem
+                          label={isDe ? 'In Cloud speichern unter…' : 'Save to cloud as…'}
+                          disabled={appSettings.examMode}
+                          onClick={() => closeAndRun(() => onOpenCloud('saveAs'))}
+                        />
+                      </>
+                    )}
 
                     {!IS_EXAM_EDITION && (
                       <>

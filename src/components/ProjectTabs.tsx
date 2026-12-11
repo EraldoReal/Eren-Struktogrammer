@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Plus, X } from 'lucide-react';
+import { AlertTriangle, Cloud, CloudOff, Loader2, Plus, X } from 'lucide-react';
+import { useCloudLinks } from '../cloud/cloudLinks';
+import { useAutoSaveStatus } from '../cloud/autoSave';
 import { confirmAction } from '../utils/confirm';
 import { useEditorStore } from '../store/editorStore';
 import { getTranslations } from '../store/i18n';
@@ -64,6 +66,7 @@ export const ProjectTabs: React.FC = () => {
                 : 'text-slate-600 dark:text-slate-400 border-transparent hover:bg-slate-200/70 dark:hover:bg-slate-800'
             }`}
           >
+            <CloudMark projectId={project.id} isDe={language === 'de'} />
             {project.dirty && (
               <span
                 className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"
@@ -136,5 +139,28 @@ export const ProjectTabs: React.FC = () => {
         <Plus className="w-3.5 h-3.5" />
       </button>
     </div>
+  );
+};
+
+/** Small marker in front of the tab name for projects that live in the cloud. */
+const CloudMark: React.FC<{ projectId: string; isDe: boolean }> = ({ projectId, isDe }) => {
+  const link = useCloudLinks((s) => s.links[projectId]);
+  const status = useAutoSaveStatus((s) => s.byProject[projectId]?.state);
+  const examMode = useEditorStore((s) => s.appSettings.examMode ?? false);
+  if (!link || examMode) return null;
+  const t = (de: string, en: string) => (isDe ? de : en);
+  const cls = 'h-3.5 w-3.5 shrink-0';
+  if (status === 'saving')
+    return <Loader2 className={`${cls} animate-spin text-blue-500`} aria-label={t('Speichert in der Cloud…', 'Saving to the cloud…')} />;
+  if (status === 'conflict')
+    return <AlertTriangle className={`${cls} text-amber-500`} aria-label={t('Cloud-Konflikt: Datei → In Cloud speichern', 'Cloud conflict: File → Save to cloud')} />;
+  if (status === 'error')
+    return <CloudOff className={`${cls} text-amber-500`} aria-label={t('Cloud nicht erreichbar, versucht es später', 'Cloud unreachable, will retry')} />;
+  return (
+    <Cloud
+      className={`${cls} text-blue-500`}
+      data-testid="tab-cloud"
+      aria-label={t(`In der Cloud: „${link.name}“, Version ${link.version}`, `In the cloud: “${link.name}”, version ${link.version}`)}
+    />
   );
 };

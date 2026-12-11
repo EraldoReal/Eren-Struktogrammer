@@ -10,6 +10,7 @@ import { convertDiagramToPython } from '../engine/pythonExport';
 import type { StruktogrammDocument } from '../model/types';
 import { useEditorStore } from '../store/editorStore';
 import { DownloadNoticeModal, type DownloadPlatform } from './DownloadNoticeModal';
+import { AllFeaturesSection, ExamSection, ShareCloudSection, SwitchSection } from './LandingSections';
 
 const GITHUB_REPO_URL = 'https://github.com/EraldoReal/Eren-Struktogrammer';
 const VERSION_BAND_KEY = 'strukto.versionBand.dismissed';
@@ -138,8 +139,8 @@ const BTN_PRIMARY =
   'inline-flex items-center justify-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 cursor-pointer';
 const BTN_SECONDARY =
   'inline-flex items-center justify-center gap-2 rounded-full border border-neutral-200 bg-neutral-100 px-5 py-2.5 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-200 cursor-pointer';
-const CARD = 'min-w-0 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6 shadow-xs';
-const WRAP = 'mx-auto w-full max-w-7xl px-4 sm:px-6';
+const CARD = 'min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 shadow-xs';
+const WRAP = 'mx-auto w-full max-w-[88rem] px-4 sm:px-6 lg:px-8';
 const SECTION_TITLE = 'text-xl font-semibold tracking-tight text-neutral-900 sm:text-2xl';
 const CHIP = 'rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-xs font-medium text-neutral-700';
 
@@ -218,7 +219,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         },
         {
           q: 'Werden meine Struktogramme auf einen Server hochgeladen?',
-          a: 'Nein. Alle Diagramme, Einstellungen und Fonts bleiben zu 100 % lokal im Browser bzw. auf deinem Rechner. Es gibt kein Tracking und keine Cloud-Pflicht.',
+          a: 'Nur wenn du es willst. Standardmäßig bleiben alle Diagramme und Einstellungen lokal im Browser bzw. auf deinem Rechner. Hochgeladen wird nur, wenn du selbst einen Teilen-Link erstellst (verschlüsselt, 24 Stunden) oder die freiwillige Cloud nutzt.',
+        },
+        {
+          q: 'Was ist der Unterschied zwischen Prüfungsmodus und Prüfungsversion?',
+          a: 'Den Prüfungsmodus schaltest du in jeder normalen App in den Einstellungen ein, er sperrt alle Hilfen und zeigt ein rotes Banner. Die Prüfungsversion ist eine eigene App für Schul-PCs, in der der Modus fest an ist und die keinerlei Internetverbindung aufbaut.',
+        },
+        {
+          q: 'Kann ich das Struktogramm als Programm laufen lassen?',
+          a: 'Ja. Jedes Struktogramm lässt sich in Python umwandeln. In der Desktop-App kannst du das Programm direkt ausführen, auch mit Eingaben über input(), komplett offline. Im Browser kannst du den Code kopieren.',
         },
         {
           q: 'Kann ich eigene Operatoren ergänzen?',
@@ -236,7 +245,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         },
         {
           q: 'Are my diagrams uploaded to any server?',
-          a: 'No. All diagrams, custom operators, settings, and fonts stay 100% local in your browser or on your device. No tracking, no cloud lock-in.',
+          a: 'Only if you want. By default all diagrams and settings stay local in your browser or on your device. Data is uploaded only when you create a share link (encrypted, 24 hours) or use the optional cloud.',
+        },
+        {
+          q: 'What is the difference between exam mode and the exam edition?',
+          a: 'Exam mode is a switch in the settings of every normal app; it locks all helpers and shows a red banner. The exam edition is a separate app for school PCs with exam mode locked on and no internet connection at all.',
+        },
+        {
+          q: 'Can I run my structogram as a program?',
+          a: 'Yes. Every structogram converts to Python. In the desktop app you can run it directly, including input(), fully offline. In the browser you can copy the code.',
         },
         {
           q: 'Can I add my own custom operators?',
@@ -273,7 +290,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         )}
 
         {/* Hero */}
-        <section className={`${WRAP} flex flex-col items-center py-12 text-center sm:py-16`}>
+        <section className={`${WRAP} flex flex-col items-center py-10 text-center sm:py-12`}>
           {!bandDismissed && (
             <div
               aria-label={t('Neue Version', 'New version')}
@@ -313,11 +330,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               {t('Herunterladen', 'Download')}
             </a>
           </div>
+          <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-neutral-500">
+            {[
+              t('Kostenlos', 'Free'),
+              t('Ohne Java', 'No Java'),
+              t('Ohne Konto', 'No account'),
+              t('Deutsch & Englisch', 'English & German'),
+              t('Prüfungsversion für Schulen', 'Exam edition for schools'),
+            ].map((x) => (
+              <li key={x} className="flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+                {x}
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* The product, shown with its own output */}
-        <section id="funktionen" aria-label={t('Funktionen', 'Features')} className="scroll-mt-14 border-y border-neutral-200/80 bg-neutral-50/80 py-10 sm:py-12">
-          <div className={`${WRAP} grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12`}>
+        <section id="funktionen" aria-label={t('Funktionen', 'Features')} className="scroll-mt-14 border-y border-neutral-200/80 bg-neutral-50/80 py-8 sm:py-10">
+          <div className={`${WRAP} grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12`}>
             <div className={`${CARD} lg:col-span-7`}>
               <CardHead
                 title={t('Zeichnen', 'Draw')}
@@ -337,11 +368,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <div className={`${CARD} flex flex-col lg:col-span-5`}>
               <CardHead
                 title={t('Wird zu Python', 'Turns into Python')}
-                text={t('Dasselbe Struktogramm, vom Programm umgewandelt. In der Desktop-App auch offline ausführbar.', 'The same diagram, converted by the app. The desktop app also runs it offline.')}
+                text={t('Dasselbe Struktogramm, per Klick umgewandelt. In der Desktop-App läuft es direkt, auch mit Eingaben und ohne Internet.', 'The same diagram, converted in one click. The desktop app runs it right away, with input and without internet.')}
               />
-              <pre className="flex-1 overflow-x-auto rounded-xl bg-neutral-900 p-4 font-mono text-[0.8125rem] leading-6 text-neutral-100">
+              <pre className="flex-1 overflow-x-auto rounded-t-xl bg-neutral-900 p-4 font-mono text-[0.8125rem] leading-6 text-neutral-100">
                 <code>{demoPython}</code>
               </pre>
+              <div className="rounded-b-xl border-t border-neutral-700 bg-neutral-950 px-4 py-3 font-mono text-[0.8125rem] leading-6 text-neutral-300">
+                <div className="mb-1 flex items-center gap-2 font-sans text-xs text-neutral-400">
+                  <span className="rounded bg-emerald-600 px-1.5 py-0.5 font-semibold text-white">▶ {t('Ausführen', 'Run')}</span>
+                  {t('Konsole', 'Console')}
+                </div>
+                <div>
+                  <span className="text-neutral-500">&gt;&gt;&gt; </span>
+                  {isDe ? 'notenschnittBerechnen([2, 1, 3])' : 'calculateAverage([2, 1, 3])'}
+                </div>
+                <div className="text-emerald-400">2.0</div>
+              </div>
             </div>
 
             <div className={`${CARD} lg:col-span-4`}>
@@ -403,15 +445,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 title={t('Prüfungsmodus', 'Exam mode')}
                 text={t('Schaltet alle Hilfen ab und zeigt das deutlich an. Für Schulen gibt es eine eigene Prüfungsversion.', 'Switches every helper off and shows it clearly. Schools get a separate exam edition.')}
               />
-              <div className="mt-auto pt-2">
+              <div className="mt-auto flex items-center justify-between gap-3 pt-2">
                 <span className="inline-block rounded-md bg-red-600 px-2.5 py-1 text-xs font-bold text-white">{t('! PRÜFUNG', '! EXAM')}</span>
+                <a href="#pruefung" className="inline-flex items-center gap-1 text-sm font-medium text-blue-700 hover:underline">
+                  {t('Was genau gesperrt wird', 'What exactly is locked')}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </a>
               </div>
             </div>
 
             <div className={`${CARD} flex flex-col lg:col-span-4`}>
               <CardHead
                 title={t('Deine Daten bleiben bei dir', 'Your data stays with you')}
-                text={t('Kein Konto, keine Cloud-Pflicht. Projekte speicherst du als Datei auf deinem Gerät.', 'No account, no cloud. Projects are saved as files on your device.')}
+                text={t('Kein Konto nötig. Projekte speicherst du als Datei auf deinem Gerät, die Cloud ist freiwillig.', 'No account needed. Projects are saved as files on your device; the cloud is optional.')}
               />
               <ul className="mt-auto flex flex-wrap gap-1.5 pt-2 font-mono">
                 {['.stgp', '.stgr', '.nsd'].map((item) => (
@@ -422,8 +468,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </section>
 
+        <ExamSection t={t} onDownload={setDownloadModal} />
+        <SwitchSection t={t} isDe={isDe} />
+        <ShareCloudSection t={t} />
+        <AllFeaturesSection t={t} isDe={isDe} />
+
         {/* Download */}
-        <section id="downloads" className={`${WRAP} scroll-mt-14 py-10 sm:py-12`}>
+        <section id="downloads" className={`${WRAP} scroll-mt-14 py-8 sm:py-10`}>
           <h2 className={SECTION_TITLE}>{t('Als App herunterladen', 'Get the app')}</h2>
           <p className="mt-1 text-sm leading-relaxed text-neutral-500">
             {t('Die Desktop-App arbeitet komplett offline und aktualisiert sich selbst.', 'The desktop app works fully offline and updates itself.')}
@@ -458,8 +509,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </section>
 
         {/* What is a structogram + FAQ */}
-        <section id="faq" className="scroll-mt-14 border-t border-neutral-200/80 bg-neutral-50/60 py-10 sm:py-12">
-          <div className={`${WRAP} grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12`}>
+        <section id="faq" className="scroll-mt-14 border-t border-neutral-200/80 bg-neutral-50/60 py-8 sm:py-10">
+          <div className={`${WRAP} grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12`}>
             <div className={`${CARD} lg:col-span-5`}>
               <h2 className={SECTION_TITLE}>{t('Was ist ein Struktogramm?', 'What is a structogram?')}</h2>
               <p className="mt-3 text-sm leading-relaxed text-neutral-600">
@@ -491,8 +542,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </section>
 
         {/* Changelog + developer */}
-        <section className="border-t border-neutral-200/80 py-10 sm:py-12">
-          <div className={`${WRAP} grid grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-12`}>
+        <section className="border-t border-neutral-200/80 py-8 sm:py-10">
+          <div className={`${WRAP} grid grid-cols-1 items-start gap-3 sm:gap-4 lg:grid-cols-12`}>
             <div id="changelog" className={`${CARD} scroll-mt-16 lg:col-span-7`}>
               <h2 className={SECTION_TITLE}>{t('Neuigkeiten', 'Changelog')}</h2>
               <div className="mt-3 divide-y divide-neutral-200">

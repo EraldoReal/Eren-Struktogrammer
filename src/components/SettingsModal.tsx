@@ -394,6 +394,35 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
                     <span className="text-sm">{t.dialogs.showInsertionHintsLabel}</span>
                   </label>
 
+                  {!IS_EXAM_EDITION && (
+                    <div>
+                      <label
+                        className={`flex items-center gap-2.5 select-none ${
+                          draftApp.examMode ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          disabled={draftApp.examMode}
+                          checked={draftApp.examMode ? false : (draftApp.cloudAutoSave ?? false)}
+                          onChange={(e) => setDraftApp((prev) => ({ ...prev, cloudAutoSave: e.target.checked }))}
+                          className="w-4 h-4 rounded accent-blue-600"
+                          data-testid="cloud-autosave"
+                        />
+                        <span className="text-sm">
+                          {draftApp.language === 'de'
+                            ? 'Cloud-Projekte automatisch speichern'
+                            : 'Save cloud projects automatically'}
+                        </span>
+                      </label>
+                      <p className="mt-1 pl-6 text-xs text-slate-500 dark:text-slate-400">
+                        {draftApp.language === 'de'
+                          ? 'Gilt für Projekte, die schon in der Cloud liegen. Gespeichert wird 10 Sekunden nach der letzten Änderung, höchstens alle 2 Minuten.'
+                          : 'For projects already in the cloud. Saves 10 seconds after the last change, at most every 2 minutes.'}
+                      </p>
+                    </div>
+                  )}
+
                   <div>
                     <label
                       className={`flex items-center gap-2.5 select-none ${
