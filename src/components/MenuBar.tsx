@@ -22,6 +22,7 @@ export interface MenuBarProps {
   onOpenPythonExport?: () => void;
   pythonEditorOpen?: boolean;
   onTogglePythonEditor?: () => void;
+  onOpenDeskCheck?: () => void;
   onOpenHelp: (tab?: HelpTab) => void;
   onReportBug?: () => void;
   /** "Request a language" (not in the exam edition). */
@@ -159,6 +160,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   onOpenPythonExport,
   pythonEditorOpen = false,
   onTogglePythonEditor,
+  onOpenDeskCheck,
   onOpenHelp,
   onReportBug,
   onRequestLanguage,
@@ -745,6 +747,9 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                       onClick={() => closeAndRun(() => arrangeDiagramsGrid())}
                     />
                     <MenuDivider />
+                    {onOpenDeskCheck && (
+                      <MenuItem label={isDe ? 'Schreibtischtest …' : 'Desk check …'} onClick={() => closeAndRun(onOpenDeskCheck)} />
+                    )}
                     {onTogglePythonEditor && (
                       <MenuItem
                         label={isDe ? 'Python-Editor' : 'Python editor'}

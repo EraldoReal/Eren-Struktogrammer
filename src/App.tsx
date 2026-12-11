@@ -14,7 +14,7 @@ import { PrintModal } from './components/PrintModal';
 import { ProjectTabs } from './components/ProjectTabs';
 import { PythonExportModal } from './components/PythonExportModal';
 import { PythonEditorSidebar } from './components/PythonEditorSidebar';
-import { StructogramCheckSidebar } from './components/StructogramCheckSidebar';
+import { StructogramCheckSidebar, type CheckTab } from './components/StructogramCheckSidebar';
 import { CommandPalette } from './components/CommandPalette';
 import { Onboarding } from './components/Onboarding';
 import { EmptyProject } from './components/StartScreens';
@@ -198,9 +198,15 @@ export const App: React.FC = () => {
   }, [animations]);
   const checkMode = useEditorStore((s) => structogramCheckMode(s.appSettings));
   const checkAvailable = !IS_EXAM_EDITION && checkMode !== 'off';
+  const [checkTab, setCheckTab] = useState<CheckTab>('hints');
+  const deskCheckAvailable = !IS_EXAM_EDITION && !examMode;
+  const openDeskCheck = () => {
+    setCheckTab('desk');
+    setCheckOpen(true);
+  };
   useEffect(() => {
-    if (examMode || !checkAvailable) setCheckOpen(false);
-  }, [examMode, checkAvailable]);
+    if (examMode || (!checkAvailable && checkTab === 'hints')) setCheckOpen(false);
+  }, [examMode, checkAvailable, checkTab]);
   const [pythonEditorOpen, setPythonEditorOpen] = useState(false);
   const [pythonPoppedOut, setPythonPoppedOut] = useState(false);
 
@@ -792,6 +798,7 @@ export const App: React.FC = () => {
       command('shortcuts', t.menu.shortcuts, () => { setHelpTab('shortcuts'); setHelpOpen(true); }, 'F1', 'hilfe help'),
     ];
     if (checkAvailable && !examMode) list.push(command('check', isDe ? 'Struktogramm prüfen' : 'Check structogram', () => setCheckOpen(true), undefined, 'hinweise fehler hints errors check'));
+    if (deskCheckAvailable) list.push(command('desk-check', isDe ? 'Schreibtischtest' : 'Desk check', openDeskCheck, undefined, 'trace tabelle schritt step simulator ablauf'));
     if (pythonEditorAvailable()) list.push(command('python-editor', text('Python-Editor ein- oder ausblenden', 'Show or hide Python editor'), togglePythonEditor));
     if (!IS_EXAM_EDITION) {
       if (!examMode) list.push(command('python', text('In Python umwandeln', 'Convert to Python'), openPythonExport, undefined, 'code export'));
@@ -952,6 +959,7 @@ export const App: React.FC = () => {
               onOpenPythonExport={IS_EXAM_EDITION ? undefined : openPythonExport}
               pythonEditorOpen={pythonEditorOpen || pythonPoppedOut}
               onTogglePythonEditor={pythonEditorAvailable() ? togglePythonEditor : undefined}
+              onOpenDeskCheck={deskCheckAvailable ? openDeskCheck : undefined}
               onOpenHelp={(tab = 'elements') => {
                 setHelpTab(IS_EXAM_EDITION && tab === 'download' ? 'elements' : tab);
                 setHelpOpen(true);
@@ -985,7 +993,7 @@ export const App: React.FC = () => {
             pythonEditorOpen={pythonEditorOpen || pythonPoppedOut}
             onTogglePythonEditor={pythonEditorAvailable() ? togglePythonEditor : undefined}
             checkOpen={checkOpen && !examMode}
-            onToggleCheck={checkAvailable ? () => setCheckOpen((v) => !v) : undefined}
+            onToggleCheck={checkAvailable ? () => { setCheckTab('hints'); setCheckOpen((v) => !v); } : undefined}
             onCreateShareLink={IS_EXAM_EDITION ? undefined : () => setShareModalMode('create')}
             favorites={pinned.length ? favoriteCommands(pinned, buildCommands()) : []}
             pinnedCount={pinned.length}
@@ -1065,8 +1073,11 @@ export const App: React.FC = () => {
           )}
         </div>
         <StructogramCheckSidebar
-          isOpen={checkOpen && checkAvailable && !examMode}
+          isOpen={checkOpen && !IS_EXAM_EDITION && !examMode && (checkAvailable || checkTab === 'desk')}
           onClose={() => setCheckOpen(false)}
+          tab={checkTab}
+          onTabChange={setCheckTab}
+          isDark={isDark}
           onSwitchedOff={showToast}
         />
         <OperatorsSidebar

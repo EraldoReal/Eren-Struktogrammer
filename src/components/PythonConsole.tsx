@@ -43,7 +43,7 @@ function append(entries: Entry[], added: Entry[]): Entry[] {
   return next;
 }
 
-function describeOutcome(outcome: RunOutcome, isDe: boolean): Entry {
+export function describeOutcome(outcome: RunOutcome, isDe: boolean): Entry {
   switch (outcome.kind) {
     case 'success': {
       const seconds = (outcome.durationMs / 1000).toFixed(2);
@@ -53,6 +53,14 @@ function describeOutcome(outcome: RunOutcome, isDe: boolean): Entry {
       };
     }
     case 'error':
+      if (outcome.error.type === 'StepLimit') {
+        return {
+          stream: 'error',
+          text: isDe
+            ? 'Nach 10 000 Schritten angehalten – vermutlich eine Endlosschleife.'
+            : 'Stopped after 10,000 steps – probably an endless loop.',
+        };
+      }
       if (outcome.error.type === 'OutputLimit') {
         return {
           stream: 'error',

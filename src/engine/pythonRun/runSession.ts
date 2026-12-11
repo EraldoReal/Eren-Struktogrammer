@@ -1,5 +1,5 @@
 /** Controls one Python console: worker lifetime, output batching, input, stop and time limit. */
-import type { FromWorker, OutputStream, PythonRunError, ToWorker } from './protocol.ts';
+import type { FromWorker, OutputStream, PythonRunError, ToWorker, TraceStep } from './protocol.ts';
 
 export interface WorkerLike {
   postMessage(message: ToWorker): void;
@@ -28,6 +28,8 @@ export interface RunSessionOptions {
   onPhase(phase: RunPhase): void;
   onChunks(chunks: ConsoleChunk[]): void;
   onOutcome(outcome: RunOutcome): void;
+  /** Desk check: the recorded steps, delivered right before the outcome (empty without trace marks). */
+  onTrace?(steps: TraceStep[]): void;
   /** Longest time the program may compute without finishing or asking for input. */
   runLimitMs?: number;
   loadLimitMs?: number;
@@ -123,6 +125,7 @@ export class PythonRunSession {
         break;
       case 'done':
         if (this.phase === 'running') this.busyMs += this.now() - this.segmentStart;
+        this.options.onTrace?.(message.trace ?? []);
         this.finish(
           message.error ? { kind: 'error', error: message.error } : { kind: 'success', durationMs: this.busyMs },
         );

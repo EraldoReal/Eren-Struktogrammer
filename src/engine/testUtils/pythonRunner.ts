@@ -1,7 +1,7 @@
 // Test helper: executes the in-app runner (runner.py) with real python3 and scripted input.
 import { spawnSync } from 'node:child_process';
 import runnerSource from '../pythonRun/runner.py?raw';
-import type { PythonRunError } from '../pythonRun/protocol.ts';
+import type { PythonRunError, TraceStep } from '../pythonRun/protocol.ts';
 import { PYTHON } from './python.ts';
 
 export interface RunnerCase {
@@ -15,6 +15,7 @@ export interface RunnerResult {
   prompts: string[];
   error: PythonRunError | null;
   leftover: number;
+  trace: TraceStep[];
 }
 
 const HARNESS = `
@@ -42,7 +43,8 @@ for case in data["cases"]:
     host = Host(case.get("inputs") or [])
     result = json.loads(asyncio.run(runner.run(case["code"], host)))
     results.append({"stdout": "".join(host.out["stdout"]), "stderr": "".join(host.out["stderr"]),
-                    "prompts": host.prompts, "error": result["error"], "leftover": len(host.inputs)})
+                    "prompts": host.prompts, "error": result["error"], "leftover": len(host.inputs),
+                    "trace": result.get("trace", [])})
 json.dump(results, sys.stdout)
 `;
 

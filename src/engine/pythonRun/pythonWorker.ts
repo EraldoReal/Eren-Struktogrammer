@@ -1,6 +1,6 @@
 /** Web Worker that hosts Pyodide. The interpreter files ship inside the desktop bundle. */
 import runnerSource from './runner.py?raw';
-import type { FromWorker, OutputStream, PythonRunError, ToWorker } from './protocol.ts';
+import type { FromWorker, OutputStream, PythonRunError, ToWorker, TraceStep } from './protocol.ts';
 
 interface PythonHost {
   write(stream: OutputStream, text: string): void;
@@ -46,8 +46,8 @@ async function execute(id: number, code: string, baseUrl: string): Promise<void>
       }),
   };
   try {
-    const result = JSON.parse(await run(code, host)) as { error: PythonRunError | null };
-    scope.postMessage({ type: 'done', id, error: result.error });
+    const result = JSON.parse(await run(code, host)) as { error: PythonRunError | null; trace?: TraceStep[] };
+    scope.postMessage({ type: 'done', id, error: result.error, ...(result.trace ? { trace: result.trace } : {}) });
   } catch (error) {
     scope.postMessage({ type: 'fatal', id, stage: 'run', message: describe(error) });
   }

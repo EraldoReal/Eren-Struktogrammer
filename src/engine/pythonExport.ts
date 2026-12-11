@@ -34,6 +34,11 @@ export interface PythonExportOptions {
   switchStyle?: SwitchPythonStyle;
   /** Language of generated comments. */
   lang?: 'de' | 'en';
+  /**
+   * Desk check: before every element (and at the start of every loop pass / branch) call
+   * `__strukto_step__(diagramId, nodeId, locals(), branch)`, provided by runner.py.
+   */
+  trace?: boolean;
 }
 
 export interface PythonExportWarning {
@@ -252,6 +257,8 @@ interface Ctx {
   readTargets: Set<string>; // variables filled by "Einlesen" (a parameter that is read again needs no prompt)
   joinedTexts?: string; // all texts in one string (cached) – one regex run instead of one per node
   inferred: Map<string, BaseType>;
+  /** desk check: the next emitBlock is the body of this loop and ends with an "end" marker */
+  traceLoopEnd?: string;
 }
 
 function newCtx(
@@ -1578,8 +1585,12 @@ function hasExecutableLine(lines: string[]): boolean {
 }
 
 function emitBlock(nodes: readonly DiagramNode[], level: number, ctx: Ctx, opts: Required<PythonExportOptions>): string[] {
+  const loopEnd = ctx.traceLoopEnd;
+  ctx.traceLoopEnd = undefined;
   const body: string[] = [];
   for (const n of nodes) body.push(...emitNode(n, ctx, opts));
+  // values right after the last element, before the loop counts on
+  if (loopEnd) body.push(traceCall(ctx, loopEnd, 'end'));
   if (!hasExecutableLine(body)) body.push('pass');
   return indentLines(body, level);
 }
@@ -2054,10 +2065,30 @@ function emitSwitch(node: Extract<DiagramNode, { type: 'switch' }>, ctx: Ctx, op
   return lines;
 }
 
+/** Desk-check marker (see `PythonExportOptions.trace`). */
+function traceCall(ctx: Ctx, nodeId: string, branch?: string): string {
+  const args = [JSON.stringify(ctx.diagramId), JSON.stringify(nodeId), 'locals()'];
+  if (branch) args.push(JSON.stringify(branch));
+  return `__strukto_step__(${args.join(', ')})`;
+}
+
+const LOOP_HEAD = /^(?:for|while)\b.*:(?:\s*#.*)?$/;
+
 function emitNode(node: DiagramNode, ctx: Ctx, opts: Required<PythonExportOptions>): string[] {
   const outer = ctx.nodeId;
   ctx.nodeId = node.id;
-  const lines = emitElement(node, ctx, opts);
+  const loop = node.type === 'while' || node.type === 'doWhile' || node.type === 'for';
+  if (opts.trace && loop) ctx.traceLoopEnd = node.id;
+  let lines = emitElement(node, ctx, opts);
+  ctx.traceLoopEnd = undefined;
+  if (opts.trace) {
+    if (loop) {
+      // one step per loop pass, so the loop head lights up every time round
+      const head = lines.findIndex((line) => LOOP_HEAD.test(line.replace(/\u0003[^\u0003]*\u0003/g, '')));
+      if (head >= 0) lines = [...lines.slice(0, head + 1), `    ${traceCall(ctx, node.id, 'loop')}`, ...lines.slice(head + 1)];
+    }
+    lines = [traceCall(ctx, node.id), ...lines];
+  }
   ctx.nodeId = outer;
   return lines;
 }
@@ -2071,6 +2102,14 @@ function emitElement(node: DiagramNode, ctx: Ctx, opts: Required<PythonExportOpt
     case 'if': {
       const cond = conditionOf(node.text, ctx, 'if');
       const head = cond === null ? `if True:  ${TODO(ctx, oneLine(node.text))}` : `if ${cond}:`;
+      if (opts.trace) {
+        // mark the branch that was taken (also an empty one)
+        const branch = (nodes: readonly DiagramNode[], name: string) => {
+          const body = nodes.flatMap((n) => emitNode(n, ctx, opts));
+          return indentLines([traceCall(ctx, node.id, name), ...body], 1);
+        };
+        return [head, ...branch(node.thenBranch, 'then'), 'else:', ...branch(node.elseBranch, 'else')];
+      }
       const lines = [head, ...emitBlock(node.thenBranch, 1, ctx, opts)];
       if (node.elseBranch.length > 0) {
         lines.push('else:', ...emitBlock(node.elseBranch, 1, ctx, opts));
@@ -2181,6 +2220,7 @@ function resolveOptions(user: PythonExportOptions, needsFunction: boolean): Requ
     includeMainCall: user.includeMainCall ?? true,
     switchStyle: user.switchStyle ?? 'if',
     lang: user.lang ?? 'de',
+    trace: user.trace ?? false,
   };
 }
 

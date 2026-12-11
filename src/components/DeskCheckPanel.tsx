@@ -1,0 +1,318 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Download, Pause, Play, RotateCcw, Square, TriangleAlert } from 'lucide-react';
+import { buildDeskCheckProgram, buildDeskCheckTable, deskCheckToCsv, indexNodes, type DeskCheckTable } from '../engine/deskCheck.ts';
+import type { TraceStep } from '../engine/pythonRun/protocol.ts';
+import { pyodideBaseUrl } from '../engine/pythonRun/pyodideSource.ts';
+import { PythonRunSession, type RunOutcome, type RunPhase, type WorkerLike } from '../engine/pythonRun/runSession.ts';
+import { getPlatformAdapter } from '../platform/adapter.ts';
+import { useEditorStore } from '../store/editorStore.ts';
+import { describeOutcome } from './PythonConsole.tsx';
+import { PyodideConsent, usePyodideConsent } from './PyodideConsent.tsx';
+
+/** Rows rendered around the current one (a trace can have 10 000 steps). */
+const WINDOW = 150;
+const SPEEDS = [1200, 600, 250] as const;
+
+const BTN =
+  'inline-flex h-7 min-w-7 items-center justify-center gap-1 rounded-md border border-slate-200 dark:border-slate-700 px-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none cursor-pointer';
+
+/**
+ * "Schreibtischtest": runs the structogram step by step (Python via Pyodide), highlights the
+ * current element and fills a trace table. Lives in the "Prüfen" sidebar.
+ */
+export const DeskCheckPanel: React.FC<{ isDe: boolean; isDark: boolean }> = ({ isDe, isDark }) => {
+  const project = useEditorStore((s) => s.getActiveProject());
+  const revealNode = useEditorStore((s) => s.revealNode);
+  const consent = usePyodideConsent();
+  const needsConsent = !getPlatformAdapter().isDesktop && !consent;
+
+  const [phase, setPhase] = useState<RunPhase>('idle');
+  const [output, setOutput] = useState('');
+  const [steps, setSteps] = useState<TraceStep[] | null>(null);
+  const [outcome, setOutcome] = useState<RunOutcome | null>(null);
+  const [warnings, setWarnings] = useState(0);
+  const [current, setCurrent] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const [draft, setDraft] = useState('');
+  const sessionRef = useRef<PythonRunSession | null>(null);
+  const tableRef = useRef<HTMLDivElement>(null);
+  const runProject = useRef(project);
+
+  const getSession = useCallback((): PythonRunSession => {
+    sessionRef.current ??= new PythonRunSession({
+      createWorker: () =>
+        new Worker(new URL('../engine/pythonRun/pythonWorker.ts', import.meta.url), { type: 'module' }) as unknown as WorkerLike,
+      baseUrl: pyodideBaseUrl(),
+      onPhase: setPhase,
+      onChunks: (chunks) =>
+        setOutput((text) => text + chunks.filter((c) => c.stream !== 'input').map((c) => c.text).join('')),
+      onTrace: setSteps,
+      onOutcome: setOutcome,
+    });
+    return sessionRef.current;
+  }, []);
+
+  useEffect(() => () => sessionRef.current?.dispose(), []);
+
+  const table: DeskCheckTable | null = useMemo(
+    () => (steps ? buildDeskCheckTable(steps, indexNodes(runProject.current), isDe ? 'de' : 'en') : null),
+    [steps, isDe],
+  );
+  const rows = table?.rows ?? [];
+  const row = rows[current];
+
+  const start = () => {
+    const activeId = project.activeDiagramId ?? project.diagrams[0]?.id ?? null;
+    const program = buildDeskCheckProgram(project, activeId, isDe ? 'de' : 'en');
+    runProject.current = project;
+    setWarnings(program.warnings.length);
+    setOutput('');
+    setSteps(null);
+    setOutcome(null);
+    setCurrent(0);
+    setPlaying(false);
+    getSession().run(program.code);
+  };
+
+  const go = useCallback(
+    (index: number) => {
+      if (rows.length === 0) return;
+      const next = Math.max(0, Math.min(rows.length - 1, index));
+      setCurrent(next);
+      const target = rows[next];
+      if (target && useEditorStore.getState().getActiveProject().diagrams.some((d) => d.id === target.diagramId)) {
+        revealNode(target.diagramId, target.nodeId);
+      }
+    },
+    [rows, revealNode],
+  );
+
+  // show the first step as soon as the trace arrives
+  useEffect(() => {
+    if (rows.length > 0) go(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [table]);
+
+  useEffect(() => {
+    if (!playing) return;
+    if (current >= rows.length - 1) {
+      setPlaying(false);
+      return;
+    }
+    const timer = setTimeout(() => go(current + 1), SPEEDS[speed]);
+    return () => clearTimeout(timer);
+  }, [playing, current, rows.length, speed, go]);
+
+  useEffect(() => {
+    tableRef.current?.querySelector('[data-current="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [current]);
+
+  const onKey = (e: React.KeyboardEvent) => {
+    if ((e.target as HTMLElement).tagName === 'INPUT') return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') go(current + 1);
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') go(current - 1);
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(rows.length - 1);
+    else return;
+    e.preventDefault();
+  };
+
+  const exportCsv = async () => {
+    if (!table) return;
+    await getPlatformAdapter().saveFileDialog(deskCheckToCsv(table, isDe ? 'de' : 'en'), {
+      title: isDe ? 'Schreibtischtest speichern' : 'Save desk check',
+      defaultName: isDe ? 'schreibtischtest.csv' : 'desk-check.csv',
+      filters: [{ name: 'CSV', extensions: ['csv'] }],
+      mimeType: 'text/csv;charset=utf-8',
+    });
+  };
+
+  if (needsConsent) {
+    return (
+      <div className="p-2.5">
+        <PyodideConsent isDe={isDe} isDark={isDark} />
+      </div>
+    );
+  }
+
+  const busy = phase !== 'idle';
+  const first = Math.max(0, current - WINDOW);
+  const visible = rows.slice(first, current + WINDOW);
+  const shownOutput = row ? output.slice(0, row.out) : output;
+  const ending = outcome && outcome.kind !== 'success' ? describeOutcome(outcome, isDe).text : null;
+
+  return (
+    <div className="flex flex-1 min-h-0 flex-col text-xs" onKeyDown={onKey} tabIndex={-1} data-testid="desk-check">
+      <div className="space-y-2 border-b border-slate-200 dark:border-slate-800 px-2.5 py-2">
+        <p className="leading-snug text-slate-500 dark:text-slate-400">
+          {isDe
+            ? 'Das Programm läuft einmal komplett durch. Danach gehst du Schritt für Schritt durch und siehst nach jedem Element die Werte aller Variablen.'
+            : 'The program runs once. Then step through it and see the value of every variable after each element.'}
+        </p>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {busy ? (
+            <button type="button" className={`${BTN} px-2.5`} onClick={() => sessionRef.current?.stop()}>
+              <Square className="h-3.5 w-3.5" /> {isDe ? 'Stopp' : 'Stop'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              data-testid="desk-check-start"
+              onClick={start}
+              disabled={project.diagrams.length === 0}
+              className="inline-flex h-7 items-center gap-1.5 rounded-md bg-blue-600 px-2.5 font-medium text-white hover:bg-blue-700 disabled:opacity-40 cursor-pointer"
+            >
+              {steps ? <RotateCcw className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              {steps ? (isDe ? 'Neu starten' : 'Restart') : isDe ? 'Schreibtischtest starten' : 'Start desk check'}
+            </button>
+          )}
+          {phase === 'loading' && <span className="text-slate-500">{isDe ? 'Python wird geladen …' : 'Loading Python …'}</span>}
+          {phase === 'running' && <span className="text-slate-500">{isDe ? 'Läuft …' : 'Running …'}</span>}
+        </div>
+        {warnings > 0 && (
+          <p className="flex gap-1.5 rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-2 py-1.5 leading-snug">
+            <TriangleAlert className="mt-px h-3.5 w-3.5 shrink-0 text-amber-600" />
+            {isDe
+              ? `${warnings} ${warnings === 1 ? 'Element konnte' : 'Elemente konnten'} nicht übersetzt werden und ${warnings === 1 ? 'wird' : 'werden'} übersprungen. Details unter „Python“.`
+              : `${warnings} element${warnings === 1 ? '' : 's'} could not be translated and ${warnings === 1 ? 'is' : 'are'} skipped. See "Python" for details.`}
+          </p>
+        )}
+        {phase === 'input' && (
+          <form
+            className="space-y-1"
+            onSubmit={(e) => {
+              e.preventDefault();
+              sessionRef.current?.sendInput(draft);
+              setDraft('');
+            }}
+          >
+            <label className="block font-medium">{output.split('\n').at(-1) || (isDe ? 'Eingabe:' : 'Input:')}</label>
+            <input
+              autoFocus
+              data-testid="desk-check-input"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              className="w-full rounded-md border border-blue-400 bg-white dark:bg-slate-950 px-2 py-1 font-mono outline-none focus:ring-2 focus:ring-blue-500/40"
+            />
+          </form>
+        )}
+      </div>
+
+      {rows.length > 0 && table && (
+        <>
+          <div className="flex items-center gap-1 border-b border-slate-200 dark:border-slate-800 px-2.5 py-1.5">
+            <button type="button" className={BTN} onClick={() => go(0)} disabled={current === 0} aria-label={isDe ? 'Zum Anfang' : 'First step'}>
+              <ChevronFirst className="h-3.5 w-3.5" />
+            </button>
+            <button type="button" className={BTN} onClick={() => go(current - 1)} disabled={current === 0} aria-label={isDe ? 'Schritt zurück' : 'Step back'}>
+              <ChevronLeft className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              className={`${BTN} px-2`}
+              onClick={() => (current >= rows.length - 1 ? (go(0), setPlaying(true)) : setPlaying((p) => !p))}
+              aria-label={playing ? 'Pause' : isDe ? 'Abspielen' : 'Play'}
+              data-testid="desk-check-play"
+            >
+              {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+            </button>
+            <button
+              type="button"
+              className={BTN}
+              onClick={() => go(current + 1)}
+              disabled={current >= rows.length - 1}
+              aria-label={isDe ? 'Nächster Schritt' : 'Next step'}
+              data-testid="desk-check-next"
+            >
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
+            <button type="button" className={BTN} onClick={() => go(rows.length - 1)} disabled={current >= rows.length - 1} aria-label={isDe ? 'Zum Ende' : 'Last step'}>
+              <ChevronLast className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              className={`${BTN} ml-0.5 w-9 tabular-nums`}
+              onClick={() => setSpeed((s) => (s + 1) % SPEEDS.length)}
+              title={isDe ? 'Geschwindigkeit' : 'Speed'}
+            >
+              {['1×', '2×', '5×'][speed]}
+            </button>
+            <span className="ml-auto tabular-nums text-slate-500 dark:text-slate-400" data-testid="desk-check-position">
+              {current + 1} / {rows.length}
+            </span>
+            <button type="button" className={BTN} onClick={exportCsv} title={isDe ? 'Als Tabelle (CSV) speichern' : 'Save as table (CSV)'}>
+              <Download className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          {row && (
+            <div className="border-b border-slate-200 dark:border-slate-800 bg-blue-50/70 dark:bg-blue-950/30 px-2.5 py-1.5 leading-snug" aria-live="polite">
+              <span className="font-mono break-words" data-testid="desk-check-current">{row.label}</span>
+              {row.scope && <span className="ml-1.5 text-slate-500">· {row.scope}()</span>}
+            </div>
+          )}
+
+          <div ref={tableRef} className="flex-1 min-h-0 overflow-auto">
+            <table className="w-max min-w-full border-collapse font-mono text-[0.6875rem]">
+              <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-slate-900">
+                <tr className="text-left text-slate-500 dark:text-slate-400">
+                  <th className="border-b border-slate-200 dark:border-slate-700 px-2 py-1 font-medium">#</th>
+                  <th className="border-b border-slate-200 dark:border-slate-700 px-2 py-1 font-sans font-medium">{isDe ? 'Element' : 'Element'}</th>
+                  {table.columns.map((c) => (
+                    <th key={c} className="border-b border-l border-slate-200 dark:border-slate-700 px-2 py-1 font-semibold text-slate-700 dark:text-slate-200">
+                      {c}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((r, k) => {
+                  const index = first + k;
+                  const isCurrent = index === current;
+                  const future = index > current;
+                  return (
+                    <tr
+                      key={index}
+                      data-current={isCurrent}
+                      onClick={() => go(index)}
+                      className={`cursor-pointer ${isCurrent ? 'bg-blue-100 dark:bg-blue-900/50' : 'hover:bg-slate-100 dark:hover:bg-slate-800'} ${future ? 'opacity-35' : ''}`}
+                    >
+                      <td className="border-b border-slate-100 dark:border-slate-800 px-2 py-0.5 text-slate-400 tabular-nums">{index + 1}</td>
+                      <td
+                        className="max-w-[11rem] truncate border-b border-slate-100 dark:border-slate-800 px-2 py-0.5 font-sans"
+                        style={{ paddingLeft: `${0.5 + Math.max(0, r.depth - 1) * 0.6}rem` }}
+                        title={r.label}
+                      >
+                        {r.label}
+                      </td>
+                      {table.columns.map((c) => (
+                        <td
+                          key={c}
+                          className={`max-w-[9rem] truncate border-b border-l border-slate-100 dark:border-slate-800 px-2 py-0.5 ${
+                            r.changed.includes(c) ? 'font-bold text-blue-700 dark:text-sky-300' : 'text-slate-600 dark:text-slate-300'
+                          }`}
+                          title={r.values[c]}
+                        >
+                          {r.values[c] ?? ''}
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      {(shownOutput || ending) && (
+        <div className="max-h-32 shrink-0 overflow-auto border-t border-slate-200 dark:border-slate-800 bg-slate-950 px-2.5 py-1.5 font-mono text-[0.6875rem] text-slate-100">
+          <div className="mb-0.5 font-sans text-[0.625rem] uppercase tracking-wide text-slate-500">{isDe ? 'Ausgabe' : 'Output'}</div>
+          <pre className="whitespace-pre-wrap break-words" data-testid="desk-check-output">{shownOutput}</pre>
+          {ending && (!row || current === rows.length - 1) && <pre className="whitespace-pre-wrap text-red-400">{ending}</pre>}
+        </div>
+      )}
+    </div>
+  );
+};

@@ -31,6 +31,69 @@ class _OutputLimit(BaseException):
     pass
 
 
+# --- Desk check ("Schreibtischtest") -------------------------------------------------------
+# Programs converted with ``trace: true`` call ``__strukto_step__`` before every element.
+TRACE_NAME = "__strukto_step__"
+MAX_STEPS = 10_000
+MAX_VALUE = 120
+_trace = []
+_trace_output = None
+_trace_namespace = None  # main-program variables for the closing "end" step
+
+
+def _finish_trace():
+    """Adds a closing step with the main program's variables (n = "")."""
+    if not _trace or _trace_namespace is None:
+        return
+    values = {
+        name: _show(value)
+        for name, value in _trace_namespace.items()
+        if not name.startswith("_") and not callable(value) and not inspect.ismodule(value)
+    }
+    out = _trace_output.total if _trace_output is not None else 0
+    _trace.append({"d": "", "n": "", "f": "<module>", "depth": 1, "vars": values, "out": out})
+
+
+class StepLimit(BaseException):
+    """More than MAX_STEPS steps: almost always an endless loop."""
+
+
+def _show(value):
+    try:
+        text = repr(value)
+    except Exception:  # noqa: BLE001 - a broken __repr__ must not stop the desk check
+        text = "?"
+    return text if len(text) <= MAX_VALUE else text[: MAX_VALUE - 1] + "…"
+
+
+def _step(diagram, node, scope, branch=None):
+    if len(_trace) >= MAX_STEPS:
+        raise StepLimit(f"{MAX_STEPS}")
+    frame = sys._getframe(1)
+    depth = 0
+    walker = frame
+    while walker is not None:
+        if walker.f_code.co_filename == FILENAME:
+            depth += 1
+        walker = walker.f_back
+    values = {}
+    for name, value in scope.items():
+        if name.startswith("_") or callable(value) or inspect.ismodule(value):
+            continue
+        values[name] = _show(value)
+    step = {
+        "d": diagram,
+        "n": node,
+        "f": frame.f_code.co_name,
+        "depth": depth,
+        "vars": values,
+        "out": _trace_output.total if _trace_output is not None else 0,
+    }
+    if branch:
+        step["b"] = branch
+    _trace.append(step)
+
+
 class _NeedInput(BaseException):
     pass
 
@@ -233,7 +296,10 @@ async def _replay(code, host, output):
         output.skip, output.total, output.muted = shown, 0, False
         output.reset()
         random.seed(seed)
-        namespace = {"__name__": "__main__", "__builtins__": builtins}
+        global _trace_namespace
+        namespace = {"__name__": "__main__", "__builtins__": builtins, TRACE_NAME: _step}
+        _trace_namespace = namespace
+        _trace.clear()  # every replay starts the program again
         original = builtins.input
         builtins.input = read_input
         try:
@@ -262,7 +328,11 @@ async def run(source, host):
         output.reset()
         return str(text)
 
-    namespace = {"__name__": "__main__", "__builtins__": builtins, INPUT_NAME: read_input}
+    global _trace_output, _trace_namespace
+    _trace.clear()
+    _trace_output = output
+    namespace = {"__name__": "__main__", "__builtins__": builtins, INPUT_NAME: read_input, TRACE_NAME: _step}
+    _trace_namespace = namespace
     saved = sys.stdout, sys.stderr
     sys.stdout, sys.stderr = _Stream(output, "stdout"), _Stream(output, "stderr")
     error = None
@@ -286,4 +356,10 @@ async def run(source, host):
             output.flush()
         finally:
             sys.stdout, sys.stderr = saved
-    return json.dumps({"ok": error is None, "error": error})
+    result = {"ok": error is None, "error": error}
+    _finish_trace()
+    _trace_namespace = None
+    if _trace:
+        result["trace"] = list(_trace)
+        _trace.clear()
+    return json.dumps(result)

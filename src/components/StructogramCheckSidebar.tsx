@@ -1,6 +1,7 @@
 import { operatorsOf } from '../engine/operatorLists';
 import React, { useMemo } from 'react';
-import { CheckCircle2, ListChecks, X } from 'lucide-react';
+import { CheckCircle2, Footprints, ListChecks, X } from 'lucide-react';
+import { DeskCheckPanel } from './DeskCheckPanel.tsx';
 import { collectProjectHints } from '../engine/structogramCheck.ts';
 import { checkModePatch, structogramCheckMode } from '../store/checkMode.ts';
 import { useEditorStore } from '../store/editorStore.ts';
@@ -12,10 +13,16 @@ export interface StructogramCheckSidebarProps {
   onClose: () => void;
   /** Called after the checks were switched off here (the list and its button disappear). */
   onSwitchedOff: (message: string) => void;
+  /** "hints" (default) or the desk check */
+  tab?: CheckTab;
+  onTabChange?: (tab: CheckTab) => void;
+  isDark?: boolean;
 }
 
+export type CheckTab = 'hints' | 'desk';
+
 /** "Struktogramm prüfen": all hints of the project as a list; a click jumps to the element. */
-export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = ({ isOpen, onClose, onSwitchedOff }) => {
+export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = ({ isOpen, onClose, onSwitchedOff, tab = 'hints', onTabChange, isDark = false }) => {
   const diagrams = useEditorStore((s) => s.getActiveProject().diagrams);
   const selectedNodeId = useEditorStore((s) => s.selectedNodeId);
   const revealNode = useEditorStore((s) => s.revealNode);
@@ -26,7 +33,7 @@ export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = (
   const isDe = language === 'de';
   const t = getTranslations(language).dialogs;
 
-  const entries = useMemo(() => (isOpen ? collectProjectHints(diagrams, language) : []), [isOpen, diagrams, language, customOperators]);
+  const entries = useMemo(() => (isOpen && tab === 'hints' ? collectProjectHints(diagrams, language) : []), [isOpen, tab, diagrams, language, customOperators]);
   if (!isOpen) return null;
 
   const count = entries.reduce((sum, e) => sum + e.hints.length, 0);
@@ -34,7 +41,7 @@ export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = (
   return (
     <aside
       aria-label={isDe ? 'Struktogramm prüfen' : 'Check structogram'}
-      className="no-print relative shrink-0 h-full w-[18.75rem] order-1 flex flex-col border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 z-30"
+      className={`no-print relative shrink-0 h-full ${tab === 'desk' ? 'w-[26rem] max-w-[60vw]' : 'w-[18.75rem]'} order-1 flex flex-col border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 z-30`}
     >
       <div className="flex h-11 shrink-0 items-center justify-between gap-2 px-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
         <div className="flex items-center gap-1.5 min-w-0">
@@ -50,6 +57,35 @@ export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = (
           <X className="w-3.5 h-3.5" />
         </button>
       </div>
+
+      <div role="tablist" className="flex shrink-0 gap-1 border-b border-slate-200 dark:border-slate-800 px-2.5 py-1.5 text-xs">
+        {([
+          ['hints', ListChecks, isDe ? 'Hinweise' : 'Hints'],
+          ['desk', Footprints, isDe ? 'Schreibtischtest' : 'Desk check'],
+        ] as const).map(([key, Icon, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={tab === key}
+            data-check-tab={key}
+            onClick={() => onTabChange?.(key)}
+            className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-medium cursor-pointer transition-colors ${
+              tab === key
+                ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+                : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200'
+            }`}
+          >
+            <Icon className="h-3.5 w-3.5" />
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'desk' ? (
+        <DeskCheckPanel isDe={isDe} isDark={isDark} />
+      ) : (
+      <>
 
       <div className="px-2.5 py-2 border-b border-slate-200 dark:border-slate-800 space-y-1">
         <CheckModeControl
@@ -115,6 +151,8 @@ export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = (
           ? 'Geprüft werden Variablen, Zahlen und Datentypen. Ob die Aufgabe richtig gelöst ist, kann die Prüfung nicht erkennen.'
           : 'Variables, numbers and data types are checked. The check cannot tell whether the task is solved correctly.'}
       </p>
+      </>
+      )}
     </aside>
   );
 };
