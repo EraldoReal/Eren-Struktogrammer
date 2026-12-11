@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, ChevronDown, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, X } from 'lucide-react';
 import { CHANGELOG_RELEASES } from '../data/changelog';
 import { SiteHeader } from './SiteHeader';
 import { AboutDeveloperSection } from './AboutDeveloperSection';
@@ -180,61 +180,84 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       </div>
         )}
 
-        {/* Hero */}
-        <section className={`${WRAP} flex flex-col items-center py-10 text-center sm:py-12`}>
-          {!bandDismissed && (
-            <div
-              aria-label={t('Neue Version', 'New version')}
-              data-testid="version-band"
-              className="mb-5 inline-flex max-w-full items-center gap-1 rounded-full border border-neutral-200 bg-neutral-50 py-1 pr-1 pl-3 text-xs text-neutral-800"
-            >
-              <a href="#changelog" className="min-w-0 truncate font-medium hover:underline">
-                {t(`Version ${CHANGELOG_RELEASES[0].version} ist da: `, `Version ${CHANGELOG_RELEASES[0].version} is out: `)}
-                {isDe ? CHANGELOG_RELEASES[0].titleDe : CHANGELOG_RELEASES[0].titleEn}
-              </a>
-              <button
-                type="button"
-                onClick={dismissBand}
-                data-testid="version-band-dismiss"
-                aria-label={t('Hinweis schließen', 'Dismiss notice')}
-                className="shrink-0 cursor-pointer rounded-full p-1 text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-neutral-900"
+        {/* Hero: text left, 3D logo right (desktop); compact and left-aligned on phones */}
+        <section className={`${WRAP} grid items-center gap-6 pt-6 pb-8 sm:pt-10 sm:pb-10 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[24rem_minmax(0,1fr)]`}>
+          <div className="min-w-0">
+            {!bandDismissed && (
+              <div
+                aria-label={t('Neue Version', 'New version')}
+                data-testid="version-band"
+                className="mb-4 inline-flex max-w-full items-center gap-1 rounded-full border border-blue-200 bg-blue-50 py-1 pr-1 pl-3 text-xs text-blue-900"
               >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          )}
-          <h1 className="max-w-4xl text-3xl font-semibold leading-tight tracking-tight text-balance text-neutral-900 sm:text-5xl">
-            {t('Struktogramme nach DIN 66261, im Browser, auf Mac, Windows & Linux', 'DIN 66261 structograms in the browser, on Mac, Windows & Linux')}
-          </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-neutral-600 sm:text-lg">
-            {t(
-              'Der Editor für Nassi-Shneiderman-Diagramme, die Alternative zum HuS Struktogrammer. Kostenlos, ohne Java und ohne Konto.',
-              'The editor for Nassi-Shneiderman diagrams, the alternative to HuS Struktogrammer. Free, no Java, no account.',
+                <a href="#changelog" className="min-w-0 truncate font-medium hover:underline">
+                  {t(`Version ${CHANGELOG_RELEASES[0].version} ist da: `, `Version ${CHANGELOG_RELEASES[0].version} is out: `)}
+                  {isDe ? CHANGELOG_RELEASES[0].titleDe : CHANGELOG_RELEASES[0].titleEn}
+                </a>
+                <button
+                  type="button"
+                  onClick={dismissBand}
+                  data-testid="version-band-dismiss"
+                  aria-label={t('Hinweis schließen', 'Dismiss notice')}
+                  className="shrink-0 cursor-pointer rounded-full p-1 text-blue-700/70 transition-colors hover:bg-blue-100 hover:text-blue-900"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
             )}
-          </p>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <button type="button" onClick={onLaunchEditor} className={BTN_PRIMARY}>
-              {t('Editor im Browser öffnen', 'Open editor in browser')}
-              <ArrowRight className="h-4 w-4" />
-            </button>
-            <a href="/download" onClick={go('/download')} className={BTN_SECONDARY}>
-              {t('Herunterladen', 'Download')}
-            </a>
+            <div className="flex items-start gap-4">
+              <img
+                src="/screenshots/logo-3d.webp"
+                width={640}
+                height={640}
+                alt=""
+                aria-hidden="true"
+                className="h-20 w-20 shrink-0 mix-blend-multiply sm:hidden"
+              />
+              <h1 className="text-[1.75rem] font-semibold leading-[1.15] tracking-tight text-balance text-neutral-900 sm:text-5xl lg:text-[3.4rem]">
+                {t('Struktogramme nach DIN 66261', 'DIN 66261 structograms')}
+                <span className="block text-blue-600">{t('im Browser und als App', 'in the browser and as an app')}</span>
+              </h1>
+            </div>
+            <p className="mt-4 max-w-2xl text-[0.95rem] leading-relaxed text-neutral-600 sm:text-lg">
+              {t(
+                'Der Editor für Nassi-Shneiderman-Diagramme, die Alternative zum HuS Struktogrammer. Für Browser, iPad, Mac, Windows und Linux. Kostenlos, ohne Java und ohne Konto.',
+                'The editor for Nassi-Shneiderman diagrams, the alternative to HuS Struktogrammer. For browser, iPad, Mac, Windows and Linux. Free, no Java, no account.',
+              )}
+            </p>
+            <div className="mt-6 grid grid-cols-1 gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
+              <button type="button" onClick={onLaunchEditor} className={`${BTN_PRIMARY} justify-center`}>
+                {t('Editor im Browser öffnen', 'Open editor in browser')}
+                <ArrowRight className="h-4 w-4" />
+              </button>
+              <a href="/download" onClick={go('/download')} className={`${BTN_SECONDARY} justify-center max-sm:hidden`}>
+                {t('Herunterladen', 'Download')}
+              </a>
+            </div>
+            <ul className="mt-5 flex flex-wrap gap-1.5 text-xs text-neutral-600 sm:gap-2 sm:text-sm">
+              {[
+                t('Kostenlos', 'Free'),
+                t('Ohne Java', 'No Java'),
+                t('Ohne Konto', 'No account'),
+                t('Deutsch & Englisch', 'English & German'),
+                t('Prüfungsversion', 'Exam edition'),
+              ].map((x) => (
+                <li key={x} className="flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-2.5 py-1">
+                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                  {x}
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-neutral-500">
-            {[
-              t('Kostenlos', 'Free'),
-              t('Ohne Java', 'No Java'),
-              t('Ohne Konto', 'No account'),
-              t('Deutsch & Englisch', 'English & German'),
-              t('Prüfungsversion für Schulen', 'Exam edition for schools'),
-            ].map((x) => (
-              <li key={x} className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
-                {x}
-              </li>
-            ))}
-          </ul>
+          <div className="relative hidden lg:order-first lg:block" aria-hidden="true">
+            <div className="absolute inset-8 rounded-full bg-blue-400/20 blur-3xl" />
+            <img
+              src="/screenshots/logo-3d.webp"
+              width={640}
+              height={640}
+              alt=""
+              className="relative w-full mix-blend-multiply motion-safe:animate-[float_6s_ease-in-out_infinite]"
+            />
+          </div>
         </section>
 
         <HeroShot t={t} isDe={isDe} />

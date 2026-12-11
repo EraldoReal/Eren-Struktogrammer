@@ -307,7 +307,7 @@ export const AllFeaturesSection: React.FC<{ t: T; isDe: boolean }> = ({ t, isDe 
 
 /** Real screenshot of the app under the hero (phones get the phone picture). */
 export const HeroShot: React.FC<{ t: T; isDe: boolean }> = ({ t, isDe }) => (
-  <div className={`${WRAP} -mt-2 pb-8 sm:pb-10`}>
+  <div className={`${WRAP} -mt-2 hidden pb-8 sm:block sm:pb-10`}>
     <picture>
       <source media="(max-width: 639px)" srcSet="/screenshots/mobile-de.webp" width={780} height={1560} />
       <img

@@ -108,3 +108,8 @@
 @media (prefers-reduced-motion: reduce) {
   .motif-part, .anim-pop, .anim-rise, .anim-drop, .node-arrive { animation: none; }
 }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(-1.5deg); }
+}
