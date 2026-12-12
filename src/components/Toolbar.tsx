@@ -385,6 +385,20 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           <div className="flex-1" />
         )}
 
+        {onToggleOperators && (
+          <button
+            type="button"
+            onClick={onToggleOperators}
+            aria-pressed={operatorsOpen}
+            data-tool="operators"
+            title={isDe ? 'Operatorenliste (BW Abitur v2.2) ein-/ausblenden' : 'Show/hide operators'}
+            className={`${TOOL} ${operatorsOpen ? ACTIVE : IDLE}`}
+          >
+            <BookOpen className="w-4 h-4" />
+            <span className="hidden @min-[66.25rem]:inline">{isDe ? 'Operatoren' : 'Operators'}</span>
+          </button>
+        )}
+
         {checkEntries.length > 0 && (
           <ToolbarMenu
             entries={checkEntries}
@@ -409,20 +423,6 @@ export const Toolbar: React.FC<ToolbarProps> = ({
               </button>
             )}
           />
-        )}
-
-        {onToggleOperators && (
-          <button
-            type="button"
-            onClick={onToggleOperators}
-            aria-pressed={operatorsOpen}
-            data-tool="operators"
-            title={isDe ? 'Operatorenliste (BW Abitur v2.2) ein-/ausblenden' : 'Show/hide operators'}
-            className={`${TOOL} ${operatorsOpen ? ACTIVE : IDLE}`}
-          >
-            <BookOpen className="w-4 h-4" />
-            <span className="hidden @min-[66.25rem]:inline">{isDe ? 'Operatoren' : 'Operators'}</span>
-          </button>
         )}
 
         {pythonEntries.length > 0 && (

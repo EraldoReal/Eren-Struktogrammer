@@ -1,12 +1,24 @@
 import { operatorsOf } from '../engine/operatorLists';
-import React, { useMemo } from 'react';
-import { CheckCircle2, Footprints, ListChecks, X } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { CheckCircle2, Footprints, ListChecks, Maximize2, Minimize2, X } from 'lucide-react';
 import { DeskCheckPanel } from './DeskCheckPanel.tsx';
 import { collectProjectHints } from '../engine/structogramCheck.ts';
 import { checkModePatch, structogramCheckMode } from '../store/checkMode.ts';
 import { useEditorStore } from '../store/editorStore.ts';
 import { getTranslations } from '../store/i18n.ts';
 import { CheckModeControl } from './HintViews.tsx';
+import { startDrag } from './PythonWorkspace.tsx';
+
+const WIDTH_KEY = 'strukto.checkWidth';
+const MIN_WIDTH = 260;
+const loadWidth = (): number | null => {
+  try {
+    const n = Number(window.localStorage.getItem(WIDTH_KEY));
+    return Number.isFinite(n) && n >= MIN_WIDTH ? Math.min(n, 2000) : null;
+  } catch {
+    return null;
+  }
+};
 
 export interface StructogramCheckSidebarProps {
   isOpen: boolean;
@@ -31,6 +43,17 @@ export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = (
   const language = useEditorStore((s) => s.appSettings.language);
   const customOperators = useEditorStore((s) => operatorsOf(s.appSettings));
   const isDe = language === 'de';
+  const [customWidth, setCustomWidth] = useState<number | null>(loadWidth);
+  const [maximized, setMaximized] = useState(false);
+  const resize = (width: number) => {
+    const w = Math.round(Math.max(MIN_WIDTH, Math.min(2000, width)));
+    setCustomWidth(w);
+    try {
+      window.localStorage.setItem(WIDTH_KEY, String(w));
+    } catch {
+      /* private mode: only for this session */
+    }
+  };
   const t = getTranslations(language).dialogs;
 
   const entries = useMemo(() => (isOpen && tab === 'hints' ? collectProjectHints(diagrams, language) : []), [isOpen, tab, diagrams, language, customOperators]);
@@ -41,13 +64,38 @@ export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = (
   return (
     <aside
       aria-label={isDe ? 'Struktogramm prüfen' : 'Check structogram'}
-      className={`no-print relative shrink-0 h-full ${tab === 'desk' ? 'w-[26rem] max-w-[60vw]' : 'w-[18.75rem]'} order-1 flex flex-col border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 z-30`}
+      style={maximized ? undefined : customWidth ? { width: customWidth } : undefined}
+      className={`no-print flex flex-col border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 ${
+        maximized
+          ? 'absolute inset-0 z-40'
+          : `relative shrink-0 h-full max-w-[85%] order-1 border-l z-30 ${customWidth ? '' : tab === 'desk' ? 'w-[26rem] max-w-[60vw]' : 'w-[18.75rem]'}`
+      }`}
     >
+      {!maximized && (
+        <div
+          onPointerDown={(e) => {
+            const origin = e.currentTarget.parentElement!.getBoundingClientRect().width;
+            startDrag(e, (dx) => resize(origin - dx));
+          }}
+          title={isDe ? 'Breite anpassen' : 'Resize width'}
+          className="absolute left-0 top-0 bottom-0 w-2 -translate-x-1 touch-none cursor-ew-resize hover:bg-blue-500/50 active:bg-blue-500 z-40"
+        />
+      )}
       <div className="flex h-11 shrink-0 items-center justify-between gap-2 px-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
         <div className="flex items-center gap-1.5 min-w-0">
           <ListChecks className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
           <h2 className="text-[0.8125rem] font-semibold truncate">{isDe ? 'Struktogramm prüfen' : 'Check structogram'}</h2>
         </div>
+        <div className="flex items-center gap-0.5">
+        <button
+          type="button"
+          onClick={() => setMaximized((v) => !v)}
+          aria-label={maximized ? (isDe ? 'Verkleinern' : 'Restore size') : isDe ? 'Vergrößern' : 'Maximise'}
+          title={maximized ? (isDe ? 'Verkleinern' : 'Restore size') : isDe ? 'Vergrößern' : 'Maximise'}
+          className="p-0.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 dark:hover:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+        >
+          {maximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+        </button>
         <button
           type="button"
           onClick={onClose}
@@ -56,6 +104,7 @@ export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = (
         >
           <X className="w-3.5 h-3.5" />
         </button>
+        </div>
       </div>
 
       <div role="tablist" className="flex shrink-0 gap-1 border-b border-slate-200 dark:border-slate-800 px-2.5 py-1.5 text-xs">
