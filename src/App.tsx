@@ -30,6 +30,8 @@ import { structogramCheckMode } from './store/checkMode';
 import { applyWindowMode, startWindowMode, type StartWindowMode } from './platform/windowMode';
 import { PythonWindowBridge } from './components/PythonWindowBridge';
 import { closePythonWindow, openPythonWindow } from './components/pythonWindow';
+import { DeskWindowBridge } from './components/DeskWindowBridge';
+import { closeDeskWindow, openDeskWindow } from './components/deskWindow';
 import { pythonEditorAvailable } from './engine/pythonRun/availability';
 import { SeoSubPage, type SeoPageRoute } from './components/SeoPages';
 import { SettingsModal } from './components/SettingsModal';
@@ -200,7 +202,19 @@ export const App: React.FC = () => {
   const checkAvailable = !IS_EXAM_EDITION && checkMode !== 'off';
   const [checkTab, setCheckTab] = useState<CheckTab>('hints');
   const deskCheckAvailable = !IS_EXAM_EDITION && !examMode;
+  const [deskPoppedOut, setDeskPoppedOut] = useState(false);
+  const popOutDesk = () => {
+    void openDeskWindow(useEditorStore.getState().appSettings.language === 'de' ? 'Schreibtischtest' : 'Desk check').then(
+      () => {
+        setDeskPoppedOut(true);
+        setCheckOpen(false);
+      },
+      (error) => useEditorStore.setState({ lastError: String(error) }),
+    );
+  };
   const openDeskCheck = () => {
+    // while the desk check lives in its own window, the menu entry brings that window to the front
+    if (deskPoppedOut) return popOutDesk();
     setCheckTab('desk');
     setCheckOpen(true);
   };
@@ -416,6 +430,7 @@ export const App: React.FC = () => {
           }
           // otherwise the app would keep running with only the Python window left
           await closePythonWindow().catch(() => undefined);
+          await closeDeskWindow().catch(() => undefined);
         });
         // Effect may have been cleaned up while the import/listen was pending (StrictMode).
         if (cancelled) unlisten();
@@ -1082,6 +1097,7 @@ export const App: React.FC = () => {
           onTabChange={setCheckTab}
           isDark={isDark}
           onSwitchedOff={showToast}
+          onPopOutDesk={getPlatformAdapter().isDesktop ? popOutDesk : undefined}
         />
         <OperatorsSidebar
           isOpen={operatorsOpen}
@@ -1097,6 +1113,17 @@ export const App: React.FC = () => {
           />
         )}
       </div>
+
+      {deskPoppedOut && (
+        <DeskWindowBridge
+          isDark={isDark}
+          onClosed={() => {
+            setDeskPoppedOut(false);
+            setCheckTab('desk');
+            setCheckOpen(true);
+          }}
+        />
+      )}
 
       {pythonPoppedOut && (
         <PythonWindowBridge

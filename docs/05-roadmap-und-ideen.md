@@ -23,7 +23,8 @@ Vor dem Release: Desktop-Apps (Mac, Windows, Linux) gegen die echte Cloud testen
 ## Version 4.1 (beauftragt)
 
 - Schreibtischtest: Bei vielen Variablen läuft die Tabelle aus dem Bild – waagrecht scrollbar bzw. passend machen.
-- Schreibtischtest-Bereich größer ziehbar wie der Python-Editor, optional in eigenem Fenster öffnen.
+- (erledigt, Test steht aus) Prüfen-Bereich ziehbar/vergrößerbar, Schreibtischtest in eigenem Fenster (Desktop-App).
+- Java-Unterstützung: Plan siehe Chat vom 2026-12-12 (Export zuerst, Auswahl im Onboarding/Einstellungen).
 
 ## Danach (Ideen, nicht beauftragt)
 

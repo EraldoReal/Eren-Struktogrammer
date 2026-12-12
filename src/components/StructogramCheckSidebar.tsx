@@ -1,6 +1,6 @@
 import { operatorsOf } from '../engine/operatorLists';
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, Footprints, ListChecks, Maximize2, Minimize2, X } from 'lucide-react';
+import { CheckCircle2, Footprints, ListChecks, ExternalLink, Maximize2, Minimize2, X } from 'lucide-react';
 import { DeskCheckPanel } from './DeskCheckPanel.tsx';
 import { collectProjectHints } from '../engine/structogramCheck.ts';
 import { checkModePatch, structogramCheckMode } from '../store/checkMode.ts';
@@ -29,12 +29,14 @@ export interface StructogramCheckSidebarProps {
   tab?: CheckTab;
   onTabChange?: (tab: CheckTab) => void;
   isDark?: boolean;
+  /** Desktop app: open the desk check in its own window. */
+  onPopOutDesk?: () => void;
 }
 
 export type CheckTab = 'hints' | 'desk';
 
 /** "Struktogramm prüfen": all hints of the project as a list; a click jumps to the element. */
-export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = ({ isOpen, onClose, onSwitchedOff, tab = 'hints', onTabChange, isDark = false }) => {
+export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = ({ isOpen, onClose, onSwitchedOff, tab = 'hints', onTabChange, isDark = false, onPopOutDesk }) => {
   const diagrams = useEditorStore((s) => s.getActiveProject().diagrams);
   const selectedNodeId = useEditorStore((s) => s.selectedNodeId);
   const revealNode = useEditorStore((s) => s.revealNode);
@@ -96,6 +98,17 @@ export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = (
         >
           {maximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
         </button>
+        {onPopOutDesk && tab === 'desk' && (
+          <button
+            type="button"
+            onClick={onPopOutDesk}
+            aria-label={isDe ? 'In eigenem Fenster öffnen' : 'Open in separate window'}
+            title={isDe ? 'In eigenem Fenster öffnen' : 'Open in separate window'}
+            className="p-0.5 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 dark:hover:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+          </button>
+        )}
         <button
           type="button"
           onClick={onClose}

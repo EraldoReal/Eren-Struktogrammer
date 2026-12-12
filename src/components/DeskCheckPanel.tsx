@@ -6,6 +6,7 @@ import { pyodideBaseUrl } from '../engine/pythonRun/pyodideSource.ts';
 import { PythonRunSession, type RunOutcome, type RunPhase, type WorkerLike } from '../engine/pythonRun/runSession.ts';
 import { getPlatformAdapter } from '../platform/adapter.ts';
 import { useEditorStore } from '../store/editorStore.ts';
+import type { ProjectDocument } from '../model/types.ts';
 import { describeOutcome } from './PythonConsole.tsx';
 import { PyodideConsent, usePyodideConsent } from './PyodideConsent.tsx';
 
@@ -20,9 +21,20 @@ const BTN =
  * "Schreibtischtest": runs the structogram step by step (Python via Pyodide), highlights the
  * current element and fills a trace table. Lives in the "Prüfen" sidebar.
  */
-export const DeskCheckPanel: React.FC<{ isDe: boolean; isDark: boolean; active?: boolean }> = ({ isDe, isDark, active = true }) => {
-  const project = useEditorStore((s) => s.getActiveProject());
-  const revealNode = useEditorStore((s) => s.revealNode);
+export const DeskCheckPanel: React.FC<{
+  isDe: boolean;
+  isDark: boolean;
+  active?: boolean;
+  /** Separate window: the project comes from the main window and "reveal" goes back to it. */
+  project?: ProjectDocument;
+  onReveal?: (diagramId: string, nodeId: string) => void;
+}> = ({ isDe, isDark, active = true, project: given, onReveal }) => {
+  const storeProject = useEditorStore((s) => s.getActiveProject());
+  const project = given ?? storeProject;
+  const projectRef = useRef(project);
+  projectRef.current = project;
+  const storeReveal = useEditorStore((s) => s.revealNode);
+  const revealNode = onReveal ?? storeReveal;
   const consent = usePyodideConsent();
   const needsConsent = !getPlatformAdapter().isDesktop && !consent;
 
@@ -87,7 +99,7 @@ export const DeskCheckPanel: React.FC<{ isDe: boolean; isDark: boolean; active?:
       const next = Math.max(0, Math.min(rows.length - 1, index));
       setCurrent(next);
       const target = rows[next];
-      if (target && useEditorStore.getState().getActiveProject().diagrams.some((d) => d.id === target.diagramId)) {
+      if (target && projectRef.current.diagrams.some((d) => d.id === target.diagramId)) {
         revealNode(target.diagramId, target.nodeId);
       }
     },

@@ -53,3 +53,17 @@ export function mergeState(local: LocalDoc | null, incoming: WindowState): Local
 export function acceptsChange(doc: PythonDocState, change: { key: string }): boolean {
   return change.key === doc.key && !doc.viewingExamWork;
 }
+
+/** Separate desk-check window (desktop app): shows the trace of the project it is sent. */
+export const DESK_WINDOW_LABEL = 'desk-check';
+export const DESK_TO_MAIN_EVENT = 'strukto:desk-to-main';
+export const DESK_TO_WINDOW_EVENT = 'strukto:desk-to-window';
+
+export type DeskToMain = { type: 'ready' } | { type: 'reveal'; diagramId: string; nodeId: string };
+
+export interface DeskWindowState {
+  project: import('../../model/types.ts').ProjectDocument;
+  language: 'de' | 'en';
+  isDark: boolean;
+  uiScale: number;
+}
