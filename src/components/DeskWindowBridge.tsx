@@ -1,6 +1,7 @@
 /** Lives in the main window while the desk check is popped out: sends the project, applies "reveal". */
 import React, { useEffect, useRef } from 'react';
 import {
+  DESK_RESULT_EVENT,
   DESK_TO_MAIN_EVENT,
   DESK_TO_WINDOW_EVENT,
   DESK_WINDOW_LABEL,
@@ -8,6 +9,7 @@ import {
   type DeskWindowState,
 } from '../engine/pythonRun/windowSync.ts';
 import { useEditorStore } from '../store/editorStore.ts';
+import { getDeskResult, setDeskPosition, setDeskResult } from './deskHandoff.ts';
 import { watchDeskWindow } from './deskWindow.ts';
 
 export const DeskWindowBridge: React.FC<{ isDark: boolean; onClosed(): void }> = ({ isDark, onClosed }) => {
@@ -31,7 +33,14 @@ export const DeskWindowBridge: React.FC<{ isDark: boolean; onClosed(): void }> =
       const { listen } = await import('@tauri-apps/api/event');
       keep(
         await listen<DeskToMain>(DESK_TO_MAIN_EVENT, ({ payload }) => {
-          if (payload.type === 'ready') void send.current();
+          if (payload.type === 'ready') {
+            // the result goes first: the window shows nothing before it has both
+            void import('@tauri-apps/api/event').then(async ({ emitTo }) => {
+              await emitTo(DESK_WINDOW_LABEL, DESK_RESULT_EVENT, { result: getDeskResult() });
+              await send.current();
+            });
+          } else if (payload.type === 'result') setDeskResult(payload.result);
+          else if (payload.type === 'pos') setDeskPosition(payload.current);
           else useEditorStore.getState().revealNode(payload.diagramId, payload.nodeId);
         }),
       );

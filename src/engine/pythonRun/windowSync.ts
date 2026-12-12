@@ -59,7 +59,14 @@ export const DESK_WINDOW_LABEL = 'desk-check';
 export const DESK_TO_MAIN_EVENT = 'strukto:desk-to-main';
 export const DESK_TO_WINDOW_EVENT = 'strukto:desk-to-window';
 
-export type DeskToMain = { type: 'ready' } | { type: 'reveal'; diagramId: string; nodeId: string };
+export const DESK_RESULT_EVENT = 'strukto:desk-result-to-window';
+
+export type DeskToMain =
+  | { type: 'ready' }
+  | { type: 'reveal'; diagramId: string; nodeId: string }
+  // the result of a run in the window, kept in the main window for docking again
+  | { type: 'result'; result: import('../../components/deskHandoff.ts').DeskResult | null }
+  | { type: 'pos'; current: number };
 
 export interface DeskWindowState {
   project: import('../../model/types.ts').ProjectDocument;

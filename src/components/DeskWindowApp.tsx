@@ -2,12 +2,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { PanelRightClose } from 'lucide-react';
 import {
+  DESK_RESULT_EVENT,
   DESK_TO_MAIN_EVENT,
   DESK_TO_WINDOW_EVENT,
   type DeskToMain,
   type DeskWindowState,
 } from '../engine/pythonRun/windowSync.ts';
 import { DeskCheckPanel } from './DeskCheckPanel.tsx';
+import type { DeskResult } from './deskHandoff.ts';
 import { iconButton } from './PythonWorkspace.tsx';
 
 async function tell(message: DeskToMain): Promise<void> {
@@ -18,6 +20,7 @@ async function tell(message: DeskToMain): Promise<void> {
 export const DeskWindowApp: React.FC = () => {
   const [state, setState] = useState<DeskWindowState | null>(null);
   const received = useRef(false);
+  const [result, setResult] = useState<{ value: DeskResult | null } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -25,12 +28,15 @@ export const DeskWindowApp: React.FC = () => {
     const cleanups: (() => void)[] = [];
     void (async () => {
       const { listen } = await import('@tauri-apps/api/event');
-      const stop = await listen<DeskWindowState>(DESK_TO_WINDOW_EVENT, ({ payload }) => {
+      const stop = await listen<DeskWindowState>(DESK_TO_WINDOW_EVENT, ({ payload }) => setState(payload));
+      const stopResult = await listen<{ result: DeskResult | null }>(DESK_RESULT_EVENT, ({ payload }) => {
         received.current = true;
-        setState(payload);
+        setResult({ value: payload.result });
       });
-      if (cancelled) stop();
-      else cleanups.push(stop);
+      for (const s of [stop, stopResult]) {
+        if (cancelled) s();
+        else cleanups.push(s);
+      }
       const ask = () => {
         if (cancelled || received.current) return;
         void tell({ type: 'ready' });
@@ -53,7 +59,7 @@ export const DeskWindowApp: React.FC = () => {
     root.style.fontSize = `${Math.round(16 * state.uiScale)}px`;
   }, [state]);
 
-  if (!state) return <div className="p-4 text-sm text-slate-500">…</div>;
+  if (!state || !result) return <div className="p-4 text-sm text-slate-500">…</div>;
 
   const isDe = state.language === 'de';
   const dockLabel = isDe ? 'Wieder andocken' : 'Dock again';
@@ -76,6 +82,9 @@ export const DeskWindowApp: React.FC = () => {
         isDe={isDe}
         isDark={state.isDark}
         project={state.project}
+        initial={result.value}
+        onResult={(r) => void tell({ type: 'result', result: r })}
+        onPosition={(current) => void tell({ type: 'pos', current })}
         onReveal={(diagramId, nodeId) => void tell({ type: 'reveal', diagramId, nodeId })}
       />
     </div>

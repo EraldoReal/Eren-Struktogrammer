@@ -7,6 +7,7 @@ import { PythonRunSession, type RunOutcome, type RunPhase, type WorkerLike } fro
 import { getPlatformAdapter } from '../platform/adapter.ts';
 import { useEditorStore } from '../store/editorStore.ts';
 import type { ProjectDocument } from '../model/types.ts';
+import { getDeskResult, setDeskPosition, setDeskResult, type DeskResult } from './deskHandoff.ts';
 import { describeOutcome } from './PythonConsole.tsx';
 import { PyodideConsent, usePyodideConsent } from './PyodideConsent.tsx';
 
@@ -28,7 +29,11 @@ export const DeskCheckPanel: React.FC<{
   /** Separate window: the project comes from the main window and "reveal" goes back to it. */
   project?: ProjectDocument;
   onReveal?: (diagramId: string, nodeId: string) => void;
-}> = ({ isDe, isDark, active = true, project: given, onReveal }) => {
+  /** Result to show right away (after closing and reopening, or when moving to another window). */
+  initial?: DeskResult | null;
+  onResult?: (result: DeskResult | null) => void;
+  onPosition?: (current: number) => void;
+}> = ({ isDe, isDark, active = true, project: given, onReveal, initial: initialGiven = getDeskResult(), onResult = setDeskResult, onPosition = setDeskPosition }) => {
   const storeProject = useEditorStore((s) => s.getActiveProject());
   const project = given ?? storeProject;
   const projectRef = useRef(project);
@@ -38,18 +43,23 @@ export const DeskCheckPanel: React.FC<{
   const consent = usePyodideConsent();
   const needsConsent = !getPlatformAdapter().isDesktop && !consent;
 
+  const initial = useRef<DeskResult | null>(
+    initialGiven && initialGiven.runProject.id === project.id ? initialGiven : null,
+  ).current;
   const [phase, setPhase] = useState<RunPhase>('idle');
-  const [output, setOutput] = useState('');
-  const [steps, setSteps] = useState<TraceStep[] | null>(null);
-  const [outcome, setOutcome] = useState<RunOutcome | null>(null);
-  const [warnings, setWarnings] = useState(0);
-  const [current, setCurrent] = useState(0);
+  const [output, setOutput] = useState(initial?.output ?? '');
+  const [steps, setSteps] = useState<TraceStep[] | null>(initial?.steps ?? null);
+  const [outcome, setOutcome] = useState<RunOutcome | null>(initial?.outcome ?? null);
+  const [warnings, setWarnings] = useState(initial?.warnings ?? 0);
+  const [current, setCurrent] = useState(initial?.current ?? 0);
+  const [runLabel, setRunLabel] = useState(initial?.runLabel ?? '');
+  const [runDiagramId, setRunDiagramId] = useState<string | null>(initial?.runDiagramId ?? null);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [draft, setDraft] = useState('');
   const sessionRef = useRef<PythonRunSession | null>(null);
   const tableRef = useRef<HTMLDivElement>(null);
-  const runProject = useRef(project);
+  const runProject = useRef(initial?.runProject ?? project);
 
   const getSession = useCallback((): PythonRunSession => {
     sessionRef.current ??= new PythonRunSession({
@@ -75,8 +85,14 @@ export const DeskCheckPanel: React.FC<{
   // the structogram was edited after the run: the table shows the old version
   const contentOf = (p: typeof project) => p.diagrams.map((d) => `${d.id}|${d.name}|${d.parameterList ?? ''}|${JSON.stringify(d.nodes)}`).join('\n');
   const currentContent = useMemo(() => contentOf(project), [project]);
-  const [runContent, setRunContent] = useState<string | null>(null);
-  const stale = steps !== null && runContent !== null && runContent !== currentContent;
+  const [runContent, setRunContent] = useState<string | null>(initial?.runContent ?? null);
+  const activeDiagram = project.diagrams.find((d) => d.id === (project.activeDiagramId ?? project.diagrams[0]?.id));
+  const labelOf = (d?: { name: string; parameterList?: string }) =>
+    d ? (d.parameterList && !d.name.includes('(') ? `${d.name}(${d.parameterList})` : d.name) : '';
+  const activeLabel = labelOf(activeDiagram);
+  const edited = steps !== null && runContent !== null && runContent !== currentContent;
+  const otherSelected = steps !== null && !edited && runDiagramId !== null && activeDiagram?.id !== runDiagramId;
+  const stale = edited;
   const row = rows[current];
 
   const start = () => {
@@ -84,6 +100,9 @@ export const DeskCheckPanel: React.FC<{
     const program = buildDeskCheckProgram(project, activeId, isDe ? 'de' : 'en');
     runProject.current = project;
     setRunContent(contentOf(project));
+    onResult(null);
+    setRunLabel(activeLabel);
+    setRunDiagramId(activeDiagram?.id ?? null);
     setWarnings(program.warnings.length);
     setOutput('');
     setSteps(null);
@@ -107,10 +126,26 @@ export const DeskCheckPanel: React.FC<{
   );
 
   // show the first step as soon as the trace arrives
+  // a restored result keeps its position; only a new trace jumps to step 1
+  const restoredTable = useRef(initial ? table : null);
   useEffect(() => {
+    if (restoredTable.current && table === restoredTable.current) return;
     if (rows.length > 0) go(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [table]);
+
+  // keep the finished result outside the panel (closing the sidebar, moving to another window)
+  useEffect(() => {
+    if (phase !== 'idle') return;
+    if (!steps || runContent === null) return;
+    onResult({ steps, output, outcome, warnings, current, runProject: runProject.current, runContent, runLabel, runDiagramId });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, steps, output, outcome, warnings, runContent, runLabel, runDiagramId]);
+
+  useEffect(() => {
+    onPosition(current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current]);
 
   useEffect(() => {
     if (!active) setPlaying(false);
@@ -193,6 +228,17 @@ export const DeskCheckPanel: React.FC<{
             ? 'Das Programm läuft einmal komplett durch. Danach gehst du Schritt für Schritt durch und siehst nach jedem Element die Werte aller Variablen.'
             : 'The program runs once. Then step through it and see the value of every variable after each element.'}
         </p>
+        {activeLabel && (
+          <p className="leading-snug" data-testid="desk-check-target">
+            <span className="text-slate-500 dark:text-slate-400">{isDe ? 'Getestet wird: ' : 'Testing: '}</span>
+            <span className="font-mono font-medium">{steps && runLabel ? runLabel : activeLabel}</span>
+            {project.diagrams.length > 1 && !steps && (
+              <span className="block text-slate-500 dark:text-slate-400">
+                {isDe ? 'Das Struktogramm, das du im Arbeitsbereich ausgewählt hast. Wähle ein anderes an, um es zu testen.' : 'The structogram selected on the canvas. Select another one to test it.'}
+              </span>
+            )}
+          </p>
+        )}
         <div className="flex flex-wrap items-center gap-1.5">
           {busy ? (
             <button type="button" className={`${BTN} px-2.5`} onClick={() => sessionRef.current?.stop()}>
@@ -219,6 +265,14 @@ export const DeskCheckPanel: React.FC<{
             {isDe
               ? 'Das Struktogramm wurde seitdem geändert. Starte neu, um die aktuelle Fassung zu prüfen.'
               : 'The structogram has changed since. Restart to check the current version.'}
+          </p>
+        )}
+        {otherSelected && (
+          <p className="flex gap-1.5 rounded-md border border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 px-2 py-1.5 leading-snug" data-testid="desk-check-other">
+            <TriangleAlert className="mt-px h-3.5 w-3.5 shrink-0 text-blue-600" />
+            {isDe
+              ? `Die Tabelle zeigt „${runLabel}“. Du hast jetzt „${activeLabel}“ ausgewählt: Starte neu, um dieses zu testen.`
+              : `The table shows "${runLabel}". You have now selected "${activeLabel}": restart to test that one.`}
           </p>
         )}
         {warnings > 0 && (
