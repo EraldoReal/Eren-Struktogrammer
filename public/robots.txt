@@ -4,5 +4,7 @@ Allow: /
 # Technische Endpunkte (Analytics-Proxy & APIs) – kein Inhalt, nur Crawl-Budget-Verschwendung
 Disallow: /stats/
 Disallow: /api/
+# Cloudflare-Hilfsadressen (z. B. E-Mail-Schutz) – kein Inhalt, liefern 404
+Disallow: /cdn-cgi/
 
 Sitemap: https://struktogrammer.dev/sitemap.xml
