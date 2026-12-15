@@ -8,6 +8,7 @@ import { Lightbulb } from 'lucide-react';
 import type { StruktogrammDocument } from '../../model/types';
 import { renderDiagramToSvgString } from '../../engine/svgExport';
 import { convertDiagramToPython } from '../../engine/pythonExport';
+import { convertDiagramToJava } from '../../engine/javaExport';
 import { createDefaultStyle } from '../../model/defaults';
 
 export type WikiBlock =
@@ -17,7 +18,7 @@ export type WikiBlock =
   | { kind: 'table'; head: string[]; rows: string[][] }
   | { kind: 'code'; lang: string; code: string }
   | { kind: 'tip'; text: string }
-  | { kind: 'diagram' | 'python'; key: string }
+  | { kind: 'diagram' | 'python' | 'java'; key: string }
   | { kind: 'shot'; file: string; alt: string };
 
 const splitRow = (line: string) =>
@@ -48,10 +49,10 @@ export function parseWiki(body: string): WikiBlock[] {
       blocks.push({ kind: 'code', lang, code: code.join('\n') });
       continue;
     }
-    const embed = /^\[\[(diagram|python|shot):([^|\]]+)(?:\|([^\]]*))?\]\]$/.exec(t);
+    const embed = /^\[\[(diagram|python|java|shot):([^|\]]+)(?:\|([^\]]*))?\]\]$/.exec(t);
     if (embed) {
       const [, kind, key, alt] = embed;
-      blocks.push(kind === 'shot' ? { kind: 'shot', file: key, alt: alt ?? '' } : { kind: kind as 'diagram' | 'python', key });
+      blocks.push(kind === 'shot' ? { kind: 'shot', file: key, alt: alt ?? '' } : { kind: kind as 'diagram' | 'python' | 'java', key });
       i++;
       continue;
     }
@@ -268,6 +269,20 @@ export const WikiMarkdown: React.FC<WikiMarkdownProps> = ({ body, diagrams, lang
                 </pre>
                 <figcaption className="mt-1.5 text-center text-xs text-neutral-500">
                   {de ? 'Python-Code, automatisch aus dem Struktogramm erzeugt' : 'Python code, generated from the structogram'}
+                </figcaption>
+              </figure>
+            );
+          }
+          case 'java': {
+            const doc = diagrams[b.key];
+            if (!doc) return null;
+            return (
+              <figure key={i} className="my-5">
+                <pre className="overflow-x-auto rounded-xl bg-neutral-950 p-4 font-mono text-[0.8rem] leading-relaxed text-neutral-100">
+                  <code>{convertDiagramToJava(doc, { lang })}</code>
+                </pre>
+                <figcaption className="mt-1.5 text-center text-xs text-neutral-500">
+                  {de ? 'Java-Code (Main.java), automatisch aus dem Struktogramm erzeugt' : 'Java code (Main.java), generated from the structogram'}
                 </figcaption>
               </figure>
             );

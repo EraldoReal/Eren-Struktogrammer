@@ -15,6 +15,7 @@ import { ProjectTabs } from './components/ProjectTabs';
 import { PythonExportModal } from './components/PythonExportModal';
 import { PythonEditorSidebar } from './components/PythonEditorSidebar';
 import { StructogramCheckSidebar, type CheckTab } from './components/StructogramCheckSidebar';
+import { TaskBanner } from './components/TaskBanner';
 import { CommandPalette } from './components/CommandPalette';
 import { Onboarding } from './components/Onboarding';
 import { EmptyProject } from './components/StartScreens';
@@ -33,6 +34,7 @@ import { closePythonWindow, openPythonWindow } from './components/pythonWindow';
 import { DeskWindowBridge } from './components/DeskWindowBridge';
 import { closeDeskWindow, openDeskWindow } from './components/deskWindow';
 import { pythonEditorAvailable } from './engine/pythonRun/availability';
+import { effectiveCodeLanguage, languageLabel } from './engine/javaRun/availability';
 import { SeoSubPage, type SeoPageRoute } from './components/SeoPages';
 import { SettingsModal } from './components/SettingsModal';
 import { ShareModal } from './components/ShareModal';
@@ -813,10 +815,12 @@ export const App: React.FC = () => {
       command('shortcuts', t.menu.shortcuts, () => { setHelpTab('shortcuts'); setHelpOpen(true); }, 'F1', 'hilfe help'),
     ];
     if (checkAvailable && !examMode) list.push(command('check', isDe ? 'Struktogramm prüfen' : 'Check structogram', () => setCheckOpen(true), undefined, 'hinweise fehler hints errors check'));
+    if (!IS_EXAM_EDITION && !examMode) list.push(command('task-tests', text('Aufgabe und Testfälle', 'Task and test cases'), () => { setCheckTab('tests'); setCheckOpen(true); }, undefined, 'aufgabe testfall lehrer task test cases teacher'));
     if (deskCheckAvailable) list.push(command('desk-check', isDe ? 'Schreibtischtest' : 'Desk check', openDeskCheck, undefined, 'trace tabelle schritt step simulator ablauf'));
-    if (pythonEditorAvailable()) list.push(command('python-editor', text('Python-Editor ein- oder ausblenden', 'Show or hide Python editor'), togglePythonEditor));
+    const langName = languageLabel(effectiveCodeLanguage(useEditorStore.getState().appSettings, getPlatformAdapter().isDesktop));
+    if (pythonEditorAvailable()) list.push(command('python-editor', text(`${langName}-Editor ein- oder ausblenden`, `Show or hide ${langName} editor`), togglePythonEditor, undefined, 'python java editor code'));
     if (!IS_EXAM_EDITION) {
-      if (!examMode) list.push(command('python', text('In Python umwandeln', 'Convert to Python'), openPythonExport, undefined, 'code export'));
+      if (!examMode) list.push(command('python', text(`In ${langName} umwandeln`, `Convert to ${langName}`), openPythonExport, undefined, 'code export python java'));
       list.push(
         command('share', text('Link zum Teilen erstellen', 'Create share link'), () => setShareModalMode('create'), undefined, 'teilen share'),
         command('share-open', text('Geteilten Link öffnen', 'Open shared link'), () => setShareModalMode('open'), undefined, 'share'),
@@ -1083,6 +1087,12 @@ export const App: React.FC = () => {
               onOpenCloudItem={(itemId) => void openCloudItem(itemId, appLanguage === 'de')}
             />
           )}
+          {!showStartScreen && (
+            <TaskBanner
+              isDe={appLanguage === 'de'}
+              onOpenTests={!IS_EXAM_EDITION && !examMode ? () => { setCheckTab('tests'); setCheckOpen(true); } : undefined}
+            />
+          )}
           {toastMessage && (
             <div className="anim-drop pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-900/95 dark:bg-slate-800/95 text-white text-xs font-medium shadow-lg border border-slate-700">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -1091,7 +1101,7 @@ export const App: React.FC = () => {
           )}
         </div>
         <StructogramCheckSidebar
-          isOpen={checkOpen && !IS_EXAM_EDITION && !examMode && (checkAvailable || checkTab === 'desk')}
+          isOpen={checkOpen && !IS_EXAM_EDITION && !examMode && (checkAvailable || checkTab !== 'hints')}
           onClose={() => setCheckOpen(false)}
           tab={checkTab}
           onTabChange={setCheckTab}

@@ -85,6 +85,14 @@ export const ENGLISH_DIAGRAMS: Record<string, Record<string, StruktogrammDocumen
       anw('Return total'),
     ]),
   },
+  'struktogramm-in-java-uebersetzen': {
+    java: sg('javaEn', 'countEven(values as Array of Integers)', [
+      anw('count ← 0'),
+      anw('n ← length of values'),
+      zaehle('for i from 0 to n - 1', [wenn('values[i] mod 2 = 0', [anw('count ← count + 1')])]),
+      anw('Return count'),
+    ]),
+  },
   'struktogramm-in-python-java-umwandeln': {
     zins: sg('zinsEn', 'savingsPlan', [
       anw('Read rate as Real'),

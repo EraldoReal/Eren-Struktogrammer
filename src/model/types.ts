@@ -129,6 +129,25 @@ export interface ProjectDocument {
   pythonCode?: string;
   /** What was written in the Python editor during Exam Mode (filled when saving). */
   examPythonCode?: string;
+  /** Source of the Java editor (file Main.java). Like pythonCode, not part of the undo history. */
+  javaCode?: string;
+  /** The task a teacher gave (shown when the project is opened). Not part of the undo history. */
+  taskText?: string;
+  /** Who gave the task (free text, e.g. "Frau Meier, 10b"). */
+  taskAuthor?: string;
+  /** Inputs and the expected output of the task; run through the Python path. */
+  testCases?: TestCase[];
+  /** Compare the output exactly instead of ignoring spaces at the end of lines. */
+  testCasesStrict?: boolean;
+}
+
+/** One check of a task: the lines the program reads and the output it must print. */
+export interface TestCase {
+  id: string;
+  name: string;
+  /** One entry per line the program reads (`input()`, `Scanner.nextLine()`). */
+  input: string[];
+  expectedOutput: string;
 }
 
 /** What an own operator means for the converter and the variable tracking. */
@@ -157,8 +176,13 @@ export interface CustomOperatorEntry {
 /** Structogram checks: hints on the elements and "Prüfen" / only "Prüfen" / neither. */
 export type StructogramCheckMode = 'on' | 'check' | 'off';
 
+/** Language of the code export, the editor and the run: Python (default) or Java (desktop app). */
+export type CodeLanguage = 'python' | 'java';
+
 export interface AppSettings {
   language: 'de' | 'en';
+  /** Which programming language the export, editor and run use. Missing = Python. */
+  codeLanguage?: CodeLanguage;
   theme: 'light' | 'dark' | 'system';
   uiScale?: number;
   /** Set on the very first start until the welcome dialog has been closed. */

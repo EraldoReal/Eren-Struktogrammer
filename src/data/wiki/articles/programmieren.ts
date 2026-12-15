@@ -147,7 +147,7 @@ Lines that cannot be translated become a **TODO** comment with a hint that jumps
     example: 'java',
     related: ['struktogramm-in-python-java-umwandeln', 'ihk-fachinformatiker-ap1-ap2-struktogramm', 'unterprogramme-und-funktionen-mit-parametern'],
     diagrams: {
-      java: sg('java', 'zaehleGerade(werte als Array)', [
+      java: sg('java', 'zaehleGerade(werte als Array von Ganzzahlen)', [
         anw('Deklaration und Initialisierung: anzahl als Ganzzahl = 0'),
         anw('Deklaration und Initialisierung: n = Anzahl der Elemente des Arrays werte'),
         zaehle('Zähle i von 0 bis n - 1, Schrittweite 1', [
@@ -221,6 +221,14 @@ static int zaehleGerade(int[] werte) {
 
 Die Struktur ist identisch: Jeder Kasten wird zu einer Zeile oder einem Block in geschweiften Klammern. Die Einrückung im Struktogramm entspricht der Einrückung im Code.
 
+## Automatisch im Editor
+
+Du musst das nicht von Hand übersetzen: Der Editor erzeugt aus jedem Struktogramm direkt ein vollständiges Java-Programm. In der Desktop-App stellst du unter **Einstellungen → Programmiersprache** (oder beim ersten Start) **Java** ein. Danach heißt der Menüpunkt **Java → In Java umwandeln**. Der Code steht in einer Datei **Main.java**, mit \`Scanner\` für Eingaben und einer \`main\`-Methode, die das Ergebnis ausgibt. Aus dem Beispiel oben wird:
+
+[[java:java]]
+
+Die Übersetzung geht direkt vom Struktogramm aus und nicht über Python. Deshalb funktionieren die deutschen und englischen Operatoren und deine eigenen Operatoren genauso. Stellen, die sich nicht übersetzen lassen, erscheinen als \`// TODO\`-Kommentar mit einem Hinweis, der zum Kasten springt. Mit **Ausführen** wird das Programm übersetzt (\`javac\`) und gestartet; dafür braucht die App ein JDK ab Version 11. Findet sie keins, bietet sie **Java herunterladen** an (Temurin von Adoptium, nur nach deiner Zustimmung, mit Prüfsumme). Im Browser gibt es die Java-Umwandlung nicht, dort bleibt es bei Python. Im Prüfungsmodus sind Umwandlung und Ausführung gesperrt.
+
 ## Eingaben mit Scanner
 
 Für Eingaben von der Tastatur braucht Java einen \`Scanner\`, der einmal am Anfang angelegt wird:
@@ -257,6 +265,54 @@ Der Editor erzeugt aus jedem Struktogramm automatisch Python-Code (siehe [Strukt
         { q: 'Wie übersetze ich eine Zählschleife nach Java?', a: 'Als for-Schleife: for (int i = 0; i < n; i++). Der Endwert im Struktogramm ist eingeschlossen.' },
         { q: 'Wie lese ich in Java eine Zahl ein?', a: 'Mit einem Scanner: int x = scanner.nextInt();' },
         { q: 'Was wird aus „mod“ in Java?', a: 'Der Operator %, zum Beispiel a % b.' },
+        { q: 'Kann der Editor ein Struktogramm automatisch in Java umwandeln?', a: 'Ja, in der Desktop-App: Einstellungen → Programmiersprache → Java, dann Java → In Java umwandeln. Der Code kann direkt ausgeführt werden (JDK ab Version 11 nötig).' },
+      ],
+    },
+    en: {
+      title: 'Convert a Structogram to Java (and Run It)',
+      metaTitle: 'Structogram to Java Converter – Main.java in One Click',
+      description:
+        'Turn a structogram (Nassi-Shneiderman diagram) into a complete Java program, Main.java with Scanner input, and run it in the desktop app. Data types, loops, arrays.',
+      excerpt: 'The desktop app turns any structogram into a Java program and runs it, with input and error messages.',
+      keywords: ['structogram to Java', 'Nassi-Shneiderman to Java', 'struktogramm java converter'],
+      body: `
+Many courses and apprenticeships program in **Java**. A structogram maps onto it almost one to one, because both know the same basic structures. The desktop app does the translation for you.
+
+## How to use it
+
+1. In the desktop app choose **Settings → Programming language → Java** (the app also asks on first start).
+2. Open a structogram and choose **Java → Convert to Java**.
+3. The code appears in a file called **Main.java**. Press **Run**; input is typed straight into the console.
+
+Running needs a JDK, version 11 or newer. If the app finds none, it offers **Download Java** (Temurin from Adoptium, only after you agree, checked with a checksum). The browser version only converts to Python.
+
+## An example
+
+[[diagram:java]]
+
+[[java:java]]
+
+## Data types
+
+| Structogram | Java |
+| --- | --- |
+| Integer | \`int\` |
+| Real | \`double\` |
+| String | \`String\` |
+| Character | \`char\` |
+| Boolean | \`boolean\` |
+| Array of integers | \`int[]\` |
+
+## Good to know
+
+- The translation goes straight from the structogram, not through Python, so German, English and your own operators all work.
+- Lines that cannot be translated become a \`// TODO\` comment with a hint that jumps to the box.
+- Compile errors are shown with the line number; the line is marked in the code.
+- Exam mode locks conversion and running.
+`,
+      faq: [
+        { q: 'Can the editor convert a structogram to Java automatically?', a: 'Yes, in the desktop app: Settings → Programming language → Java, then Java → Convert to Java.' },
+        { q: 'Do I need Java installed to run the code?', a: 'You need a JDK 11 or newer. If there is none, the app offers to download one after you agree.' },
       ],
     },
   },

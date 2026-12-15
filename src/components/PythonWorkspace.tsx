@@ -5,6 +5,8 @@ import type { PythonDocState } from '../engine/pythonRun/windowSync.ts';
 import { getPlatformAdapter } from '../platform/adapter.ts';
 import { confirmAction } from '../utils/confirm.ts';
 import { PythonConsole, type PythonConsoleHandle } from './PythonConsole.tsx';
+import { JavaConsole } from './JavaConsole.tsx';
+import { JAVA_FILE_NAME } from '../engine/javaRun/availability.ts';
 
 const PythonCodeEditor = lazy(() => import('./PythonCodeEditor.tsx'));
 
@@ -45,6 +47,8 @@ export const PythonWorkspace: React.FC<PythonWorkspaceProps> = (props) => {
   const [errorLine, setErrorLine] = useState<number | null>(null);
   const consoleRef = useRef<PythonConsoleHandle>(null);
   const isDesktop = getPlatformAdapter().isDesktop;
+  const isJava = doc.codeLanguage === 'java';
+  const Console = isJava ? JavaConsole : PythonConsole;
 
   useEffect(() => setErrorLine(null), [doc.key]);
 
@@ -65,8 +69,8 @@ export const PythonWorkspace: React.FC<PythonWorkspaceProps> = (props) => {
 
   const openPy = async () => {
     const file = await getPlatformAdapter().openFileDialog({
-      title: isDe ? 'Python-Datei öffnen' : 'Open Python file',
-      filters: [{ name: 'Python', extensions: ['py', 'txt'] }],
+      title: isJava ? (isDe ? 'Java-Datei öffnen' : 'Open Java file') : isDe ? 'Python-Datei öffnen' : 'Open Python file',
+      filters: isJava ? [{ name: 'Java', extensions: ['java', 'txt'] }] : [{ name: 'Python', extensions: ['py', 'txt'] }],
     });
     if (!file) return;
     if (doc.code.trim()) {
@@ -79,6 +83,16 @@ export const PythonWorkspace: React.FC<PythonWorkspaceProps> = (props) => {
   };
 
   const savePy = async () => {
+    if (isJava) {
+      // the public class is called Main, so the file has to be Main.java
+      await getPlatformAdapter().saveFileDialog(doc.code, {
+        title: isDe ? 'Als Java-Datei speichern' : 'Save as Java file',
+        defaultName: JAVA_FILE_NAME,
+        filters: [{ name: 'Java', extensions: ['java'] }],
+        mimeType: 'text/x-java-source;charset=utf-8',
+      });
+      return;
+    }
     await getPlatformAdapter().saveFileDialog(doc.code, {
       title: isDe ? 'Als Python-Datei speichern' : 'Save as Python file',
       defaultName: `${(doc.projectName || 'programm').replace(/[^\p{L}\p{Nd}_-]+/gu, '_')}.py`,
@@ -89,15 +103,16 @@ export const PythonWorkspace: React.FC<PythonWorkspaceProps> = (props) => {
 
   const tab = (active: boolean) =>
     `px-2 py-0.5 rounded text-[0.6875rem] cursor-pointer ${active ? 'bg-blue-600 text-white font-medium' : 'text-slate-500 hover:bg-slate-200/70 dark:hover:bg-slate-800'}`;
-  const openLabel = isDe ? '.py-Datei öffnen' : 'Open .py file';
-  const saveLabel = isDe ? 'Als .py speichern' : 'Save as .py';
+  const ext = isJava ? '.java' : '.py';
+  const openLabel = isDe ? `${ext}-Datei öffnen` : `Open ${ext} file`;
+  const saveLabel = isDe ? `Als ${ext} speichern` : `Save as ${ext}`;
 
   return (
     <>
       <div className="flex h-11 shrink-0 items-center justify-between gap-2 px-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
         <div className="flex items-center gap-1.5 min-w-0">
           <SquareTerminal className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-          <h2 className="text-[0.8125rem] font-semibold truncate">{isDe ? 'Python-Editor' : 'Python editor'}</h2>
+          <h2 className="text-[0.8125rem] font-semibold truncate">{isJava ? (isDe ? 'Java-Editor' : 'Java editor') : isDe ? 'Python-Editor' : 'Python editor'}</h2>
           {started && (
             <span className="text-[0.625rem] font-semibold px-1.5 py-0.5 rounded bg-red-600 text-white whitespace-nowrap">
               {isDe ? `Prüfungs-Code seit ${started}` : `Exam code since ${started}`}
@@ -123,7 +138,7 @@ export const PythonWorkspace: React.FC<PythonWorkspaceProps> = (props) => {
           {isDesktop && (
             <button type="button" className={iconButton} onClick={reportingErrors(savePy)} title={saveLabel} aria-label={saveLabel}>
               <Save className="w-3.5 h-3.5" />
-              <span className="text-[0.625rem] font-mono">.py</span>
+              <span className="text-[0.625rem] font-mono">{ext}</span>
             </button>
           )}
           {props.actions}
@@ -164,7 +179,12 @@ export const PythonWorkspace: React.FC<PythonWorkspaceProps> = (props) => {
                 completion={!doc.exam}
                 readOnly={doc.viewingExamWork}
                 errorLine={errorLine}
-                placeholderText={isDe ? '# Hier Python schreiben, z. B. print("Hallo")' : '# Write Python here, e.g. print("Hello")'}
+                language={isJava ? 'java' : 'python'}
+                placeholderText={
+                  isJava
+                    ? isDe ? '// Hier Java schreiben: public class Main { … } (Datei Main.java)' : '// Write Java here: public class Main { … } (file Main.java)'
+                    : isDe ? '# Hier Python schreiben, z. B. print("Hallo")' : '# Write Python here, e.g. print("Hello")'
+                }
                 onRun={() => consoleRef.current?.run()}
                 onSave={props.onSaveProject}
               />
@@ -180,7 +200,7 @@ export const PythonWorkspace: React.FC<PythonWorkspaceProps> = (props) => {
           />
           <div className="shrink-0 flex flex-col p-2 max-h-[75%]" style={{ height: props.consoleHeight }}>
             {/* one console per document: no program or output survives a switch of project, tab or exam */}
-            <PythonConsole
+            <Console
               key={doc.key}
               ref={consoleRef}
               code={doc.code}

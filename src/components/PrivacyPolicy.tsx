@@ -72,6 +72,12 @@ function sectionsDe(): Section[] {
       ],
     },
     {
+      title: '8a. Java herunterladen (Desktop-App, nur mit Einwilligung)',
+      body: [
+        'Wenn Sie in der Desktop-App ein Java-Programm ausführen möchten und auf Ihrem Gerät kein Java (JDK ab Version 11) gefunden wird, bieten wir Ihnen an, Java herunterzuladen. Erst nach Ihrer ausdrücklichen Zustimmung lädt die App die Prüfsumme und das Java-Paket (Eclipse Temurin 21, ca. 200 MB) über die Schnittstelle von Adoptium (adoptium.net, Eclipse Foundation) und von GitHub herunter. Dabei werden Ihre IP-Adresse und technische Verbindungsdaten an diese Dienste übermittelt. Ihre Programme, Eingaben und Struktogramme werden nicht übertragen. Die App prüft die Datei mit einer SHA-256-Prüfsumme, bevor sie sie entpackt, und legt Java nur im eigenen Datenordner der App ab. Sie können es jederzeit in den Einstellungen wieder entfernen. In der Prüfungsversion gibt es diesen Download nicht. Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO. Temurin ist ein eigenständiges Open-Source-Projekt (GPLv2 mit Classpath-Ausnahme); für Inhalt und Verfügbarkeit der Dateien sind wir nicht verantwortlich.',
+      ],
+    },
+    {
       title: '9. Best-Tools Cloud (freiwillig)',
       body: [
         'Die Cloud ist ein kostenloses Zusatzangebot. Ohne Konto funktioniert alles wie bisher. Wenn Sie ein Konto anlegen, verarbeiten wir:',
@@ -158,6 +164,12 @@ function sectionsEn(): Section[] {
       title: '8. Python in the browser (jsDelivr, only with consent)',
       body: [
         'Before you run a Python program on the website we ask for your consent. Only then does your browser load the Pyodide interpreter (about 10 MB) from the jsDelivr CDN (operated by Prospect One, Poland, via the Cloudflare and Fastly networks, including in the USA). Your IP address and technical browser data are sent to jsDelivr. Your program, input and diagrams are not transmitted; Python runs entirely on your device. Consent is stored only in your browser and can be withdrawn in the settings at any time. The desktop app ships Python, so nothing is transmitted there. Legal basis: Art. 6(1)(a) GDPR. Pyodide is an independent third-party open-source project; we are not responsible for the content, availability or data processing of the files loaded from jsDelivr.',
+      ],
+    },
+    {
+      title: '8a. Downloading Java (desktop app, only with consent)',
+      body: [
+        'If you want to run a Java program in the desktop app and no Java (JDK 11 or newer) is found on your device, we offer to download Java. Only after your explicit consent does the app fetch the checksum and the Java package (Eclipse Temurin 21, about 200 MB) through the Adoptium API (adoptium.net, Eclipse Foundation) and GitHub. Your IP address and technical connection data are sent to these services. Your programs, input and diagrams are not transmitted. The app verifies the file with a SHA-256 checksum before unpacking it and stores Java only in the app’s own data folder. You can remove it again in the settings at any time. The exam edition has no such download. Legal basis: Art. 6(1)(a) GDPR. Temurin is an independent open-source project (GPLv2 with Classpath exception); we are not responsible for the content or availability of the files.',
       ],
     },
     {

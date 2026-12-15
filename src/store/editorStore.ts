@@ -2,6 +2,7 @@ import { isPristineProject } from '../utils/pristineProject';
 import { setCustomOperators } from '../engine/customOperators';
 import { migrateOperatorSettings, offerDefaultList, operatorsOf } from '../engine/operatorLists';
 import { create } from 'zustand';
+import { MAX_TASK_TEXT, normalizeTestCases } from '../engine/testCases';
 import { layoutDiagram } from '../engine/layout';
 import {
   createDefaultAppSettings,
@@ -30,6 +31,7 @@ import {
   serializeStruktogramm,
 } from '../model/serializer';
 import type {
+  TestCase,
   AppSettings,
   DiagramNode,
   DiagramStyle,
@@ -202,7 +204,7 @@ function isUnusedProject(
 ): boolean {
   if (project.dirty || project.filePath) return false;
   if (history && history.past.length > 0) return false;
-  if (project.pythonCode || project.examPythonCode) return false;
+  if (project.pythonCode || project.javaCode || project.examPythonCode || project.taskText || project.testCases?.length) return false;
   return project.diagrams.every(
     (d) => !d.dirty && !d.filePath && d.nodes.length === 0,
   );
@@ -308,6 +310,11 @@ export interface EditorState {
   updatePrintSettings: (settings: Partial<PrintSettings>) => void;
   /** Text typed in the Python editor (goes to the exam buffer while Exam Mode is on). */
   setPythonCode: (code: string) => void;
+  /** Source of the Java editor (outside Exam Mode: Main.java of the project). */
+  setJavaCode: (code: string) => void;
+  /** The task of the project (text and author) and its test cases; not part of the undo history. */
+  setTask: (task: { text?: string; author?: string }) => void;
+  setTestCases: (cases: TestCase[], strict?: boolean) => void;
 
   // Undo / Redo
   undo: () => void;
@@ -1528,6 +1535,41 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       }
       mutateActiveProject(
         (project) => ((project.pythonCode ?? '') === code ? null : { ...project, pythonCode: code, dirty: true }),
+        false,
+      );
+    },
+
+    setTask: ({ text, author }) => {
+      const clip = (value: string | undefined, max: number) => (value ?? '').slice(0, max);
+      mutateActiveProject((project) => {
+        const nextText = text === undefined ? project.taskText : clip(text, MAX_TASK_TEXT);
+        const nextAuthor = author === undefined ? project.taskAuthor : clip(author, 200);
+        if ((nextText ?? '') === (project.taskText ?? '') && (nextAuthor ?? '') === (project.taskAuthor ?? '')) return null;
+        const { taskText: _t, taskAuthor: _a, ...rest } = project;
+        return { ...rest, ...(nextText ? { taskText: nextText } : {}), ...(nextAuthor ? { taskAuthor: nextAuthor } : {}), dirty: true };
+      }, false);
+    },
+
+    setTestCases: (cases, strict) => {
+      mutateActiveProject((project) => {
+        const next = normalizeTestCases(cases);
+        const nextStrict = strict ?? project.testCasesStrict === true;
+        if (JSON.stringify(next) === JSON.stringify(project.testCases ?? []) && nextStrict === (project.testCasesStrict === true)) return null;
+        const { testCases: _c, testCasesStrict: _s, ...rest } = project;
+        return { ...rest, ...(next.length > 0 ? { testCases: next } : {}), ...(nextStrict ? { testCasesStrict: true } : {}), dirty: true };
+      }, false);
+    },
+
+    setJavaCode: (code) => {
+      if (get().appSettings.examMode) {
+        // one exam buffer for both languages: what is written during the exam is checked in one place
+        usePythonEditorStore.getState().setExamCode(code, get().activeProjectId);
+        const { exam } = usePythonEditorStore.getState();
+        mutateActiveProject((project) => ({ ...withExamCode(project, exam), dirty: true }), false);
+        return;
+      }
+      mutateActiveProject(
+        (project) => ((project.javaCode ?? '') === code ? null : { ...project, javaCode: code, dirty: true }),
         false,
       );
     },

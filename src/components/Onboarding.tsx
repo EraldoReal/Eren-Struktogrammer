@@ -9,6 +9,8 @@ import { OperatorListPicker } from './OperatorListPicker.tsx';
 import { UI_SCALES } from '../utils/onboarding.ts';
 import { AppLogo } from './AppLogo.tsx';
 import { CheckModeControl } from './HintViews.tsx';
+import { CodeLanguageControl } from './CodeLanguageControl.tsx';
+import { IS_EXAM_EDITION } from '../config/edition.ts';
 
 const LABEL = 'mb-1.5 text-[0.8125rem] font-semibold';
 const HELP = 'mt-1.5 text-xs text-slate-500 dark:text-slate-400';
@@ -152,6 +154,13 @@ export const Onboarding: React.FC<{ onRequestLanguage?: () => void }> = ({ onReq
                 onChange={(mode) => update(checkModePatch(mode))}
               />
               <p className={`${HELP} min-h-8`}>{checkHelp[checkMode]}</p>
+            </section>
+          )}
+
+          {!IS_EXAM_EDITION && (
+            <section>
+              <h3 className={LABEL}>{text('Programmiersprache', 'Programming language')}</h3>
+              <CodeLanguageControl name="onboarding" value={settings.codeLanguage} onChange={(codeLanguage) => update({ codeLanguage })} isDe={isDe} />
             </section>
           )}
 
