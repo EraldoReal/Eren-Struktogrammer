@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   JavaRunSession,
   compileErrorLine,
+  resetRunIdsForTests,
   exceptionLine,
   type JavaBridge,
   type JavaChunk,
@@ -11,6 +12,7 @@ import {
 } from './session.ts';
 
 function setup() {
+  resetRunIdsForTests(0);
   let handler: ((e: JavaRunEvent) => void) | null = null;
   const calls: string[] = [];
   const bridge: JavaBridge = {
@@ -136,5 +138,16 @@ describe('java run session', () => {
     expect(compileErrorLine('nothing')).toBeNull();
     expect(exceptionLine('java.lang.X\n\tat Main.f(Main.java:3)\n\tat Main.main(Main.java:9)')).toBe(3);
     expect(exceptionLine('')).toBeNull();
+  });
+});
+
+describe('run ids', () => {
+  it('differ between sessions, so two consoles never mix up their runs', async () => {
+    const a = setup();
+    const b = setup();
+    await a.session.run('x');
+    await b.session.run('y');
+    const idOf = (calls: string[]) => calls[0].split(' ')[1];
+    expect(idOf(a.calls)).not.toBe(idOf(b.calls));
   });
 });

@@ -72,6 +72,13 @@ export function exceptionLine(stderr: string): number | null {
   return match ? Number(match[1]) : null;
 }
 
+let nextRunId = 1 + Math.floor(Math.random() * 1_000_000_000);
+
+/** Tests need predictable ids. */
+export function resetRunIdsForTests(lastId = 0): void {
+  nextRunId = lastId;
+}
+
 export class JavaRunSession {
   private phase: JavaPhase = 'idle';
   private runId = 0;
@@ -100,7 +107,9 @@ export class JavaRunSession {
 
   async run(code: string): Promise<void> {
     if (this.phase !== 'idle' || this.disposed) return;
-    this.runId += 1;
+    // ids are unique in the process (random start): another window's console gets the same events
+    nextRunId += 1;
+    this.runId = nextRunId;
     const id = this.runId;
     this.stderrText = '';
     this.setPhase('compiling');

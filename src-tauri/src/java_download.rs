@@ -52,7 +52,8 @@ pub fn platform() -> (&'static str, &'static str) {
     (os, arch)
 }
 
-/// Accepts only hosts that belong to Adoptium / its GitHub releases (redirects included).
+/// Accepts only hosts that belong to Adoptium / its GitHub releases. Applied to the link in the API
+/// answer; the file is verified with the SHA-256 value from the same answer, wherever redirects lead.
 pub fn trusted_url(url: &str) -> bool {
     let Some(rest) = url.strip_prefix("https://") else { return false };
     let host = rest.split('/').next().unwrap_or("");
@@ -151,8 +152,20 @@ fn download_and_install(app: &AppHandle, state: &DownloadState, info: &DownloadI
             .find(|p| p.is_dir())
             .ok_or("Das Archiv ist leer.")?;
         let target = root.join("temurin-21");
-        let _ = std::fs::remove_dir_all(&target);
-        std::fs::rename(&inner, &target).map_err(|e| format!("Installation fehlgeschlagen: {e}"))?;
+        // keep the working JDK until the new one is in place
+        let backup = root.join("temurin-21.old");
+        let _ = std::fs::remove_dir_all(&backup);
+        let had_old = target.exists() && std::fs::rename(&target, &backup).is_ok();
+        if target.exists() {
+            return Err("Die vorhandene Java-Installation wird gerade benutzt. Bitte alle Programme beenden und erneut versuchen.".into());
+        }
+        if let Err(e) = std::fs::rename(&inner, &target) {
+            if had_old {
+                let _ = std::fs::rename(&backup, &target);
+            }
+            return Err(format!("Installation fehlgeschlagen: {e}"));
+        }
+        let _ = std::fs::remove_dir_all(&backup);
         let _ = std::fs::remove_dir_all(&staging);
         Ok(())
     })();
@@ -213,7 +226,17 @@ pub fn java_download_cancel(state: State<'_, DownloadState>) {
 
 /// Deletes the JDK that the app downloaded (Settings: "Heruntergeladenes Java entfernen").
 #[tauri::command]
-pub fn java_remove_download(app: AppHandle) -> Result<(), String> {
+pub fn java_remove_download(
+    app: AppHandle,
+    state: State<'_, DownloadState>,
+    runs: State<'_, crate::java_run::JavaState>,
+) -> Result<(), String> {
+    if *state.running.lock().unwrap() {
+        return Err("Java wird gerade heruntergeladen.".into());
+    }
+    if runs.is_running() {
+        return Err("Es läuft gerade ein Java-Programm. Bitte erst beenden.".into());
+    }
     let root = jdk_root(&app)?;
     if root.exists() {
         std::fs::remove_dir_all(root).map_err(|e| e.to_string())?;

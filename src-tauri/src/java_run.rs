@@ -17,7 +17,9 @@ use tauri::{AppHandle, Emitter, Manager, State};
 /// Lowest Java version that can run the generated code.
 pub const MIN_JAVA: u32 = 11;
 /// A program that neither prints nor gets input for this long is stopped (endless loop).
-const SILENCE_LIMIT: Duration = Duration::from_secs(120);
+/// Safety net against a hung program. It must be long: a program waiting for the student to type
+/// (Scanner) looks silent too. The student can always press Stop.
+const SILENCE_LIMIT: Duration = Duration::from_secs(15 * 60);
 const COMPILE_LIMIT: Duration = Duration::from_secs(60);
 /// Output of one run is cut off here (endless `println` loops).
 const OUTPUT_LIMIT: u64 = 2_000_000;
@@ -64,6 +66,12 @@ struct RunHandle {
 #[derive(Default)]
 pub struct JavaState {
     runs: Mutex<HashMap<u32, RunHandle>>,
+}
+
+impl JavaState {
+    pub fn is_running(&self) -> bool {
+        !self.runs.lock().unwrap().is_empty()
+    }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -232,6 +240,11 @@ fn path_homes() -> Vec<PathBuf> {
             if javac.is_file() {
                 // resolve links (/usr/bin/javac -> .../bin/javac) to find the real JDK folder
                 let real = std::fs::canonicalize(&javac).unwrap_or(javac);
+                // macOS: /usr/bin/javac is only a stub that opens an "install Java" dialog; the real
+                // JDKs are found through /usr/libexec/java_home and the JDK folders instead
+                if cfg!(target_os = "macos") && real.starts_with("/usr/bin") {
+                    continue;
+                }
                 if let Some(home) = real.parent().and_then(|bin| bin.parent()) {
                     if has_tools(home) {
                         homes.push(home.to_path_buf());
