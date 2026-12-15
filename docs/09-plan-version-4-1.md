@@ -148,6 +148,15 @@ Eren hat gesagt: im Browser nur Python, **außer es geht irgendwie**. Der Agent 
 - **CheerpJ** (Java-VM in WebAssembly, laut Anbieter läuft sie auch `javac`-ähnliche Werkzeuge): Lizenz für ein nichtkommerzielles, quelloffenes Projekt prüfen (Quelle: Webseite und Lizenztext des Anbieters, nicht aus dem Gedächtnis), Größe, Ladezeit, ob Kompilieren im Browser wirklich geht, Stdin/Stdout. Es müsste wie Pyodide von einem CDN geladen werden: Einwilligung wie bei jsDelivr (`pyodideSource.ts`, `PyodideConsent.tsx`) plus Absatz in `PrivacyPolicy.tsx` (DE und EN).
 - **Eigener Nachbau** der Java-Teilmenge, die der Exporter erzeugt (nicht jedes Java): nur wenn CheerpJ nicht geht. Ehrlich bewerten, wie oft Randfälle abweichen (int-Überlauf, `%`, Formatierung).
 - Entscheidung als Tabelle mit Aufwand, Risiko, Download-Größe, Datenschutz. Eren entscheidet. **Standard bis dahin: im Browser kein Java-Ausführen.**
+- **Stand der Untersuchung (2026-12-15):** Nicht aus dem Netz geprüft, deshalb **keine belastbare Aussage zu Lizenz und Größe von CheerpJ**; diese Angaben müssen vor einer Entscheidung von der Webseite des Anbieters gelesen werden. Fest steht aus dem eigenen Code: Ein Browser-Weg würde wie Pyodide eine Einwilligung, einen Absatz in `PrivacyPolicy.tsx` und eine eigene Konsole brauchen, und `javac` müsste im Browser laufen (nicht nur die VM). Ein eigener Nachbau der Exporter-Teilmenge wäre ein eigenes Projekt (int-Überlauf, `%`, `String.format`, Arrays, Scanner), die Stresstests gegen echtes `javac` zeigen, wie viele Randfälle es gibt.
+
+  | Weg | Aufwand | Risiko | Download | Datenschutz |
+  | --- | --- | --- | --- | --- |
+  | Kein Java im Browser (**umgesetzt**) | keiner | keins | 0 | nichts |
+  | CheerpJ | mittel bis hoch | Lizenz und `javac` im Browser offen | unbekannt, groß | CDN, Einwilligung nötig |
+  | Eigener Nachbau | sehr hoch | Abweichungen zu echtem Java | klein | nichts |
+
+  Entscheidung für 4.1: im Browser nur Python (Standard). Eren entscheidet, ob CheerpJ später geprüft wird.
 - Der **Java-Export** als Text (ohne Ausführen) braucht keinen Browser-Weg und kann im Browser angeboten werden, wenn Eren das möchte (offene kleine Frage, siehe 8).
 
 ## 5. D · Übungsaufgaben mit Testfällen
@@ -175,7 +184,7 @@ Share-Links gibt es (`ShareModal`, `/api/share`, 24 Stunden gültig). Ziel: Eine
 ## 8. Noch offene Fragen an Eren
 
 Entschieden sind: alle Operatoren (deutsch, englisch, eigene), Ausführen im Programm, `Main.java`, Java-Editor, Sprachwahl im Willkommensfenster und in den Einstellungen, im Browser nur Python (siehe oben). Noch offen, kleiner:
-1. **Java-Export als Text im Browser** (nur Anzeigen/Kopieren, ohne Ausführen) anbieten, oder im Browser Java ganz verstecken? Empfehlung: anbieten, weil es keinen Fremdcode braucht und Lehrkräften nützt.
+1. (**Umgesetzt wie bisher: im Browser ist Java ganz versteckt, `effectiveCodeLanguage` liefert dort Python; Eren kann das ändern.**) **Java-Export als Text im Browser** (nur Anzeigen/Kopieren, ohne Ausführen) anbieten, oder im Browser Java ganz verstecken? Empfehlung: anbieten, weil es keinen Fremdcode braucht und Lehrkräften nützt.
 2. ~~Java-Version~~ **Entschieden (2026-12-15): mindestens JDK 11** (`java Main.java` als Einzeldatei, JDK 11 oder neuer erlaubt, ältere Version melden: „Java 11 oder neuer nötig“).
 3. **Wenn kein JDK gefunden wird (Vorschlag von Eren, 2026-12-15, Empfehlung angenommen, Umsetzung nach Absprache):** Knopf **„Java herunterladen“** in der Desktop-App (Standard-Edition). Die App lädt ein abgespecktes JDK (≥ 11, inkl. Compiler) in ihren eigenen Datenordner (`$APPDATA`/`$APPCONFIG`, **keine Administratorrechte**), z. B. ein Eclipse-Temurin-Paket, das als Datei am GitHub-Release liegt (fester Name pro Plattform, Prüfsumme SHA-256 prüfen, nur HTTPS). Vorteile: App und Updates bleiben klein, die Java-Version lässt sich ohne App-Release austauschen. Pflichten dabei: **vorher Zustimmung** zum Download (Hinweis in `PrivacyPolicy.tsx`, DE und EN, wie bei jsDelivr), Fortschrittsanzeige und Abbrechen, Reparatur/Löschen in den Einstellungen, Lizenztext des JDK mitliefern, Mac-Signierung/Gatekeeper des entpackten Pakets auf Apple-Silicon und Intel **testen**. Die **Prüfungsversion** bleibt komplett offline (`CLAUDE.md` Regel 7): dort ist ein Download nicht erlaubt, ein mitgeliefertes Java (`jlink`, grob 40 bis 60 MB mehr) oder ein von der Schule installiertes Java nur auf Nachfrage von Schulen. Reihenfolge: erst Suche nach vorhandenem Java, dann Download-Knopf, ganz am Schluss Mitliefern.
 
