@@ -43,3 +43,16 @@ describe('javascript export – university level programs', () => {
     expect(canon(run.stdout), result.code).toBe(canon(JS_DEVIATIONS[name] ?? p.expect));
   });
 });
+
+describe('javascript export – split() of a list input', () => {
+  it('splits at whitespace like Python does', async () => {
+    const { convertDiagramToJavaScript } = await import('./javascriptExport.ts');
+    const { DEMO_DIAGRAM_DE } = await import('../data/examples.ts');
+    const code = convertDiagramToJavaScript(DEMO_DIAGRAM_DE);
+    expect(code).toContain('.split(/\\s+/).filter(Boolean)');
+    const { runJs } = await import('./testUtils/jsRun.ts');
+    const out = await runJs(code, ['2 1  3']);
+    expect(out.error).toBeNull();
+    expect(out.stdout.trim()).toBe('2');
+  });
+});

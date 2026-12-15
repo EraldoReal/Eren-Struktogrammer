@@ -11,7 +11,7 @@ import { DEMO_DIAGRAM_DE, DEMO_DIAGRAM_EN } from '../data/examples';
 import { useEditorStore } from '../store/editorStore';
 import { DownloadNoticeModal, type DownloadPlatform } from './DownloadNoticeModal';
 import { Icon3D } from './Icon3D';
-import { AllFeaturesSection, CompareSection, DeskCheckSection, ExamSection, HeroShot, ShareCloudSection, StepsSection, SwitchSection } from './LandingSections';
+import { AllFeaturesSection, CompareSection, DeskCheckSection, ExamSection, HeroShot, LanguagesSection, ShareCloudSection, StepsSection, SwitchSection } from './LandingSections';
 import { WIKI_ARTICLES, categoryLabel, getArticle } from '../data/wiki';
 
 const GITHUB_REPO_URL = 'https://github.com/EraldoReal/Eren-Struktogrammer';
@@ -123,7 +123,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         },
         {
           q: 'Kann ich das Struktogramm als Programm laufen lassen?',
-          a: 'Ja. Jedes Struktogramm lässt sich per Klick in Python umwandeln und direkt ausführen, auch mit Eingaben über input(). In der Desktop-App komplett offline, im Browser nach einmaliger Zustimmung zum Laden von Python.',
+          a: 'Ja. Jedes Struktogramm lässt sich per Klick in Python, Java (Desktop-App) oder JavaScript umwandeln und direkt ausführen, auch mit Eingaben. JavaScript läuft ohne Installation, Python im Browser nach einmaliger Zustimmung zum Laden. Der Code wird mit dem Projekt gespeichert. C# ist für Version 4.2 geplant.',
         },
         {
           q: 'Kann ich eigene Operatoren ergänzen?',
@@ -149,7 +149,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         },
         {
           q: 'Can I run my structogram as a program?',
-          a: 'Yes. Every structogram converts to Python in one click and runs directly, including input(). Fully offline in the desktop app, in the browser after a one-time consent to load Python.',
+          a: 'Yes. Every structogram converts to Python, Java (desktop app) or JavaScript in one click and runs directly, including input. JavaScript needs no installation, Python in the browser needs a one-time consent to load. The code is saved with the project. C# is planned for version 4.2.',
         },
         {
           q: 'Can I add my own custom operators?',
@@ -396,6 +396,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </section>
 
+        <LanguagesSection t={t} isDe={isDe} />
         <DeskCheckSection t={t} isDe={isDe} onNavigate={(p) => (onNavigate ? onNavigate(p) : window.location.assign(p))} />
         <ExamSection t={t} onDownload={setDownloadModal} />
         <SwitchSection t={t} isDe={isDe} />

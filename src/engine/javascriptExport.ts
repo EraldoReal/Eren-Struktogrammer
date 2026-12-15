@@ -400,6 +400,10 @@ function method(o: Expr, name: string, args: Expr[]): W {
     case 'join':
       if (args.length === 1) return atom(`${wr(args[0], P.postfix)}.join(${wr(o, 0)})`);
       break;
+    case 'split':
+      // Python's split() without argument splits at any run of whitespace and drops empty pieces
+      if (args.length === 0) return atom(`${obj}.split(/\\s+/).filter(Boolean)`);
+      return atom(`${obj}.split(${list})`);
     case 'format':
       throw new JavaUnsupported('str.format');
     default:
