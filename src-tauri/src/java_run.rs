@@ -376,7 +376,7 @@ fn emit(sink: &Sink, event: RunEvent) {
     sink(event);
 }
 
-fn pump(app: Sink, id: u32, stream: &'static str, mut source: impl Read + Send + 'static, activity: Arc<AtomicU64>, total: Arc<AtomicU64>) {
+fn pump(app: Sink, id: u32, stream: &'static str, mut source: impl Read + Send + 'static, activity: Arc<AtomicU64>, total: Arc<AtomicU64>) -> std::thread::JoinHandle<()> {
     std::thread::spawn(move || {
         let mut buf = [0u8; 8192];
         let mut carry: Vec<u8> = Vec::new();
@@ -396,7 +396,7 @@ fn pump(app: Sink, id: u32, stream: &'static str, mut source: impl Read + Send +
                 }
             }
         }
-    });
+    })
 }
 
 fn kill_tree(child: &mut Child) {
@@ -549,11 +549,12 @@ fn run_program(app: Sink, id: u32, code: String, app_data: Option<PathBuf>, stdi
     let run_start = Instant::now();
     activity.store(now_ms(), Ordering::Relaxed);
     let total = Arc::new(AtomicU64::new(0));
+    let mut pumps = Vec::new();
     if let Some(out) = child.stdout.take() {
-        pump(app.clone(), id, "stdout", out, activity.clone(), total.clone());
+        pumps.push(pump(app.clone(), id, "stdout", out, activity.clone(), total.clone()));
     }
     if let Some(err) = child.stderr.take() {
-        pump(app.clone(), id, "stderr", err, activity.clone(), total.clone());
+        pumps.push(pump(app.clone(), id, "stderr", err, activity.clone(), total.clone()));
     }
     emit(&app, RunEvent::Started { id });
 
@@ -593,8 +594,12 @@ fn run_program(app: Sink, id: u32, code: String, app_data: Option<PathBuf>, stdi
         std::thread::sleep(Duration::from_millis(25));
     }
     *stdin_slot.lock().unwrap() = None;
-    // let the readers deliver what is left
-    std::thread::sleep(Duration::from_millis(60));
+    // wait until the readers have delivered everything (slow school computers); the cap only protects
+    // against a leftover child process that keeps the pipe open
+    let wait_start = Instant::now();
+    while pumps.iter().any(|p| !p.is_finished()) && wait_start.elapsed() < Duration::from_secs(10) {
+        std::thread::sleep(Duration::from_millis(10));
+    }
     emit(&app, RunEvent::Done { id, outcome: outcome.to_string(), exit_code, duration_ms: run_start.elapsed().as_millis() as u64 });
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -746,6 +751,14 @@ mod tests {
         );
         assert_eq!(output(&ok), "Name: Größe € Zoë\n");
         assert!(matches!(ok.last(), Some(RunEvent::Done { outcome, .. }) if outcome == "ok"));
+
+        // a lot of output right before the end must arrive completely and before "done"
+        let burst = run_collect(
+            "public class Main { public static void main(String[] a) { StringBuilder b = new StringBuilder(); for (int i = 0; i < 20000; i++) b.append(\"zeile \").append(i).append('\\n'); System.out.print(b); System.out.println(\"ENDE\"); } }",
+            None,
+        );
+        assert!(output(&burst).ends_with("zeile 19999\nENDE\n"), "tail missing");
+        assert!(matches!(burst.last(), Some(RunEvent::Done { .. })));
 
         let bad = run_collect("public class Main { public static void main(String[] a) { int x = \"a\"; } }", None);
         assert!(bad.iter().any(|e| matches!(e, RunEvent::CompileError { text, .. } if text.contains("Main.java:1"))));
