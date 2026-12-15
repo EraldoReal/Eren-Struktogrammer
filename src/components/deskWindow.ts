@@ -1,4 +1,5 @@
 /** Creating, focusing and closing the separate desk-check window (desktop app only). */
+import { DESK_WINDOW_MIN, loadDeskPrefs } from '../engine/deskView.ts';
 import { DESK_WINDOW_LABEL } from '../engine/pythonRun/windowSync.ts';
 
 async function find() {
@@ -12,13 +13,14 @@ export async function openDeskWindow(title: string): Promise<void> {
     await existing.setFocus();
     return;
   }
+  const size = loadDeskPrefs().window; // size of the last time
   const created = new WebviewWindow(DESK_WINDOW_LABEL, {
     url: 'index.html',
     title,
-    width: 900,
-    height: 720,
-    minWidth: 420,
-    minHeight: 360,
+    width: size.width,
+    height: size.height,
+    minWidth: DESK_WINDOW_MIN.width,
+    minHeight: DESK_WINDOW_MIN.height,
     center: true,
   });
   await new Promise<void>((resolve, reject) => {
