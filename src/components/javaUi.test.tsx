@@ -67,7 +67,7 @@ describe('task banner', () => {
     const de = renderToString(<TaskBanner isDe onOpenTests={() => undefined} />);
     expect(de).toContain('Aufgabe von Frau Ä');
     expect(de).toContain('Berechne die Fläche.');
-    expect(de).toContain('1 Testfälle ansehen');
+    expect(de).toContain('1 Testfall ansehen');
     const en = renderToString(<TaskBanner isDe={false} />);
     expect(en).toContain('Task from Frau Ä');
     expect(en).not.toContain('test cases');

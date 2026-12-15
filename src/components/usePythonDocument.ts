@@ -6,6 +6,18 @@ import { effectiveCodeLanguage } from '../engine/javaRun/availability.ts';
 import { getPlatformAdapter } from '../platform/adapter.ts';
 
 /** The code the Python editor currently works on (main window only). */
+/** What a new Java file starts with (not stored until the user types something). */
+export const JAVA_STARTER = `import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.println("Hallo Welt");
+    }
+}
+`;
+
 export function usePythonDocument(): PythonDocState & { setShowExamWork(show: boolean): void } {
   const examMode = useEditorStore((s) => s.appSettings.examMode ?? false);
   const project = useEditorStore((s) => s.getActiveProject());
@@ -31,7 +43,7 @@ export function usePythonDocument(): PythonDocState & { setShowExamWork(show: bo
       : viewingExamWork
         ? project.examPythonCode!
         : codeLanguage === 'java'
-          ? (project.javaCode ?? '')
+          ? (project.javaCode ?? JAVA_STARTER)
           : (project.pythonCode ?? ''),
     codeLanguage,
     projectName: project.name,

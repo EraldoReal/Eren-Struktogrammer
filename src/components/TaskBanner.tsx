@@ -18,7 +18,7 @@ export const TaskBanner: React.FC<{ isDe: boolean; onOpenTests?: () => void }> =
       role="note"
       aria-label={isDe ? 'Aufgabe' : 'Task'}
       data-testid="task-banner"
-      className="no-print absolute left-3 top-3 z-30 w-[min(26rem,calc(100%-1.5rem))] rounded-xl border border-blue-300 dark:border-blue-800 bg-blue-50/95 dark:bg-slate-900/95 p-3 text-xs text-slate-800 dark:text-slate-100 shadow-lg backdrop-blur-sm"
+      className="no-print absolute left-3 bottom-3 z-30 w-[min(26rem,calc(100%-1.5rem))] rounded-xl border border-blue-300 dark:border-blue-800 bg-blue-50/95 dark:bg-slate-900/95 p-3 text-xs text-slate-800 dark:text-slate-100 shadow-lg backdrop-blur-sm"
     >
       <div className="flex items-start gap-2">
         <ClipboardList className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
@@ -35,7 +35,7 @@ export const TaskBanner: React.FC<{ isDe: boolean; onOpenTests?: () => void }> =
             )}
             {casesCount > 0 && onOpenTests && (
               <button type="button" onClick={onOpenTests} className="text-blue-700 dark:text-blue-300 hover:underline cursor-pointer">
-                {isDe ? `${casesCount} Testfälle ansehen` : `View ${casesCount} test cases`}
+                {isDe ? (casesCount === 1 ? '1 Testfall ansehen' : `${casesCount} Testfälle ansehen`) : casesCount === 1 ? 'View 1 test case' : `View ${casesCount} test cases`}
               </button>
             )}
           </div>
