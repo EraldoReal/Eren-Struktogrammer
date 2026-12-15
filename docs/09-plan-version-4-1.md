@@ -2,6 +2,13 @@
 
 Dieses Dokument ist die Arbeitsgrundlage für den Agenten, der 4.1 umsetzt. Es ersetzt keine Regeln aus `CLAUDE.md`, sondern ergänzt sie. Stand: 2026-12-15, nach Release 4.0.0.
 
+## Entscheidungen von Eren (2026-12-15, verbindlich)
+
+1. **Alle Operatoren:** Der Java-Export muss **alle Operatoren übersetzen können: deutsche, englische und eigene** (Operatoren mit Bedeutung, `src/engine/customOperators.ts`, Listen in `src/data/operatorLists.ts`, englische Listen: Plain English, Cambridge, AQA, Python-style, AP CSP, IB). Dafür gibt es das System schon, Java hängt sich daran an (siehe 3.4). Struktogramme bleiben sprachunabhängig.
+2. **Java muss im Programm ausführbar sein** (Desktop-App). Datei heißt immer **`Main.java`**. Es gibt einen **Java-Editor** (frei bearbeitbar, wie der Python-Editor).
+3. **Programmiersprache im Willkommensfenster wählen: Python oder Java.** In den Einstellungen jederzeit wechselbar. Das Menü oben heißt entsprechend „Python“ oder „Java“.
+4. **Im Browser ist nur Python möglich**, außer es gibt einen vertretbaren Weg für Java (siehe 4.3, bis dahin nur Python). Python bleibt immer wählbar und Standard.
+
 ## 0. Spielregeln (gelten für alles hier)
 
 - `CLAUDE.md` zuerst lesen, besonders die Architektur-Regeln (kein `transform: scale`, Pointer Events, Prüfungsmodus, Prüfungsversion, Deploy-Schutz für `downloads/`).
@@ -18,13 +25,13 @@ Dieses Dokument ist die Arbeitsgrundlage für den Agenten, der 4.1 umsetzt. Es e
 | # | Feature | Priorität | Aufwand |
 | :-- | :--- | :--- | :--- |
 | A | Schreibtischtest fertigstellen (Tabelle, eigenes Fenster testen, Rest-Hinweise) | hoch | klein |
-| B | Java-Export + Sprachauswahl (Onboarding und Einstellungen) | hoch | groß |
-| C | Java ausführen (Desktop mit installiertem JDK) | mittel | mittel |
+| B | Java-Export (alle Operatoren, auch englische und eigene) + Sprachauswahl (Onboarding und Einstellungen) + Java-Editor | hoch | groß |
+| C | Java ausführen (Desktop mit installiertem JDK), Browser nur prüfen | hoch | mittel |
 | D | Übungsaufgaben mit Testfällen | mittel | mittel–groß |
 | E | Aufgaben per Link teilen (Lehrkraft → Klasse) | mittel | klein–mittel |
 | F | Kleinkram und Aufräumen | niedrig | klein |
 
-Reihenfolge: **A → B → C**, danach D und E, F nebenbei. C erst starten, wenn B fertig und von Eren getestet ist.
+Reihenfolge: **A → B → C**, danach D und E, F nebenbei. C erst starten, wenn der Export aus B steht (der Editor aus B und die Ausführung aus C wachsen dann zusammen).
 
 ## 2. A · Schreibtischtest fertigstellen
 
@@ -76,22 +83,38 @@ Java ist **strenger**: jede Variable braucht einen Typ am ersten Vorkommen. Das 
 | Rückgabe | `return`, Rückgabetyp aus Deklaration oder Schätzung, sonst `void` |
 | Mathe (`Wurzel`, `Betrag`, `Potenz`, Zufall) | `Math.sqrt`, `Math.abs`, `Math.pow`, `Math.random` / `new Random()` |
 
-Offene Entscheidung für Eren (vor dem Bau klären, siehe Abschnitt 8): welche Schreibweise gilt im Struktogramm für Java-Nutzer (gleiche deutsche Operatorenliste oder Java-nah)?
+Die Schreibweise im Struktogramm bleibt die der gewählten Operatorenliste (siehe Entscheidung 1 und 3.4). Java ändert nichts daran, was Nutzer ins Struktogramm schreiben.
 
-### 3.4 Tests (wichtig, das ist die eigentliche Arbeit)
+### 3.4 Alle Operatoren: deutsch, englisch, eigene (Pflicht)
+
+Der Java-Export muss denselben Eingang akzeptieren wie der Python-Export. Konkret:
+- **Deutsch:** BW-Abitur-Operatoren (Ausgabe, Einlesen, `als Ganzzahl`, `Länge`, `div`, `mod` …) wie in `translateExpression` / den Anweisungs-Erkennern von `pythonExport.ts`.
+- **Englisch** (`lang: 'en'`): Struktogramme mit englischen Operatoren (`Print`, `Read x as Integer`, `Return`, `length of x`, `x ← v` …) und die sechs englischen Listen aus `operatorLists.ts`. Der Python-Export versteht diese schon (siehe `lang`-Parameter und `englishChecks.test.ts`); Java muss sie gleich verstehen.
+- **Eigene Operatoren mit Bedeutung** (`customOperators.ts`, z. B. „Setze {name} auf {value}“): Sie werden vor der Übersetzung in eine Standardanweisung aufgelöst. Java muss **denselben Auflösungsschritt** verwenden, nicht eine zweite Kopie bauen. Platzhalter und Bedeutung sind sprachunabhängig, nur das Ziel (Java statt Python) ist neu. Prüfen, ob die Bedeutung ins Zwischenformat („Ausgabe“, „Zuweisung“ …) übersetzt, das beide Export-Wege nutzen können, und das gemeinsam halten.
+- **Neuer Test:** Jeden Operator der deutschen Liste, jeder englischen Liste und mehrere eigene Operatoren (mit mehreren Platzhaltern, Verschachtelung, Leerzeichen, Umlauten) **gegen den Java-Export laufen lassen**. Zielwert ist die gleiche Bedeutung wie im Python-Export (Differenzial-Test mit `javac`, wenn vorhanden). Ein Test soll fehlschlagen, wenn irgendein Operator einer Liste im Java-Export unübersetzt als Rohtext in den Code kommt.
+- Wenn ein Operator wirklich kein Java-Gegenstück hat: Warnung am Element wie im Python-Export, kein stiller Fehler.
+
+### 3.5 Java-Editor
+
+- Eigener Editor wie der Python-Editor (`PythonEditorSidebar.tsx`, `PythonCodeEditor.tsx`, `PythonWorkspace.tsx`, `usePythonDocument.ts`, `pythonEditorStore.ts`): Seitenleiste, ziehbar, vergrößerbar, eigenes Fenster (Desktop), Konsole darunter, Datei speichern/öffnen als **`Main.java`**.
+- Der Code gehört zum Projekt, wie `setPythonCode` beim Python-Code. Ein Feld `javaCode` im Projekt (`types.ts`), abwärtskompatibel (alte Dateien ohne Feld laden unverändert). Der Export aus dem Struktogramm füllt den Editor, danach darf frei bearbeitet werden. Prüfungsmodus: Der freie Editor bleibt erlaubt wie beim Python-Editor, Export und Ausführen sind gesperrt (leerer Prüfungs-Puffer, keine Autovervollständigung; `CLAUDE.md` Regel 3).
+- Syntax-Hervorhebung: `@codemirror/lang-java` (feste Version in `package.json`). Fehlermeldungen von `javac` mit Zeile in der Konsole zeigen.
+- Vorarbeit zuerst: Prüfen, wie viel vom Python-Editor schon sprachunabhängig ist, und das **verallgemeinern statt kopieren** (Editor, Konsole, Fenster-Abgleich `windowSync.ts`, Speicher). Der Python-Editor darf sich dabei im Verhalten nicht ändern.
+
+### 3.6 Tests (wichtig, das ist die eigentliche Arbeit)
 
 - Wie bei Python: `src/engine/javaExport.test.ts` mit Einzelfällen, `javaExport.programs.test.ts` mit den Schulprogrammen aus `src/engine/testUtils/schoolPrograms.ts` (11 Programme), Stresstests mit den Zufalls-Struktogrammen aus `testUtils/pythonFuzz.ts` (`randomDoc`, fester Seed, `FUZZ_SCALE`).
 - **Orakel:** Wenn `javac` auf dem Rechner vorhanden ist, den erzeugten Code wirklich übersetzen (`javac -d tmp Main.java`) und ausführen, die Ausgabe mit der Ausgabe des **Python-Exports derselben Struktogramme** vergleichen (Differenzial-Test). Ohne JDK überspringen (`describe.skipIf(!hasJava)`, Vorbild `testUtils/python.ts`). Bekannte Abweichungen dokumentieren und aus dem Vergleich ausnehmen: `int`-Überlauf (Python hat unbegrenzte Ganzzahlen), `%` bei Negativen, Ganzzahldivision, Gleitkommaformat der Ausgabe (z. B. `1e-05` in Python, `1.0E-5` in Java).
 - Immer prüfen: Der erzeugte Code muss **kompilieren** (nicht nur gut aussehen). Mindestens die Hälfte der Zufallsfälle mit `javac` prüfen, wenn vorhanden.
 - Eigenes Test-Setup für Umlaute/Unicode in Texten und Namen, reservierte Java-Wörter als Variablennamen (`class`, `int`, `new` …, wie `sanitizePythonIdentifier`), sehr lange Programme, leere Struktogramme.
 
-### 3.5 Oberfläche und Einstellungen
+### 3.7 Oberfläche und Einstellungen
 
 - Neue Einstellung `appSettings.codeLanguage: 'python' | 'java'` (Typ in `src/model/types.ts`, Standard `'python'`). Alte gespeicherte Einstellungen ohne das Feld müssen weiter laden.
-- **Willkommensfenster** (`Onboarding.tsx`): neuer Schritt „Welche Sprache unterrichtest oder lernst du?“ (Python / Java / noch offen). In **Einstellungen** jederzeit änderbar. Für Nutzer, die das Onboarding schon gesehen haben, nichts erzwingen.
+- **Willkommensfenster** (`Onboarding.tsx`): neuer Schritt „Programmiersprache auswählen“: **Python** oder **Java**. In der **Desktop-App** beide wählbar; **im Browser nur Python** (Java dort ausgegraut oder ausgeblendet mit dem Hinweis „Java gibt es in der Desktop-App“, bis ein Browser-Weg entschieden ist). In den **Einstellungen** jederzeit änderbar (Browser: nur Python). Für Nutzer, die das Onboarding schon gesehen haben, nichts erzwingen: Standard bleibt Python. Texte in beiden Sprachen.
 - **Werkzeugleiste:** Das Menü heißt je nach Wahl „Python“ oder „Java“ (`Toolbar.tsx`, `pythonEntries` verallgemeinern), mit denselben Einträgen (Export, Editor, Ausführen). Menüpunkt zum Wechseln der Sprache im Menü. Befehlssuche und Menüleiste (`MenuBar.tsx`) nachziehen.
-- **Export-Dialog:** `PythonExportModal.tsx` zu einem allgemeinen Code-Dialog verallgemeinern (Sprache als Parameter), Namen/Texte anpassen, Warnungen wie bisher, Kopieren/Speichern (`.java`, Dateiname `Main.java`).
-- **Code-Editor:** `@codemirror/lang-java` ergänzen (Abhängigkeit, feste Version wie die anderen). Erste Version darf **nur den Export anzeigen** (nur lesen oder frei bearbeitbar ohne Rückweg ins Struktogramm). Den freien Python-Editor nicht anfassen.
+- **Export-Dialog:** `PythonExportModal.tsx` zu einem allgemeinen Code-Dialog verallgemeinern (Sprache als Parameter), Namen/Texte anpassen, Warnungen wie bisher, Kopieren/Speichern als `Main.java`.
+- **Code-Editor:** siehe 3.5 (voller Java-Editor, nicht nur Anzeige).
 - Prüfungsmodus/-version: wie Python (siehe Regeln).
 - Texte: Startseite, FAQ, Download-Seite, Einstellungen, Changelog; Wiki-Artikel „Struktogramm in Java umwandeln“ (DE, EN mit `diagramsEn`), Beispiel-Link `?example=blog:<slug>`, Sitemap neu bauen (`scripts/sitemap.mjs` läuft im `build:web`), SEO-Prüfung wiederholen.
 
@@ -107,7 +130,7 @@ Offene Entscheidung für Eren (vor dem Bau klären, siehe Abschnitt 8): welche S
 | **Java → Python übersetzen** (Idee von Eren) | Browser und Desktop | nein | **nicht empfohlen** für freien Java-Code (müsste Klassen, Vererbung, Generics, Strings und Bibliotheken verstehen). Für das **eigene Struktogramm** ist das unnötig: Es gibt schon den Python-Weg. |
 | **Struktogramm über den Python-Weg ausführen**, Java nur anzeigen | beide | nein, aber gleiche Logik | als erste Stufe denkbar: „Ausführen“ läuft über die Python-Übersetzung, deutlich beschriftet. Kein Java installiert nötig. Abweichungen bei Überlauf und `%` dokumentieren. |
 
-**Empfehlung:** C1 = Ausführen mit installiertem JDK in der Desktop-App. C2 (später, nur auf Wunsch) = Browser-Variante entscheiden. Der **Schreibtischtest bleibt über Python**, unabhängig von der gewählten Sprache.
+**Festgelegt:** Java muss im Programm ausführbar sein. **C1 = Ausführen mit installiertem JDK in der Desktop-App** (Pflicht in 4.1). **C2 = Browser:** nur Python, außer die Prüfung in 4.3 ergibt einen vertretbaren Weg. Der **Schreibtischtest bleibt über Python**, unabhängig von der gewählten Sprache (die Ausführung im Schreibtischtest braucht ein Werkzeug mit Trace; für Java gäbe es das nicht).
 
 ### 4.2 C1 im Detail (Desktop)
 
@@ -118,6 +141,14 @@ Offene Entscheidung für Eren (vor dem Bau klären, siehe Abschnitt 8): welche S
 - **Sicherheit:** Der Code läuft **ungesichert auf dem Rechner des Nutzers**, anders als Pyodide im Browser. Das ist gewollt (eigener Code, eigener Rechner), aber einmal beim ersten Ausführen sagen, und Struktogramme **aus Share-Links/Cloud** nie automatisch ausführen. Nie Dateien außerhalb des Temp-Ordners anlegen.
 - Prüfungsmodus: gesperrt wie Python-Ausführen.
 - Tests: Rust-Teile mit `cargo test` (JDK-Suche mit Pfad-Attrappen), Frontend mit einer Attrappe des Befehls (`WorkerLike`-Muster aus `runSession.ts`), echte Läufe nur wenn ein JDK da ist (überspringen sonst). Auf macOS, Windows und Linux von Eren testen lassen.
+
+### 4.3 Browser: gibt es einen Weg für Java? (Prüfauftrag, vor Bau entscheiden)
+
+Eren hat gesagt: im Browser nur Python, **außer es geht irgendwie**. Der Agent soll das **zuerst als kurze Untersuchung** klären und das Ergebnis in dieses Dokument schreiben, ohne Code für die Oberfläche zu bauen:
+- **CheerpJ** (Java-VM in WebAssembly, laut Anbieter läuft sie auch `javac`-ähnliche Werkzeuge): Lizenz für ein nichtkommerzielles, quelloffenes Projekt prüfen (Quelle: Webseite und Lizenztext des Anbieters, nicht aus dem Gedächtnis), Größe, Ladezeit, ob Kompilieren im Browser wirklich geht, Stdin/Stdout. Es müsste wie Pyodide von einem CDN geladen werden: Einwilligung wie bei jsDelivr (`pyodideSource.ts`, `PyodideConsent.tsx`) plus Absatz in `PrivacyPolicy.tsx` (DE und EN).
+- **Eigener Nachbau** der Java-Teilmenge, die der Exporter erzeugt (nicht jedes Java): nur wenn CheerpJ nicht geht. Ehrlich bewerten, wie oft Randfälle abweichen (int-Überlauf, `%`, Formatierung).
+- Entscheidung als Tabelle mit Aufwand, Risiko, Download-Größe, Datenschutz. Eren entscheidet. **Standard bis dahin: im Browser kein Java-Ausführen.**
+- Der **Java-Export** als Text (ohne Ausführen) braucht keinen Browser-Weg und kann im Browser angeboten werden, wenn Eren das möchte (offene kleine Frage, siehe 8).
 
 ## 5. D · Übungsaufgaben mit Testfällen
 
@@ -141,12 +172,12 @@ Share-Links gibt es (`ShareModal`, `/api/share`, 24 Stunden gültig). Ziel: Eine
 - [ ] Search Console beobachten (Seiten indexiert? 404 `/cdn-cgi/…` sollte verschwinden, `robots.txt` ist gesetzt).
 - [ ] Optional: Links in Videos/X mit `?utm_source=…` markieren, damit Umami zeigt, woher Besucher kommen (keine Code-Änderung nötig).
 
-## 8. Offene Fragen an Eren (vor dem Bau von B klären)
+## 8. Noch offene Fragen an Eren
 
-1. **Schreibweise im Struktogramm für Java:** Dieselbe deutsche Operatorenliste wie bei Python (Ausgabe, Einlesen, `als Ganzzahl` …) oder Java-nahe Schreibweise? Empfehlung: dieselbe Liste, damit die Struktogramme sprachunabhängig bleiben, der Export macht daraus Java.
-2. **Muss Java ausführbar sein, oder reicht der Export?** Empfehlung: Export zuerst, dann C1 (Desktop mit JDK), Browser erst auf Nachfrage.
-3. **Wunsch-Ziel für B:** auch `.java` speichern und Dateiname `Main.java` (Empfehlung) oder frei?
-4. **Soll Python-Nutzern nichts wegfallen?** (Empfehlung: Python bleibt Standard und immer wählbar.)
+Entschieden sind: alle Operatoren (deutsch, englisch, eigene), Ausführen im Programm, `Main.java`, Java-Editor, Sprachwahl im Willkommensfenster und in den Einstellungen, im Browser nur Python (siehe oben). Noch offen, kleiner:
+1. **Java-Export als Text im Browser** (nur Anzeigen/Kopieren, ohne Ausführen) anbieten, oder im Browser Java ganz verstecken? Empfehlung: anbieten, weil es keinen Fremdcode braucht und Lehrkräften nützt.
+2. **Java-Version:** Mindestens JDK 11 (Einzeldatei mit `java Main.java`) oder 17? Empfehlung: erkennen und 11 oder neuer erlauben.
+3. **Wenn kein JDK gefunden wird:** Nur Hinweis mit Download-Link, oder soll die App ein kleines JRE mitliefern (zusätzlich etwa 40 bis 50 MB pro Plattform, widerspricht „ohne Java“ nur scheinbar, weil der Nutzer nichts installiert)? Empfehlung: erst nur Hinweis, später entscheiden.
 
 ## 9. Definition of Done (4.1)
 
