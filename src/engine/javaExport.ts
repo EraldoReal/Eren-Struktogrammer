@@ -53,6 +53,8 @@ export interface JavaExportWarning {
   diagram: string;
   kind: 'statement' | 'condition' | 'loop' | 'switch' | 'flow' | 'type';
   text: string;
+  /** why the line could not be written (German, for the hint box) */
+  reason?: string;
   diagramId?: string;
   nodeId?: string;
 }
@@ -918,6 +920,17 @@ function parseFor(rawText: string, ctx: PCtx): ForSpec | null {
   const each = text.match(eachRe(false)) ?? text.match(eachRe(true));
   if (each && !/\s(?:bis|to)\s/iu.test(each[2])) {
     const iterable = ex(each[2], ctx, { allowTuple: true });
+    // Python style: `for i in range(a, b, s)` is a counting loop (the end is not included)
+    if (iterable && iterable.k === 'call' && iterable.f.k === 'name' && iterable.f.v === 'range' && iterable.args.length >= 1 && iterable.args.length <= 3) {
+      const [x, y, z] = iterable.args;
+      const zero: Expr = { k: 'num', v: '0' };
+      const one: Expr = { k: 'num', v: '1' };
+      const start = iterable.args.length === 1 ? zero : x;
+      const stop = iterable.args.length === 1 ? x : y;
+      const step = iterable.args.length === 3 ? z : one;
+      const neg = step.k === 'un' && step.op === '-' && step.e.k === 'num';
+      if (step.k === 'num' || neg) return { kind: 'count', variable: each[1], start, end: { k: 'bin', op: neg ? '+' : '-', l: stop, r: one }, step };
+    }
     if (iterable) return { kind: 'each', variable: each[1], iterable };
   }
 
@@ -1276,6 +1289,11 @@ function feedCalls(e: Expr, env: ExprEnv, sigOf: (placeholder: string) => FnPlan
             if (!p || p.declared) return;
             const t = typeOfExpr(a, env);
             if (t.k !== 'unknown') p.type = unify(p.type, t);
+            else if (a.k === 'name') {
+              // the other way round: a variable that only goes into a parameter takes the parameter's type
+              const known = p.type.k !== 'unknown' ? p.type : callee.hints.get(p.name) ?? T.unknown;
+              if (known.k !== 'unknown') env.hint(a.v, known);
+            }
           });
         }
       }
@@ -1472,8 +1490,8 @@ function todoLine(w: WCtx, s: S, text: string): string {
   return `// TODO (${msg}): ${commentText(text)}${TODO_OPEN}${w.pctx.diagramId}${TODO_SEP}${s.nodeId}${TODO_OPEN}`;
 }
 
-function failStatement(w: WCtx, s: S, text: string, kind: JavaExportWarning['kind'] = 'statement'): string[] {
-  w.pctx.warnings.push({ diagram: w.pctx.diagram, kind, text, diagramId: w.pctx.diagramId, nodeId: s.nodeId });
+function failStatement(w: WCtx, s: S, text: string, kind: JavaExportWarning['kind'] = 'statement', reason?: string): string[] {
+  w.pctx.warnings.push({ diagram: w.pctx.diagram, kind, text, ...(reason ? { reason } : {}), diagramId: w.pctx.diagramId, nodeId: s.nodeId });
   return [todoLine(w, s, text)];
 }
 
@@ -1638,7 +1656,7 @@ function writeStatement(s: S, w: WCtx): string[] {
     if (err instanceof JavaUnsupported || err instanceof RangeError) {
       w.env.pre.length = 0;
       failedStatements.add(s);
-      const failed = failStatement(w, s, statementText(s));
+      const failed = failStatement(w, s, statementText(s), 'statement', err instanceof JavaUnsupported ? err.message : undefined);
       // the failed statement was meant to declare something: later lines still need the variable
       const wanted: string[] = [];
       if (s.k === 'decl') wanted.push(...s.names);

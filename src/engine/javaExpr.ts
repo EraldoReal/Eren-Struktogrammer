@@ -859,14 +859,14 @@ function emitCall(e: Extract<Expr, { k: 'call' }>, env: ExprEnv): JExpr {
           const num = (t: JT) => t.k === 'int' || t.k === 'long' || t.k === 'double';
           if (num(want) && num(j.t)) {
             const rank = (t: JT) => (t.k === 'int' ? 0 : t.k === 'long' ? 1 : 2);
-            if (rank(j.t) > rank(want)) throw new JavaUnsupported('Argument passt nicht zum Parameter');
+            if (rank(j.t) > rank(want)) throw new JavaUnsupported(`Argument ${i + 1} von ${f.v}(…) hat einen anderen Typ als der Parameter`);
           } else if (want.k !== j.t.k && !(want.k === 'String' && false)) {
-            if (!(want.k === 'arr' || want.k === 'list') || !(j.t.k === 'arr' || j.t.k === 'list')) throw new JavaUnsupported('Argument passt nicht zum Parameter');
+            if (!(want.k === 'arr' || want.k === 'list') || !(j.t.k === 'arr' || j.t.k === 'list')) throw new JavaUnsupported(`Argument ${i + 1} von ${f.v}(…) hat einen anderen Typ als der Parameter`);
           }
         }
         return j.code;
       });
-      if (e.args.length !== user.params.length) throw new JavaUnsupported('falsche Anzahl Argumente');
+      if (e.args.length !== user.params.length) throw new JavaUnsupported(`${f.v}(…) braucht ${user.params.length} Argument(e), hier stehen ${e.args.length}`);
       return atom(`${user.name}(${args.join(', ')})`, user.ret);
     }
     return emitBuiltin(f.v, e.args, env);
@@ -967,7 +967,7 @@ function emitBuiltin(name: string, args: Expr[], env: ExprEnv): JExpr {
       return { code: `random.nextInt(${b.code} - ${wrap(a, P.MUL)} + 1) + ${wrap(a, P.MUL)}`, t: T.int, p: P.ADD };
     }
   }
-  throw new JavaUnsupported(`Funktion ${name}`);
+  throw new JavaUnsupported(`Es gibt kein Struktogramm „${name}“ und keine eingebaute Funktion mit diesem Namen`);
 }
 
 const STRING_METHODS: Record<string, string> = {

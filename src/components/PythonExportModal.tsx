@@ -91,6 +91,7 @@ const ConversionStatus: React.FC<ConversionStatusProps> = ({ warnings, commentMa
                 {w.diagram ? ` · ${w.diagram}` : ''}:
               </span>{' '}
               {w.text.replace(/\s+/g, ' ').slice(0, 160)}
+              {isDe && (w as { reason?: string }).reason ? <span className="block opacity-70">Grund: {(w as { reason?: string }).reason}</span> : null}
             </button>
           </li>
         ))}
