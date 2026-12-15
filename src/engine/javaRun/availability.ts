@@ -10,7 +10,9 @@ export function effectiveCodeLanguage(
   settings: Pick<AppSettings, 'codeLanguage'>,
   isDesktop: boolean,
 ): CodeLanguage {
-  return isDesktop && settings.codeLanguage === 'java' ? 'java' : 'python';
+  if (settings.codeLanguage === 'java') return isDesktop ? 'java' : 'python';
+  if (settings.codeLanguage === 'javascript') return 'javascript';
+  return 'python';
 }
 
 /** Java export and Java run follow exactly the rules of their Python counterparts (exam mode / exam edition). */
@@ -22,5 +24,30 @@ export function javaFeatureState(examMode: boolean, examEdition: boolean = IS_EX
 export const JAVA_FILE_NAME = 'Main.java';
 
 export function languageLabel(language: CodeLanguage): string {
-  return language === 'java' ? 'Java' : 'Python';
+  return language === 'java' ? 'Java' : language === 'javascript' ? 'JavaScript' : 'Python';
+}
+
+export const JAVASCRIPT_FILE_NAME = 'main.js';
+
+export interface LanguageInfo {
+  label: string;
+  /** file extension with dot */
+  ext: string;
+  /** name of the saved file, when the language fixes it (Java: Main.java) */
+  fileName: string | null;
+  /** extensions offered by the open dialog */
+  openExtensions: string[];
+  /** start of a comment line */
+  comment: '//' | '#';
+}
+
+export function languageInfo(language: CodeLanguage): LanguageInfo {
+  switch (language) {
+    case 'java':
+      return { label: 'Java', ext: '.java', fileName: JAVA_FILE_NAME, openExtensions: ['java', 'txt'], comment: '//' };
+    case 'javascript':
+      return { label: 'JavaScript', ext: '.js', fileName: null, openExtensions: ['js', 'mjs', 'txt'], comment: '//' };
+    default:
+      return { label: 'Python', ext: '.py', fileName: null, openExtensions: ['py', 'txt'], comment: '#' };
+  }
 }

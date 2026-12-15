@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from 'react';
 import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } from '@codemirror/autocomplete';
 import { defaultKeymap, history, historyKeymap, indentWithTab, redo, undo } from '@codemirror/commands';
 import { java } from '@codemirror/lang-java';
+import { javascript } from '@codemirror/lang-javascript';
 import { python } from '@codemirror/lang-python';
 import { HighlightStyle, bracketMatching, indentOnInput, indentUnit, syntaxHighlighting } from '@codemirror/language';
 import { Compartment, EditorState, RangeSetBuilder, StateEffect, StateField } from '@codemirror/state';
@@ -29,7 +30,7 @@ export interface PythonCodeEditorProps {
   errorLine: number | null;
   placeholderText: string;
   /** Language of the text (missing = Python). */
-  language?: 'python' | 'java';
+  language?: 'python' | 'java' | 'javascript';
   onRun(): void;
   onSave(): void;
 }
@@ -126,7 +127,7 @@ const PythonCodeEditor: React.FC<PythonCodeEditorProps> = (props) => {
           indentOnInput(),
           bracketMatching(),
           closeBrackets(),
-          initial.language === 'java' ? java() : python(),
+          initial.language === 'java' ? java() : initial.language === 'javascript' ? javascript() : python(),
           errorLineField,
           placeholder(initial.placeholderText),
           keymap.of([
@@ -142,7 +143,7 @@ const PythonCodeEditor: React.FC<PythonCodeEditorProps> = (props) => {
           lookC.of(look(initial.isDark)),
           completion.of(initial.completion ? autocompletion() : []),
           readOnly.of(EditorState.readOnly.of(initial.readOnly)),
-          EditorView.contentAttributes.of({ 'aria-label': initial.language === 'java' ? 'Java' : 'Python', spellcheck: 'false', autocorrect: 'off', autocapitalize: 'off' }),
+          EditorView.contentAttributes.of({ 'aria-label': initial.language === 'java' ? 'Java' : initial.language === 'javascript' ? 'JavaScript' : 'Python', spellcheck: 'false', autocorrect: 'off', autocapitalize: 'off' }),
           EditorView.updateListener.of((update) => {
             if (update.docChanged) latest.current.onChange(update.state.doc.toString());
           }),

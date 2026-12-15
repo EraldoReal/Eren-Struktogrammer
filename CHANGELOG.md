@@ -5,7 +5,8 @@ Alle Änderungen an **Eren Struktogrammer** (Deutsch & English).
 ## [4.1.0] - 2026-12-15
 ### Deutsch
 - Java: Jedes Struktogramm lässt sich direkt in ein vollständiges Java-Programm (Main.java) umwandeln, auch mit deinen eigenen und englischen Operatoren. In der Desktop-App gibt es dazu einen Java-Editor und „Ausführen“ mit Eingaben in der Konsole.
-- Programmiersprache wählbar (Python oder Java) beim ersten Start und in den Einstellungen. Der Browser bleibt bei Python.
+- JavaScript: Struktogramme lassen sich auch in JavaScript umwandeln und direkt ausführen, mit Editor und Eingaben (prompt) – ohne Installation, auch auf der Website.
+- Programmiersprache wählbar (Python, Java oder JavaScript) mit Logos, beim ersten Start und in den Einstellungen gleich neben der Sprache. Java gibt es nur in der Desktop-App.
 - Java ausführen braucht ein JDK ab Version 11. Findet die App keins, kann sie Java nach deiner Zustimmung herunterladen (Temurin von Adoptium, mit Prüfsumme) und in den Einstellungen wieder entfernen. Die Prüfungsversion lädt nichts herunter.
 - Neu im Bereich „Prüfen“: Reiter „Aufgabe“. Lehrkräfte hinterlegen Aufgabentext und Testfälle (Eingaben und erwartete Ausgabe); „Alle Testfälle prüfen“ zeigt, welche bestanden sind und wo die Ausgabe abweicht. Wer das Projekt öffnet, sieht die Aufgabe, auch über einen Share-Link.
 - Schreibtischtest-Tabelle mit festen Spalten, Spaltenmenü und gemerkter Fenstergröße.
@@ -14,7 +15,8 @@ Alle Änderungen an **Eren Struktogrammer** (Deutsch & English).
 
 ### English
 - Java: every structogram converts straight into a complete Java program (Main.java), also with your own and English operators. The desktop app adds a Java editor and “Run” with input in the console.
-- Programming language is selectable (Python or Java) on first start and in the settings. The browser stays with Python.
+- JavaScript: structograms also convert to JavaScript and run right away, with an editor and input (prompt) – nothing to install, also on the website.
+- Choose the programming language (Python, Java or JavaScript) with logos, on first start and in the settings right next to the language. Java is part of the desktop app only.
 - Running Java needs a JDK, version 11 or newer. If the app finds none, it can download Java after you agree (Temurin from Adoptium, checked with a checksum) and remove it again in the settings. The exam edition downloads nothing.
 - New in “Check”: a “Task” tab. Teachers store a task text and test cases (input and expected output); “Check all test cases” shows which pass and where the output differs. Whoever opens the project sees the task, also through a share link.
 - Desk check table with fixed columns, a column menu and a remembered window size.

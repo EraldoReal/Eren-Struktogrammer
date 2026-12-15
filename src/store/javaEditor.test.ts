@@ -75,3 +75,34 @@ describe('java availability', () => {
     expect(languageLabel('python')).toBe('Python');
   });
 });
+
+describe('javascript editor – code storage and availability', () => {
+  beforeEach(() => {
+    editor().updateAppSettings({ examMode: false });
+    editor().newProject(`js${Math.random()}`);
+  });
+
+  it('is saved inside the project file and makes the project count as work', () => {
+    expect(isPristineProject(editor().getActiveProject())).toBe(true);
+    editor().setJavaScriptCode('console.log("ä");');
+    const project = editor().getActiveProject();
+    expect(isPristineProject(project)).toBe(false);
+    expect(parseProject(serializeProject(project)).javascriptCode).toBe('console.log("ä");');
+    expect(parseProject(serializeProject(createProject('leer')))).not.toHaveProperty('javascriptCode');
+  });
+
+  it('in exam mode the code goes into the exam buffer, not into the project field', () => {
+    editor().updateAppSettings({ examMode: true });
+    editor().setJavaScriptCode('console.log(1);');
+    expect(usePythonEditorStore.getState().exam.code).toBe('console.log(1);');
+    expect(editor().getActiveProject().javascriptCode).toBeUndefined();
+    editor().updateAppSettings({ examMode: false });
+  });
+
+  it('JavaScript works in the browser, Java does not', () => {
+    expect(effectiveCodeLanguage({ codeLanguage: 'javascript' }, false)).toBe('javascript');
+    expect(effectiveCodeLanguage({ codeLanguage: 'javascript' }, true)).toBe('javascript');
+    expect(effectiveCodeLanguage({ codeLanguage: 'java' }, false)).toBe('python');
+    expect(languageLabel('javascript')).toBe('JavaScript');
+  });
+});

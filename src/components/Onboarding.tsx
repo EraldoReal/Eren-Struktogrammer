@@ -141,6 +141,13 @@ export const Onboarding: React.FC<{ onRequestLanguage?: () => void }> = ({ onReq
               </button>
             )}
           </section>
+
+          {!IS_EXAM_EDITION && (
+            <section>
+              <h3 className={LABEL}>{text('Programmiersprache', 'Programming language')}</h3>
+              <CodeLanguageControl name="onboarding" value={settings.codeLanguage} onChange={(codeLanguage) => update({ codeLanguage })} isDe={isDe} />
+            </section>
+          )}
           </div>
           <div className="space-y-4">
           {offerChecks && (
@@ -154,13 +161,6 @@ export const Onboarding: React.FC<{ onRequestLanguage?: () => void }> = ({ onReq
                 onChange={(mode) => update(checkModePatch(mode))}
               />
               <p className={`${HELP} min-h-8`}>{checkHelp[checkMode]}</p>
-            </section>
-          )}
-
-          {!IS_EXAM_EDITION && (
-            <section>
-              <h3 className={LABEL}>{text('Programmiersprache', 'Programming language')}</h3>
-              <CodeLanguageControl name="onboarding" value={settings.codeLanguage} onChange={(codeLanguage) => update({ codeLanguage })} isDe={isDe} />
             </section>
           )}
 

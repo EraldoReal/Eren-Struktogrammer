@@ -204,7 +204,7 @@ function isUnusedProject(
 ): boolean {
   if (project.dirty || project.filePath) return false;
   if (history && history.past.length > 0) return false;
-  if (project.pythonCode || project.javaCode || project.examPythonCode || project.taskText || project.testCases?.length) return false;
+  if (project.pythonCode || project.javaCode || project.javascriptCode || project.examPythonCode || project.taskText || project.testCases?.length) return false;
   return project.diagrams.every(
     (d) => !d.dirty && !d.filePath && d.nodes.length === 0,
   );
@@ -312,6 +312,7 @@ export interface EditorState {
   setPythonCode: (code: string) => void;
   /** Source of the Java editor (outside Exam Mode: Main.java of the project). */
   setJavaCode: (code: string) => void;
+  setJavaScriptCode: (code: string) => void;
   /** The task of the project (text and author) and its test cases; not part of the undo history. */
   setTask: (task: { text?: string; author?: string }) => void;
   setTestCases: (cases: TestCase[], strict?: boolean) => void;
@@ -381,6 +382,18 @@ export const useEditorStore = create<EditorState>()((set, get) => {
         },
       };
     });
+  };
+
+  /** Code of the Java and JavaScript editors: like Python, but kept in their own project field. */
+  const setOtherCode = (field: 'javaCode' | 'javascriptCode', code: string) => {
+    if (get().appSettings.examMode) {
+      // one exam buffer for all languages: what is written during the exam is checked in one place
+      usePythonEditorStore.getState().setExamCode(code, get().activeProjectId);
+      const { exam } = usePythonEditorStore.getState();
+      mutateActiveProject((project) => ({ ...withExamCode(project, exam), dirty: true }), false);
+      return;
+    }
+    mutateActiveProject((project) => ((project[field] ?? '') === code ? null : { ...project, [field]: code, dirty: true }), false);
   };
 
   const mutateDiagramNodes = (
@@ -1560,19 +1573,8 @@ export const useEditorStore = create<EditorState>()((set, get) => {
       }, false);
     },
 
-    setJavaCode: (code) => {
-      if (get().appSettings.examMode) {
-        // one exam buffer for both languages: what is written during the exam is checked in one place
-        usePythonEditorStore.getState().setExamCode(code, get().activeProjectId);
-        const { exam } = usePythonEditorStore.getState();
-        mutateActiveProject((project) => ({ ...withExamCode(project, exam), dirty: true }), false);
-        return;
-      }
-      mutateActiveProject(
-        (project) => ((project.javaCode ?? '') === code ? null : { ...project, javaCode: code, dirty: true }),
-        false,
-      );
-    },
+    setJavaCode: (code) => setOtherCode('javaCode', code),
+    setJavaScriptCode: (code) => setOtherCode('javascriptCode', code),
 
     updateAppSettings: (patch) => {
       // Switching Exam Mode on always starts with an empty Python editor.

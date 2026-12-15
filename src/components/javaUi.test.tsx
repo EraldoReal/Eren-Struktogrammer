@@ -73,3 +73,14 @@ describe('task banner', () => {
     expect(en).not.toContain('test cases');
   });
 });
+
+describe('language choice with JavaScript', () => {
+  it('JavaScript is selectable in the browser and has a logo; Java is not', () => {
+    const html = renderToString(<CodeLanguageControl name="t" value="javascript" onChange={() => undefined} isDe />);
+    expect(html).toMatch(/aria-checked="true"[^>]*data-code-language="javascript"/);
+    expect(html).not.toMatch(/disabled[^>]*data-code-language="javascript"/);
+    expect(html).toMatch(/disabled[^>]*data-code-language="java"/);
+    expect((html.match(/<svg/g) ?? []).length).toBe(3);
+    expect(html).toContain('ohne Installation');
+  });
+});

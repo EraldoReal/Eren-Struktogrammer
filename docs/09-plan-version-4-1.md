@@ -197,3 +197,22 @@ Entschieden sind: alle Operatoren (deutsch, englisch, eigene), Ausführen im Pro
 - Changelog (`CHANGELOG.md`, `src/data/changelog.ts`), Version an allen Stellen (`CLAUDE.md` Regel 6), Roadmap (`docs/05`) und dieses Dokument aktualisiert, `docs/08`-Stil als Abhakliste für die Umsetzung anlegen (`docs/10-todo-v4-1.md`).
 - SEO-Audit (Skript im Scratchpad der letzten Sitzung: alle Seiten auf Titel, Beschreibung, canonical, hreflang, Sitemap prüfen) ohne Fehler und Warnungen, neue Seiten in der Sitemap.
 - Erst nach Erens Freigabe: Release-Tag, GitHub-Build, Web-Deploy (siehe `docs/04`).
+
+## 10. Weitere Sprachen: JavaScript (gebaut) und Konzepte für C# und PHP
+
+### JavaScript (in 4.1 gebaut, 2026-12-15)
+- **Export:** `src/engine/javascriptExport.ts` liest den Python-Text des Python-Exports (kleine, regelmäßige Teilmenge) und schreibt ihn als JavaScript. Das ist hier sinnvoll, weil JavaScript keine Typen braucht und der Python-Export schon alle Operatorenlisten, Phrasen und eigenen Operatoren versteht. Ganzzahldivision schneidet ab (`Math.trunc`, wie Java, C# und PHP), `%` ist der JavaScript-Rest, `/` ist wie in Python eine echte Division (`7 / 2` = 3,5; in Java wäre es 3, wenn die Variable als Ganzzahl deklariert ist). Zahlen sind Fließkommazahlen, es gibt keinen int-Überlauf.
+- **Ausführen:** `src/engine/jsRun/jsWorker.ts` (Web Worker, gleiches Nachrichtenprotokoll wie Python, daher läuft die vorhandene Konsole). Eingabe über `prompt("Frage: ")`: Das Programm läuft als `async`-Funktion, jede eigene Funktion und jedes `prompt` bekommt ein `await` (`transform.ts`, Zeilennummern bleiben gleich). Ausgabe über `console.log` (Format wie Node), `process.stdout.write` für „ohne Zeilenumbruch“. Läuft im Browser und in der App, ohne Download und ohne Einwilligung.
+- **Grenzen:** Eine eigene Funktion, die in einem Rückruf (`.map(...)`) aufgerufen wird, kann nicht warten; der Exporter erzeugt das nicht. Endlosschleifen beendet das Zeitlimit der Sitzung (30 s) oder Stopp. Zeilennummern bei Fehlern kommen aus V8 (Chrome, Edge, Linux und Windows); auf dem Mac (WebKit) kann die Zeile fehlen.
+- **Tests:** Schulprogramme und 31 Uni-Programme laufen unter Node und werden mit den Python-Ergebnissen verglichen; Stresstests (4000 Zufallsdiagramme, 400 Projekte, Müll-Texte) prüfen, dass immer gültiges JavaScript entsteht, wenn der Python-Text gültig ist.
+
+### C# (Konzept, nicht gebaut)
+- **Export:** Am besten wie Java **direkt aus dem Struktogramm mit Typen** (`javaExport.ts` / `javaExpr.ts` auf eine Ausgabe-Schicht umstellen: `int`, `double`, `string`, `bool`, `int[]`, `List<T>`, `Console.WriteLine`, `Console.ReadLine`, `Math.*`, `.Length`/`.Count`, `static` in `class Program`, `using System; using System.Collections.Generic;`). Ganzzahldivision und `%` verhalten sich wie in Java. Aufwand: mittel bis hoch (etwa ein Drittel bis die Hälfte der Java-Arbeit, weil Typ-Ableitung, Parser und Tests wiederverwendbar sind), die Stresstests brauchen das .NET SDK.
+- **Ausführen:** braucht das .NET SDK (etwa 200 MB, offiziell von Microsoft, MIT-Lizenz; `dotnet run` startet merklich langsamer als Java, 2 bis 5 s). Download-Knopf wie bei Java (Zustimmung, Prüfsumme, nur Standard-Edition, Prüfungsversion offline). Im Browser nicht ausführbar. Offene Prüfung: Quelle und Prüfsummen der SDK-Pakete für Mac (Intel und ARM), Windows und Linux.
+- **Empfehlung:** erst nach 4.1 und nur bei Nachfrage von Schulen/Ausbildung (IHK-Prüfungen nennen meist Java oder Pseudocode, C# ist seltener).
+
+### PHP (Konzept, nicht gebaut)
+- **Export:** PHP ist dynamisch wie JavaScript, braucht aber `$`-Variablen, `echo`, `.` statt `+` für Text und `intdiv`. Der Weg über den Python-Text ist möglich, aber `+` bei Text braucht Typwissen (Typ-Ableitung aus `javaExpr.ts` wiederverwenden). Aufwand: mittel.
+- **Ausführen:** PHP-CLI fehlt auf macOS und Windows. Zwei Wege: ein Download eines statischen PHP-Programms (Quelle und Lizenz erst prüfen, es gibt keine offiziellen Mac-Pakete) oder **PHP als WebAssembly** (läuft dann auch im Browser wie Pyodide, mit Einwilligung für das Laden; Größe und Lizenz vor einer Entscheidung beim Anbieter nachlesen, nicht geprüft).
+- **Empfehlung:** zuerst nur den Export als Text anbieten (ohne Ausführen), Ausführen erst nach Prüfung von WebAssembly-PHP.
+

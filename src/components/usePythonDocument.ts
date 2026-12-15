@@ -18,6 +18,11 @@ public class Main {
 }
 `;
 
+/** What a new JavaScript file starts with (not stored until the user types something). */
+export const JAVASCRIPT_STARTER = `// Hier kann JavaScript stehen. Eingaben: prompt("Frage: ")
+console.log("Hallo Welt");
+`;
+
 export function usePythonDocument(): PythonDocState & { setShowExamWork(show: boolean): void } {
   const examMode = useEditorStore((s) => s.appSettings.examMode ?? false);
   const project = useEditorStore((s) => s.getActiveProject());
@@ -44,7 +49,9 @@ export function usePythonDocument(): PythonDocState & { setShowExamWork(show: bo
         ? project.examPythonCode!
         : codeLanguage === 'java'
           ? (project.javaCode ?? JAVA_STARTER)
-          : (project.pythonCode ?? ''),
+          : codeLanguage === 'javascript'
+            ? (project.javascriptCode ?? JAVASCRIPT_STARTER)
+            : (project.pythonCode ?? ''),
     codeLanguage,
     projectName: project.name,
     dirty: Boolean(project.dirty),

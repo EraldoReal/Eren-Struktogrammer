@@ -16,6 +16,16 @@ Abhakliste zu `docs/09-plan-version-4-1.md`. Nichts deployen oder veröffentlich
 - [ ] Bekannt: seltene Fehlschläge der Zufallstests bei einzelnen Seeds (15, 19, 20: Namenskollisionen, `ArrayList<>`-Typableitung); Eingaben, die der Exporter nicht versteht, werden als `// TODO` mit Hinweis ausgegeben
 - [ ] Englische Oberfläche der neuen Dialoge im Browser/in der App ansehen (Eren)
 
+## B2 · JavaScript (neu, 2026-12-15)
+- [x] `javascriptExport.ts` (über den Python-Text), Tests mit Node (Schul- und Uni-Programme), Stresstests
+- [x] `jsRun/jsWorker.ts` + `transform.ts` (async/await für `prompt`), Worker-Tests
+- [x] Editor, Konsole, Export-Fenster, Speichern als `.js`, Prüfungsmodus wie Python
+- [x] Sprachwahl mit Logos (Willkommen und Einstellungen, in den Einstellungen direkt unter Sprache/Design)
+- [x] Browser-Test (`e2e/smoke.mjs`): JavaScript mit Eingabe läuft im Browser
+- [ ] Wiki-Artikel zu JavaScript (optional)
+- [ ] Mac-App: JavaScript-Editor ansehen (WebKit: Zeilennummer bei Fehlern kann fehlen)
+- [x] C# und PHP: Konzept in `docs/09` §10
+
 ## C · Java ausführen (Desktop)
 - [x] JDK-Suche (≥ 11), `javac` + `java`, Konsole mit Eingaben, Stopp, Zeit- und Ausgabegrenze
 - [x] „Java herunterladen“ (nur Standard-Edition, mit Zustimmung, SHA-256, Abbrechen, Entfernen in den Einstellungen)

@@ -312,6 +312,7 @@ export function parseProject(raw: string | Uint8Array): ProjectDocument {
     ...(normalizeTestCases(projCandidate.testCases).length > 0 ? { testCases: normalizeTestCases(projCandidate.testCases) } : {}),
     ...(projCandidate.testCasesStrict === true ? { testCasesStrict: true } : {}),
     ...(typeof projCandidate.javaCode === 'string' ? { javaCode: projCandidate.javaCode } : {}),
+    ...(typeof projCandidate.javascriptCode === 'string' ? { javascriptCode: projCandidate.javascriptCode } : {}),
     ...(typeof projCandidate.examPythonCode === 'string' ? { examPythonCode: projCandidate.examPythonCode } : {}),
     dirty: false,
   };

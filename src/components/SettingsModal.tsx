@@ -223,6 +223,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
                 </div>
               </div>
 
+              {!IS_EXAM_EDITION && (
+                <div>
+                  <div className="mb-1.5 text-xs font-medium">{draftApp.language === 'de' ? 'Programmiersprache' : 'Programming language'}</div>
+                  <CodeLanguageControl
+                    name="settings"
+                    value={draftApp.codeLanguage}
+                    onChange={(codeLanguage) => setDraftApp((prev) => ({ ...prev, codeLanguage }))}
+                    isDe={draftApp.language === 'de'}
+                  />
+                </div>
+              )}
+
               {getPlatformAdapter().isDesktop && (
                 <div>
                   <label htmlFor="start-window-mode" className="block text-xs font-medium mb-1.5">
@@ -424,18 +436,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
                           ? 'Gilt für Projekte, die schon in der Cloud liegen. Gespeichert wird 10 Sekunden nach der letzten Änderung, höchstens alle 2 Minuten.'
                           : 'For projects already in the cloud. Saves 10 seconds after the last change, at most every 2 minutes.'}
                       </p>
-                    </div>
-                  )}
-
-                  {!IS_EXAM_EDITION && (
-                    <div>
-                      <div className="mb-1.5 text-sm font-medium">{draftApp.language === 'de' ? 'Programmiersprache' : 'Programming language'}</div>
-                      <CodeLanguageControl
-                        name="settings"
-                        value={draftApp.codeLanguage}
-                        onChange={(codeLanguage) => setDraftApp((prev) => ({ ...prev, codeLanguage }))}
-                        isDe={draftApp.language === 'de'}
-                      />
                     </div>
                   )}
 
