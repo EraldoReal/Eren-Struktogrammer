@@ -166,7 +166,6 @@ pub fn run() {
         .on_menu_event(|app, event| {
             let _ = app.emit("menu-action", event.id().0.clone());
         })
-        .manage(java_run::JavaState::default())
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
