@@ -176,8 +176,8 @@ Share-Links gibt es (`ShareModal`, `/api/share`, 24 Stunden gültig). Ziel: Eine
 
 Entschieden sind: alle Operatoren (deutsch, englisch, eigene), Ausführen im Programm, `Main.java`, Java-Editor, Sprachwahl im Willkommensfenster und in den Einstellungen, im Browser nur Python (siehe oben). Noch offen, kleiner:
 1. **Java-Export als Text im Browser** (nur Anzeigen/Kopieren, ohne Ausführen) anbieten, oder im Browser Java ganz verstecken? Empfehlung: anbieten, weil es keinen Fremdcode braucht und Lehrkräften nützt.
-2. **Java-Version:** Mindestens JDK 11 (Einzeldatei mit `java Main.java`) oder 17? Empfehlung: erkennen und 11 oder neuer erlauben.
-3. **Wenn kein JDK gefunden wird:** Nur Hinweis mit Download-Link, oder soll die App ein kleines JRE mitliefern (zusätzlich etwa 40 bis 50 MB pro Plattform, widerspricht „ohne Java“ nur scheinbar, weil der Nutzer nichts installiert)? Empfehlung: erst nur Hinweis, später entscheiden.
+2. ~~Java-Version~~ **Entschieden (2026-12-15): mindestens JDK 11** (`java Main.java` als Einzeldatei, JDK 11 oder neuer erlaubt, ältere Version melden: „Java 11 oder neuer nötig“).
+3. **Wenn kein JDK gefunden wird:** zuerst nur Hinweis mit Download-Link. Ein **mitgeliefertes Java** (abgespecktes JDK per `jlink` mit Compiler, grob 40 bis 60 MB mehr pro Plattform, eigene Pflege und Signierung, Lizenztext nötig) ist **zurückgestellt**. Wenn Schulen melden, dass sie nichts installieren dürfen, zuerst in der Prüfungsversion einbauen.
 
 ## 9. Definition of Done (4.1)
 
