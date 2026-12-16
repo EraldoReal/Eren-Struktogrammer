@@ -7,7 +7,7 @@ Aktueller Stand: **v4.1.0** (Branch `feature/v4.1-java`, noch nicht veröffentli
 
 ```bash
 npm run dev          # Lokaler Vite Dev-Server (Port 1420)
-npm run test         # Vitest Unit-Tests (aktuell 70 Testdateien, 1013 Tests – inkl. Python- und Java-Stresstests, brauchen python3 ≥ 3.10 bzw. ein JDK ≥ 11 (`JAVA_HOME`) bzw. das .NET SDK (`DOTNET_ROOT`), sonst übersprungen)
+npm run test         # Vitest Unit-Tests (aktuell 70 Testdateien, 1016 Tests – inkl. Python- und Java-Stresstests, brauchen python3 ≥ 3.10 bzw. ein JDK ≥ 11 (`JAVA_HOME`) bzw. das .NET SDK (`DOTNET_ROOT`), sonst übersprungen)
 npm run build        # TypeScript Check (tsc -b) + Production Web-Build (dist/)
 npm run build:exam   # Build der Prüfungs-Edition (VITE_EXAM_EDITION=true)
 npm run build:web    # Build + Prerendering der SEO-/Blog-Seiten (für den Web-Deploy verwenden!)
