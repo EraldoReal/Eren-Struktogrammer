@@ -7,6 +7,7 @@
 // Operators (German, English, own ones) are resolved before: own operators by
 // `applyCustomOperators`, everything inside an expression by `translateExpression` of the Python
 // export, which reads the same operator lists. This file never changes the Python export.
+import { normalizeAnweisung } from './anweisung.ts';
 import type { DiagramNode, ProjectDocument, StruktogrammDocument } from '../model/types.ts';
 import { applyCustomOperators } from './customOperators.ts';
 import {
@@ -35,7 +36,9 @@ import {
   settle,
   typeName,
   typeOfExpr,
+  textOfDouble,
   unify,
+  withDoubleText,
   type Expr,
   type ExprEnv,
   type FnSig,
@@ -47,6 +50,8 @@ export interface JavaExportOptions {
   includeMainCall?: boolean;
   /** Language of generated comments. */
   lang?: 'de' | 'en';
+  /** Helper that turns a double into text the Java way (`36.0`); used by the C# export. */
+  doubleText?: string;
 }
 
 export interface JavaExportWarning {
@@ -456,7 +461,7 @@ const INPUT_RHS_RE = /^(?:einlesen|eingabe|input|read|lies|lese|benutzereingabe)
 type Parsed = SBody[] | null;
 
 function parseStatement(rawStmt: string, ctx: PCtx): Parsed {
-  const line0 = rawStmt.trim().replace(/;+\s*$/, '').trim();
+  const line0 = normalizeAnweisung(rawStmt.trim().replace(/;+\s*$/, '').trim());
   if (/^(?:[-–—/.∅]+|leer|nichts(?:\s+tun)?|pass|keine\s+aktion|-\s*)$/iu.test(line0)) return [];
   if (line0.startsWith('//')) return [{ k: 'comment', text: line0.slice(2).trim() }];
   if (line0.startsWith('#')) return [{ k: 'comment', text: line0.replace(/^#\s*/, '') }];
@@ -1515,6 +1520,7 @@ function coerce(value: { code: string; t: JT; p: number }, target: JT): string {
   const wrapIf = (min: number) => (value.p >= min ? value.code : `(${value.code})`);
   if ((target.k === 'int' || target.k === 'long') && value.t.k === 'double') return `(${target.k}) ${wrapIf(8)}`;
   if (target.k === 'int' && value.t.k === 'long') return `(int) ${wrapIf(8)}`;
+  if (target.k === 'String' && value.t.k === 'double' && textOfDouble(value) !== value) return textOfDouble(value).code;
   if (target.k === 'String' && value.t.k !== 'String' && value.t.k !== 'unknown') return `String.valueOf(${value.code})`;
   return value.code;
 }
@@ -1859,6 +1865,10 @@ function printArg(w: WCtx, e: Expr, joined: boolean): string {
     return r.t.e.k === 'arr' ? `Arrays.deepToString(${r.code})` : `Arrays.toString(${r.code})`;
   }
   if (r.code === 'null') return '"None"';
+  if (r.t.k === 'double') {
+    const d = textOfDouble(r);
+    if (d !== r) return d.code;
+  }
   // inside "a + b" a comparison or a conditional needs parentheses
   return joined && r.p < 7 ? `(${r.code})` : r.code;
 }
@@ -2337,7 +2347,7 @@ function mainCall(plan: FnPlan, needs: Set<string>): string[] {
 /** Converts a single structogram into `Main.java`. */
 export function convertDiagramToJavaDetailed(doc: StruktogrammDocument, options: JavaExportOptions = {}): JavaExportResult {
   const project: ProjectDocument = { id: 'single', name: doc.name, diagrams: [doc], activeDiagramId: doc.id } as unknown as ProjectDocument;
-  return convert(project, doc.id, options);
+  return withDoubleText(options.doubleText, () => convert(project, doc.id, options));
 }
 
 export function convertDiagramToJava(doc: StruktogrammDocument, options: JavaExportOptions = {}): string {
@@ -2350,7 +2360,7 @@ export function convertProjectToJavaDetailed(
   activeDiagramId: string | null,
   options: JavaExportOptions = {},
 ): JavaExportResult {
-  return convert(project, activeDiagramId, options);
+  return withDoubleText(options.doubleText, () => convert(project, activeDiagramId, options));
 }
 
 export function convertProjectToJava(project: ProjectDocument, activeDiagramId: string | null, options: JavaExportOptions = {}): string {

@@ -147,6 +147,7 @@ export interface Needs {
   culture: boolean; // numbers are written and read with the invariant culture
   linq: boolean;
   cmp: boolean; // String.compareTo is an ordinal comparison
+  dbl: boolean; // doubles are written the Java way (36.0)
 }
 
 const MATH: Record<string, string> = {
@@ -373,6 +374,13 @@ const HELPERS = {
     '        return result;',
     '    }',
   ],
+  dbl: [
+    '    public static string Dbl(double d)',
+    '    {',
+    '        if (double.IsNaN(d) || double.IsInfinity(d)) return d.ToString(CultureInfo.InvariantCulture);',
+    '        return d == Math.Floor(d) && Math.Abs(d) < 1e15 ? d.ToString("0.0", CultureInfo.InvariantCulture) : d.ToString("R", CultureInfo.InvariantCulture);',
+    '    }',
+  ],
   cmp: [
     '    public static int CompareToJava(this string a, string b)',
     '    {',
@@ -413,7 +421,7 @@ function showLists(line: string, lists: Set<string>, needs: Needs): string {
 }
 
 function transform(java: JavaExportResult): JavaExportResult {
-  const needs: Needs = { show: false, jag: false, pop: false, culture: true, linq: false, cmp: false };
+  const needs: Needs = { show: false, jag: false, pop: false, culture: true, linq: false, cmp: false, dbl: false };
   const src = java.code.replace(/\n$/, '').split('\n');
   const out: string[] = [];
   const lineMap = new Map<number, number>(); // Java line (1-based) -> C# line (1-based)
@@ -453,15 +461,18 @@ function transform(java: JavaExportResult): JavaExportResult {
   });
   const lists = listNames(out);
   for (let i = 0; i < out.length; i++) out[i] = narrowing(showLists(out[i], lists, needs), out);
+  // `NkDbl(x)` is the Java text's stand-in for the helper that writes a double as 36.0 (the name `Helpers` would be escaped above)
+  for (let i = 0; i < out.length; i++) out[i] = out[i].replace(/\bNkDbl\(/g, 'Helpers.Dbl(');
   void inMain;
   void mainDone;
   void usesConsoleInput;
 
   // helpers go after the class Program
   const helperLines: string[] = [];
-  if (needs.show || needs.jag || needs.pop || needs.cmp) {
+  if (/\bHelpers\.Dbl\(/.test(out.join('\n'))) needs.dbl = true;
+  if (needs.show || needs.jag || needs.pop || needs.cmp || needs.dbl) {
     helperLines.push('', 'static class Helpers', '{');
-    const blocks = [needs.show ? HELPERS.show : null, needs.jag ? HELPERS.jag : null, needs.pop ? HELPERS.pop : null, needs.cmp ? HELPERS.cmp : null].filter((b): b is string[] => !!b);
+    const blocks = [needs.show ? HELPERS.show : null, needs.jag ? HELPERS.jag : null, needs.pop ? HELPERS.pop : null, needs.cmp ? HELPERS.cmp : null, needs.dbl ? HELPERS.dbl : null].filter((b): b is string[] => !!b);
     blocks.forEach((b, i) => helperLines.push(...(i > 0 ? [''] : []), ...b));
     helperLines.push('}');
   }
@@ -479,7 +490,7 @@ function transform(java: JavaExportResult): JavaExportResult {
 
 /** Converts a single structogram into `Program.cs`. */
 export function convertDiagramToCSharpDetailed(doc: StruktogrammDocument, options: CSharpExportOptions = {}): CSharpExportResult {
-  return transform(convertDiagramToJavaDetailed(doc, options));
+  return transform(convertDiagramToJavaDetailed(doc, { ...options, doubleText: 'NkDbl' }));
 }
 
 export function convertDiagramToCSharp(doc: StruktogrammDocument, options: CSharpExportOptions = {}): string {
@@ -492,7 +503,7 @@ export function convertProjectToCSharpDetailed(
   activeDiagramId: string | null,
   options: CSharpExportOptions = {},
 ): CSharpExportResult {
-  return transform(convertProjectToJavaDetailed(project, activeDiagramId, options));
+  return transform(convertProjectToJavaDetailed(project, activeDiagramId, { ...options, doubleText: 'NkDbl' }));
 }
 
 export function convertProjectToCSharp(project: ProjectDocument, activeDiagramId: string | null, options: CSharpExportOptions = {}): string {

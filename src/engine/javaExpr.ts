@@ -551,6 +551,25 @@ export function typeOfExpr(e: Expr, env: ExprEnv): JT {
   }
 }
 
+/**
+ * Name of a helper that writes a double the way Java and Python do (`36.0`, not `36`). Only set for targets whose own
+ * conversion differs (C#); null keeps plain Java text.
+ */
+let doubleText: string | null = null;
+export function withDoubleText<T>(name: string | undefined, fn: () => T): T {
+  const saved = doubleText;
+  doubleText = name ?? null;
+  try {
+    return fn();
+  } finally {
+    doubleText = saved;
+  }
+}
+/** A double that becomes text: through the helper when there is one. */
+export function textOfDouble(x: { code: string; t: JT; p: number }): { code: string; t: JT; p: number } {
+  return doubleText && x.t.k === 'double' ? { code: `${doubleText}(${x.code})`, t: T.String, p: P.ATOM } : x;
+}
+
 function nameType(env: ExprEnv, v: string): JT {
   const known = env.vars.get(v);
   if (known && known.k !== 'unknown') return known;
@@ -714,8 +733,10 @@ function emitBinary(e: Extract<Expr, { k: 'bin' }>, env: ExprEnv): JExpr {
       if (l.t.k === 'String' || r.t.k === 'String') {
         if (l.t.k === 'unknown' && e.l.k === 'name') env.hint(e.l.v, T.String);
         if (r.t.k === 'unknown' && e.r.k === 'name') env.hint(e.r.v, T.String);
-        const lc = e.l.k === 'call' && l.strArg && r.t.k === 'String' && !r.strArg ? l.strArg : l;
-        const rc = r.strArg && l.t.k === 'String' ? r.strArg : r;
+        const lc0 = e.l.k === 'call' && l.strArg && r.t.k === 'String' && !r.strArg ? l.strArg : l;
+        const rc0 = r.strArg && l.t.k === 'String' ? r.strArg : r;
+        const lc = textOfDouble(lc0);
+        const rc = textOfDouble(rc0);
         return { code: `${wrap(lc, P.ADD)} + ${wrap(rc, P.MUL)}`, t: T.String, p: P.ADD };
       }
       if (l.t.k === 'list' && r.t.k === 'list') throw new JavaUnsupported('Listen zusammenfügen');
@@ -909,6 +930,7 @@ function emitBuiltin(name: string, args: Expr[], env: ExprEnv): JExpr {
     case 'str': {
       const x = one();
       if (x.t.k === 'String') return x;
+      if (doubleText && x.t.k === 'double') return { ...textOfDouble(x), strArg: x };
       return { code: `String.valueOf(${x.code})`, t: T.String, p: P.ATOM, strArg: x };
     }
     case 'input': {
