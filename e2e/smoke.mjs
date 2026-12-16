@@ -29,6 +29,7 @@ await page.getByText('Welcome to the Struktogrammer').waitFor();
 const python = page.getByRole('radio', { name: /^Python/ });
 check((await page.getByText('Programming language').count()) > 0, 'onboarding has the programming language section');
 check(await page.getByRole('radio', { name: 'Java', exact: true }).isDisabled(), 'Java is not selectable in the browser');
+check(await page.getByRole('radio', { name: 'C#', exact: true }).isDisabled(), 'C# is not selectable in the browser');
 check((await python.getAttribute('aria-checked')) === 'true', 'Python is selected in the browser');
 await page.getByRole('button', { name: 'Get started' }).click();
 await page.waitForTimeout(500);

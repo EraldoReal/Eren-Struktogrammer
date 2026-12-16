@@ -820,7 +820,7 @@ export const App: React.FC = () => {
     const langName = languageLabel(effectiveCodeLanguage(useEditorStore.getState().appSettings, getPlatformAdapter().isDesktop));
     if (pythonEditorAvailable()) list.push(command('python-editor', text(`${langName}-Editor ein- oder ausblenden`, `Show or hide ${langName} editor`), togglePythonEditor, undefined, 'python java javascript js editor code'));
     if (!IS_EXAM_EDITION) {
-      if (!examMode) list.push(command('python', text(`In ${langName} umwandeln`, `Convert to ${langName}`), openPythonExport, undefined, 'code export python java javascript js'));
+      if (!examMode) list.push(command('python', text(`In ${langName} umwandeln`, `Convert to ${langName}`), openPythonExport, undefined, 'code export python java javascript js csharp c# cs'));
       list.push(
         command('share', text('Link zum Teilen erstellen', 'Create share link'), () => setShareModalMode('create'), undefined, 'teilen share'),
         command('share-open', text('Geteilten Link öffnen', 'Open shared link'), () => setShareModalMode('open'), undefined, 'share'),

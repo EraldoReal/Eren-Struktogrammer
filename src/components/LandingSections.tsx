@@ -2,6 +2,7 @@
 import React, { useMemo, useState } from 'react';
 import { LanguageLogo } from './LanguageLogo';
 import { convertDiagramToPython } from '../engine/pythonExport';
+import { convertDiagramToCSharp } from '../engine/csharpExport';
 import { convertDiagramToJava } from '../engine/javaExport';
 import { convertDiagramToJavaScript } from '../engine/javascriptExport';
 import { DEMO_DIAGRAM_DE, DEMO_DIAGRAM_EN } from '../data/examples';
@@ -226,10 +227,9 @@ const groups = (t: T, isDe: boolean) => [
     icon: Code2,
     title: t('Programmiersprachen', 'Programming languages'),
     items: [
-      t('Python, Java und JavaScript per Klick, Java in der Desktop-App', 'Python, Java and JavaScript in one click, Java in the desktop app'),
+      t('Python, Java, JavaScript und C# per Klick, Java und C# in der Desktop-App', 'Python, Java, JavaScript and C# in one click, Java and C# in the desktop app'),
       t('Direkt ausführen, auch mit Eingaben', 'Run it right away, with input'),
       t('Code-Editor neben dem Struktogramm, im Projekt gespeichert', 'Code editor next to the diagram, saved in the project'),
-      t('C# kommt in Version 4.2', 'C# is coming in version 4.2'),
     ],
   },
   {
@@ -509,7 +509,7 @@ export const DeskCheckSection: React.FC<{ t: T; isDe: boolean; onNavigate: (path
 };
 
 
-type LangKey = 'python' | 'java' | 'javascript';
+type LangKey = 'python' | 'java' | 'javascript' | 'csharp';
 
 /** The languages a structogram turns into, with the converters' real output for the demo diagram. */
 export const LanguagesSection: React.FC<{ t: T; isDe: boolean }> = ({ t, isDe }) => {
@@ -520,6 +520,7 @@ export const LanguagesSection: React.FC<{ t: T; isDe: boolean }> = ({ t, isDe })
       python: convertDiagramToPython(doc).split('\n\n\nif __name__')[0].trim(),
       java: convertDiagramToJava(doc).trim(),
       javascript: convertDiagramToJavaScript(doc).replace(/\n{3,}/g, '\n\n').trim(),
+      csharp: convertDiagramToCSharp(doc).trim(),
     }),
     [doc],
   );
@@ -527,20 +528,21 @@ export const LanguagesSection: React.FC<{ t: T; isDe: boolean }> = ({ t, isDe })
     { key: 'python', name: 'Python', where: t('Browser und App', 'Browser and app'), file: 'main.py' },
     { key: 'java', name: 'Java', where: t('Desktop-App', 'Desktop app'), file: 'Main.java' },
     { key: 'javascript', name: 'JavaScript', where: t('Browser und App', 'Browser and app'), file: 'main.js' },
+    { key: 'csharp', name: 'C#', where: t('Desktop-App', 'Desktop app'), file: 'Program.cs' },
   ];
   const current = langs.find((l) => l.key === lang)!;
   return (
     <section id="programmiersprachen" aria-label={t('Programmiersprachen', 'Programming languages')} className={`${WRAP} scroll-mt-14 py-8 sm:py-10`}>
-      <h2 className={SECTION_TITLE}>{t('Ein Struktogramm, drei Programmiersprachen', 'One structogram, three programming languages')}</h2>
+      <h2 className={SECTION_TITLE}>{t('Ein Struktogramm, vier Programmiersprachen', 'One structogram, four programming languages')}</h2>
       <p className={LEAD}>
         {t(
-          'Ein Klick wandelt das Struktogramm in Python, Java oder JavaScript um. Der Code läuft direkt im Programm, auch mit Eingaben.',
-          'One click turns the structogram into Python, Java or JavaScript. The code runs right in the app, including input.',
+          'Ein Klick wandelt das Struktogramm in Python, Java, JavaScript oder C# um. Der Code läuft direkt im Programm, auch mit Eingaben.',
+          'One click turns the structogram into Python, Java, JavaScript or C#. The code runs right in the app, including input.',
         )}
       </p>
       <div className="mt-5 grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12">
         <div className={`${CARD} lg:col-span-7`}>
-          <div role="tablist" aria-label={t('Programmiersprache', 'Programming language')} className="grid grid-cols-3 gap-2">
+          <div role="tablist" aria-label={t('Programmiersprache', 'Programming language')} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {langs.map((l) => (
               <button
                 key={l.key}
@@ -591,22 +593,6 @@ export const LanguagesSection: React.FC<{ t: T; isDe: boolean }> = ({ t, isDe })
                 </li>
               ))}
             </ul>
-          </div>
-          <div className={`${CARD} border-dashed`}>
-            <div className="flex items-center gap-3">
-              <div className="opacity-60 grayscale">
-                <LanguageLogo language="csharp" size={40} />
-              </div>
-              <div>
-                <h3 className="text-base font-semibold text-neutral-900">
-                  C#{' '}
-                  <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 align-middle text-[0.6875rem] font-semibold text-amber-800">{t('Kommt in 4.2', 'Coming in 4.2')}</span>
-                </h3>
-                <p className="mt-0.5 text-sm text-neutral-600">
-                  {t('Der Export nach C# ist für Version 4.2 geplant.', 'Export to C# is planned for version 4.2.')}
-                </p>
-              </div>
-            </div>
           </div>
         </div>
       </div>

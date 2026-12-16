@@ -123,7 +123,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         },
         {
           q: 'Kann ich das Struktogramm als Programm laufen lassen?',
-          a: 'Ja. Jedes Struktogramm lässt sich per Klick in Python, Java (Desktop-App) oder JavaScript umwandeln und direkt ausführen, auch mit Eingaben. JavaScript läuft ohne Installation, Python im Browser nach einmaliger Zustimmung zum Laden. Der Code wird mit dem Projekt gespeichert. C# ist für Version 4.2 geplant.',
+          a: 'Ja. Jedes Struktogramm lässt sich per Klick in Python, Java (Desktop-App), JavaScript oder C# (Desktop-App) umwandeln und direkt ausführen, auch mit Eingaben. JavaScript läuft ohne Installation, Python im Browser nach einmaliger Zustimmung zum Laden. Der Code wird mit dem Projekt gespeichert.',
         },
         {
           q: 'Kann ich eigene Operatoren ergänzen?',
@@ -149,7 +149,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         },
         {
           q: 'Can I run my structogram as a program?',
-          a: 'Yes. Every structogram converts to Python, Java (desktop app) or JavaScript in one click and runs directly, including input. JavaScript needs no installation, Python in the browser needs a one-time consent to load. The code is saved with the project. C# is planned for version 4.2.',
+          a: 'Yes. Every structogram converts to Python, Java (desktop app), JavaScript or C# (desktop app) in one click and runs directly, including input. JavaScript needs no installation, Python in the browser needs a one-time consent to load. The code is saved with the project.',
         },
         {
           q: 'Can I add my own custom operators?',

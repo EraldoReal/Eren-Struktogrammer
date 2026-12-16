@@ -18,6 +18,18 @@ public class Main {
 }
 `;
 
+/** What a new C# file starts with (not stored until the user types something). */
+export const CSHARP_STARTER = `using System;
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        Console.WriteLine("Hallo Welt");
+    }
+}
+`;
+
 /** What a new JavaScript file starts with (not stored until the user types something). */
 export const JAVASCRIPT_STARTER = `// Hier kann JavaScript stehen. Eingaben: prompt("Frage: ")
 console.log("Hallo Welt");
@@ -49,9 +61,11 @@ export function usePythonDocument(): PythonDocState & { setShowExamWork(show: bo
         ? project.examPythonCode!
         : codeLanguage === 'java'
           ? (project.javaCode ?? JAVA_STARTER)
-          : codeLanguage === 'javascript'
-            ? (project.javascriptCode ?? JAVASCRIPT_STARTER)
-            : (project.pythonCode ?? ''),
+          : codeLanguage === 'csharp'
+            ? (project.csharpCode ?? CSHARP_STARTER)
+            : codeLanguage === 'javascript'
+              ? (project.javascriptCode ?? JAVASCRIPT_STARTER)
+              : (project.pythonCode ?? ''),
     codeLanguage,
     projectName: project.name,
     dirty: Boolean(project.dirty),

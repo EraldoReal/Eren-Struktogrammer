@@ -19,10 +19,10 @@ pub const MIN_JAVA: u32 = 11;
 /// A program that neither prints nor gets input for this long is stopped (endless loop).
 /// Safety net against a hung program. It must be long: a program waiting for the student to type
 /// (Scanner) looks silent too. The student can always press Stop.
-const SILENCE_LIMIT: Duration = Duration::from_secs(15 * 60);
+pub(crate) const SILENCE_LIMIT: Duration = Duration::from_secs(15 * 60);
 const COMPILE_LIMIT: Duration = Duration::from_secs(60);
 /// Output of one run is cut off here (endless `println` loops).
-const OUTPUT_LIMIT: u64 = 2_000_000;
+pub(crate) const OUTPUT_LIMIT: u64 = 2_000_000;
 const EVENT: &str = "java-run";
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
@@ -57,15 +57,15 @@ pub enum RunEvent {
     Done { id: u32, outcome: String, exit_code: Option<i32>, duration_ms: u64 },
 }
 
-struct RunHandle {
-    stdin: Arc<Mutex<Option<ChildStdin>>>,
-    stop: Arc<AtomicBool>,
-    activity: Arc<AtomicU64>,
+pub(crate) struct RunHandle {
+    pub(crate) stdin: Arc<Mutex<Option<ChildStdin>>>,
+    pub(crate) stop: Arc<AtomicBool>,
+    pub(crate) activity: Arc<AtomicU64>,
 }
 
 #[derive(Default)]
 pub struct JavaState {
-    runs: Mutex<HashMap<u32, RunHandle>>,
+    pub(crate) runs: Mutex<HashMap<u32, RunHandle>>,
 }
 
 impl JavaState {
@@ -99,7 +99,7 @@ pub fn parse_javac_version(output: &str) -> Option<(u32, String)> {
     None
 }
 
-fn exe(name: &str) -> String {
+pub(crate) fn exe(name: &str) -> String {
     if cfg!(windows) {
         format!("{name}.exe")
     } else {
@@ -111,7 +111,7 @@ fn has_tools(home: &Path) -> bool {
     home.join("bin").join(exe("javac")).is_file() && home.join("bin").join(exe("java")).is_file()
 }
 
-fn hide_window(cmd: &mut Command) {
+pub(crate) fn hide_window(cmd: &mut Command) {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -363,20 +363,20 @@ pub fn clean_compiler_output(text: &str, dir: &Path) -> String {
     cleaned.trim_end().to_string()
 }
 
-fn now_ms() -> u64 {
+pub(crate) fn now_ms() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_millis() as u64)
         .unwrap_or(0)
 }
 
-type Sink = Arc<dyn Fn(RunEvent) + Send + Sync>;
+pub(crate) type Sink = Arc<dyn Fn(RunEvent) + Send + Sync>;
 
-fn emit(sink: &Sink, event: RunEvent) {
+pub(crate) fn emit(sink: &Sink, event: RunEvent) {
     sink(event);
 }
 
-fn pump(app: Sink, id: u32, stream: &'static str, mut source: impl Read + Send + 'static, activity: Arc<AtomicU64>, total: Arc<AtomicU64>) -> std::thread::JoinHandle<()> {
+pub(crate) fn pump(app: Sink, id: u32, stream: &'static str, mut source: impl Read + Send + 'static, activity: Arc<AtomicU64>, total: Arc<AtomicU64>) -> std::thread::JoinHandle<()> {
     std::thread::spawn(move || {
         let mut buf = [0u8; 8192];
         let mut carry: Vec<u8> = Vec::new();
@@ -399,7 +399,7 @@ fn pump(app: Sink, id: u32, stream: &'static str, mut source: impl Read + Send +
     })
 }
 
-fn kill_tree(child: &mut Child) {
+pub(crate) fn kill_tree(child: &mut Child) {
     #[cfg(windows)]
     {
         let mut cmd = Command::new("taskkill");
@@ -410,7 +410,7 @@ fn kill_tree(child: &mut Child) {
     let _ = child.kill();
 }
 
-fn temp_dir(id: u32) -> PathBuf {
+pub(crate) fn temp_dir(id: u32) -> PathBuf {
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_nanos())
@@ -608,7 +608,7 @@ fn run_program(app: Sink, id: u32, code: String, app_data: Option<PathBuf>, stdi
 // Commands
 // ---------------------------------------------------------------------------------------------
 
-fn app_data(app: &AppHandle) -> Option<PathBuf> {
+pub(crate) fn app_data(app: &AppHandle) -> Option<PathBuf> {
     app.path().app_local_data_dir().ok()
 }
 

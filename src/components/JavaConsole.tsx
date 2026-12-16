@@ -3,6 +3,8 @@ import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef,
 import { Download, ExternalLink, Play, ShieldCheck, Square, Trash2 } from 'lucide-react';
 import { IS_EXAM_EDITION } from '../config/edition.ts';
 import {
+  CSHARP_DOWNLOAD_CONSENT_KEY,
+  CSHARP_NOTICE_KEY,
   JAVA_DOWNLOAD_CONSENT_KEY,
   JAVA_NOTICE_KEY,
   cancelDownload,
@@ -19,6 +21,7 @@ import {
 import {
   JavaRunSession,
   tauriJavaBridge,
+  type Runtime,
   type JavaChunk,
   type JavaOutcome,
   type JavaPhase,
@@ -32,7 +35,26 @@ interface Entry {
 }
 
 const MAX_CONSOLE_CHARS = 300_000;
-const ADOPTIUM_URL = 'https://adoptium.net/temurin/releases/?version=21';
+
+/** What differs between the two desktop toolchains the console can drive. */
+const RUNTIMES = {
+  java: {
+    name: 'Java',
+    noticeKey: JAVA_NOTICE_KEY,
+    consentKey: JAVA_DOWNLOAD_CONSENT_KEY,
+    site: 'adoptium.net',
+    url: 'https://adoptium.net/temurin/releases/?version=21',
+    checksumName: 'SHA-256',
+  },
+  csharp: {
+    name: 'C#',
+    noticeKey: CSHARP_NOTICE_KEY,
+    consentKey: CSHARP_DOWNLOAD_CONSENT_KEY,
+    site: 'dotnet.microsoft.com',
+    url: 'https://dotnet.microsoft.com/download',
+    checksumName: 'SHA-512',
+  },
+} as const;
 
 function append(entries: Entry[], added: Entry[]): Entry[] {
   const next = entries.slice();
@@ -50,7 +72,7 @@ function append(entries: Entry[], added: Entry[]): Entry[] {
 }
 
 /** What the console says when a run ends (`null` for the missing JDK, which has its own panel). */
-export function describeJavaOutcome(outcome: JavaOutcome, isDe: boolean): Entry | null {
+export function describeJavaOutcome(outcome: JavaOutcome, isDe: boolean, runtime: Runtime = 'java'): Entry | null {
   switch (outcome.kind) {
     case 'success': {
       const seconds = (outcome.durationMs / 1000).toFixed(2);
@@ -85,7 +107,8 @@ export function describeJavaOutcome(outcome: JavaOutcome, isDe: boolean): Entry 
           : 'Aborted: too much output – probably an endless loop.',
       };
     case 'failed':
-      return { stream: 'error', text: `${isDe ? 'Java konnte nicht gestartet werden:' : 'Java could not be started:'}\n${outcome.message}` };
+      const tool = runtime === 'csharp' ? '.NET' : 'Java';
+      return { stream: 'error', text: `${isDe ? `${tool} konnte nicht gestartet werden:` : `${tool} could not be started:`}\n${outcome.message}` };
     case 'no-jdk':
       return null;
   }
@@ -97,7 +120,10 @@ export const JavaSetupPanel: React.FC<{
   isDark: boolean;
   tooOld: number | null;
   onInstalled(): void;
-}> = ({ isDe, isDark, tooOld, onInstalled }) => {
+  runtime?: Runtime;
+}> = ({ isDe, isDark, tooOld, onInstalled, runtime = 'java' }) => {
+  const rt = RUNTIMES[runtime];
+  const cs = runtime === 'csharp';
   const [info, setInfo] = useState<DownloadInfo | null>(null);
   const [consent, setConsent] = useState(false);
   const [state, setState] = useState<DownloadEvent | null>(null);
@@ -112,17 +138,17 @@ export const JavaSetupPanel: React.FC<{
       setState(event);
       if (event.kind === 'failed') setError(event.message);
       if (event.kind === 'done') onInstalled();
-    }).then((fn) => (cancelled ? fn() : (stop = fn)));
+    }, runtime).then((fn) => (cancelled ? fn() : (stop = fn)));
     return () => {
       cancelled = true;
       stop?.();
     };
-  }, [onInstalled]);
+  }, [onInstalled, runtime]);
 
   const askConsent = async () => {
     setError(null);
     try {
-      setInfo(await fetchDownloadInfo());
+      setInfo(await fetchDownloadInfo(runtime));
       setConsent(true);
     } catch (e) {
       setError(String(e));
@@ -130,11 +156,11 @@ export const JavaSetupPanel: React.FC<{
   };
 
   const begin = async () => {
-    writeFlag(JAVA_DOWNLOAD_CONSENT_KEY, true);
+    writeFlag(rt.consentKey, true);
     setConsent(false);
     setState({ kind: 'progress', done: 0, total: info?.size ?? 0 });
     try {
-      await startDownload();
+      await startDownload(runtime);
     } catch (e) {
       setError(String(e));
       setState(null);
@@ -146,54 +172,64 @@ export const JavaSetupPanel: React.FC<{
   const btn = 'inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium';
 
   return (
-    <div data-testid="java-setup" className={`mt-2 rounded-xl border p-4 text-xs leading-relaxed ${box}`}>
+    <div data-testid={`${runtime}-setup`} className={`mt-2 rounded-xl border p-4 text-xs leading-relaxed ${box}`}>
       <div className={`flex items-center gap-2 text-sm font-semibold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>
         <ShieldCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
         {tooOld !== null
-          ? isDe ? `Dein Java ist zu alt (Version ${tooOld})` : `Your Java is too old (version ${tooOld})`
-          : isDe ? 'Zum Ausführen wird Java gebraucht' : 'Java is needed to run the program'}
+          ? isDe ? `Dein ${cs ? '.NET SDK' : 'Java'} ist zu alt (Version ${tooOld})` : `Your ${cs ? '.NET SDK' : 'Java'} is too old (version ${tooOld})`
+          : cs
+            ? isDe ? 'Zum Ausführen wird das .NET SDK gebraucht' : 'The .NET SDK is needed to run the program'
+            : isDe ? 'Zum Ausführen wird Java gebraucht' : 'Java is needed to run the program'}
       </div>
       <p className="mt-2">
-        {isDe
-          ? 'Es wurde kein Java-Entwicklungspaket (JDK, Version 11 oder neuer) gefunden. Installiere eines, zum Beispiel Temurin von adoptium.net, und klicke danach noch einmal auf „Ausführen“.'
-          : 'No Java development kit (JDK, version 11 or newer) was found. Install one, for example Temurin from adoptium.net, and click “Run” again.'}
+        {cs
+          ? isDe
+            ? 'Es wurde kein .NET SDK (Version 6 oder neuer) gefunden. Installiere es von dotnet.microsoft.com und klicke danach noch einmal auf „Ausführen“.'
+            : 'No .NET SDK (version 6 or newer) was found. Install it from dotnet.microsoft.com and click “Run” again.'
+          : isDe
+            ? 'Es wurde kein Java-Entwicklungspaket (JDK, Version 11 oder neuer) gefunden. Installiere eines, zum Beispiel Temurin von adoptium.net, und klicke danach noch einmal auf „Ausführen“.'
+            : 'No Java development kit (JDK, version 11 or newer) was found. Install one, for example Temurin from adoptium.net, and click “Run” again.'}
       </p>
       {IS_EXAM_EDITION ? (
         <p className="mt-1.5">
           {isDe
-            ? 'Diese Prüfungsversion arbeitet ohne Internet: Java muss vorher auf diesem Rechner installiert werden.'
-            : 'This exam edition works offline: Java must be installed on this computer beforehand.'}
+            ? `Diese Prüfungsversion arbeitet ohne Internet: ${cs ? 'Das .NET SDK' : 'Java'} muss vorher auf diesem Rechner installiert werden.`
+            : `This exam edition works offline: ${cs ? 'The .NET SDK' : 'Java'} must be installed on this computer beforehand.`}
         </p>
       ) : (
         <>
           {!consent && !busy && (
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button type="button" data-testid="java-download" onClick={() => void askConsent()} className={`${btn} bg-blue-600 text-white hover:bg-blue-700`}>
+              <button type="button" data-testid={`${runtime}-download`} onClick={() => void askConsent()} className={`${btn} bg-blue-600 text-white hover:bg-blue-700`}>
                 <Download className="h-3.5 w-3.5" />
-                {isDe ? 'Java herunterladen' : 'Download Java'}
+                {cs ? (isDe ? '.NET SDK herunterladen' : 'Download the .NET SDK') : isDe ? 'Java herunterladen' : 'Download Java'}
               </button>
               <button
                 type="button"
-                onClick={() => void openExternalUrl(ADOPTIUM_URL)}
+                onClick={() => void openExternalUrl(rt.url)}
                 className={`${btn} border ${isDark ? 'border-slate-600 hover:bg-slate-700' : 'border-slate-300 hover:bg-slate-100'}`}
               >
                 <ExternalLink className="h-3.5 w-3.5" />
-                adoptium.net
+                {rt.site}
               </button>
             </div>
           )}
           {consent && info && (
             <div className="mt-3 rounded-lg border border-blue-500/40 p-3">
               <p>
-                {isDe
+                {cs
+                  ? isDe
+                    ? `Die App lädt das .NET SDK (${formatMegabytes(info.size)}; entpackt etwa das Doppelte) von Microsoft (dotnet.microsoft.com) und legt es in ihrem eigenen Datenordner ab. Dabei sieht Microsoft deine IP-Adresse; dein Programm, dein Projekt und deine Eingaben werden nicht übertragen. Die Datei wird vor dem Entpacken mit der veröffentlichten SHA-512-Prüfsumme verglichen. .NET gehört Microsoft und der .NET Foundation, nicht uns; für Inhalt und Verfügbarkeit der Dateien sind wir nicht verantwortlich. Du kannst es in den Einstellungen wieder entfernen.`
+                    : `The app downloads the .NET SDK (${formatMegabytes(info.size)}; about twice that unpacked) from Microsoft (dotnet.microsoft.com) and stores it in its own data folder. Microsoft sees your IP address; your program, your project and your input are not sent. The file is checked against the published SHA-512 checksum before it is unpacked. .NET belongs to Microsoft and the .NET Foundation, not to us; we are not responsible for the content or availability of the files. You can remove it again in the settings.`
+                  : isDe
                   ? `Die App lädt Java (Eclipse Temurin 21, ${formatMegabytes(info.size)}) von adoptium.net bzw. GitHub und legt es in ihrem eigenen Datenordner ab. Dabei sehen diese Dienste deine IP-Adresse; dein Programm, dein Projekt und deine Eingaben werden nicht übertragen. Die Datei wird vor dem Entpacken mit der veröffentlichten SHA-256-Prüfsumme verglichen. Java ist ein eigenständiges Open-Source-Projekt Dritter (Eclipse Foundation); für Inhalt und Verfügbarkeit der Dateien sind wir nicht verantwortlich. Du kannst es in den Einstellungen wieder entfernen.`
                   : `The app downloads Java (Eclipse Temurin 21, ${formatMegabytes(info.size)}) from adoptium.net and GitHub and stores it in its own data folder. These services see your IP address; your program, your project and your input are not sent. The file is checked against the published SHA-256 checksum before it is unpacked. Java is an independent third-party open-source project (Eclipse Foundation); we are not responsible for the content or availability of the files. You can remove it again in the settings.`}
               </p>
               <p className="mt-1.5 break-all font-mono text-[0.625rem] opacity-70">
-                {info.name} · SHA-256 {info.checksum}
+                {info.name} · {rt.checksumName} {info.checksum}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" data-testid="java-download-accept" onClick={() => void begin()} className={`${btn} bg-blue-600 text-white hover:bg-blue-700`}>
+                <button type="button" data-testid={`${runtime}-download-accept`} onClick={() => void begin()} className={`${btn} bg-blue-600 text-white hover:bg-blue-700`}>
                   <Download className="h-3.5 w-3.5" />
                   {isDe ? 'Zustimmen und herunterladen' : 'Agree and download'}
                 </button>
@@ -214,7 +250,7 @@ export const JavaSetupPanel: React.FC<{
                       : isDe ? 'Wird heruntergeladen…' : 'Downloading…'}
                   {percent !== null ? ` ${percent} %` : ''}
                 </span>
-                <button type="button" className="cursor-pointer underline" onClick={() => void cancelDownload()}>
+                <button type="button" className="cursor-pointer underline" onClick={() => void cancelDownload(runtime)}>
                   {isDe ? 'Abbrechen' : 'Cancel'}
                 </button>
               </div>
@@ -234,8 +270,8 @@ export const JavaSetupPanel: React.FC<{
   );
 };
 
-export const JavaConsole = forwardRef<PythonConsoleHandle, PythonConsoleProps>(function JavaConsole(
-  { code, isDe, isDark, onErrorLine, className = 'flex-[2] min-h-[13rem]' },
+export const JavaConsole = forwardRef<PythonConsoleHandle, PythonConsoleProps & { runtime?: Runtime }>(function JavaConsole(
+  { code, isDe, isDark, onErrorLine, className = 'flex-[2] min-h-[13rem]', runtime = 'java' },
   ref,
 ) {
   const [phase, setPhase] = useState<JavaPhase>('idle');
@@ -251,13 +287,13 @@ export const JavaConsole = forwardRef<PythonConsoleHandle, PythonConsoleProps>(f
 
   const getSession = useCallback((): JavaRunSession => {
     sessionRef.current ??= new JavaRunSession({
-      bridge: tauriJavaBridge(),
+      bridge: tauriJavaBridge(runtime),
       onPhase: setPhase,
       onChunks: (chunks) => setEntries((current) => append(current, chunks)),
       onOutcome: (outcome) => {
         setDraft('');
         if (outcome.kind === 'no-jdk') setNoJdk({ tooOld: outcome.tooOld });
-        const entry = describeJavaOutcome(outcome, latest.current.isDe);
+        const entry = describeJavaOutcome(outcome, latest.current.isDe, runtime);
         if (entry) {
           setEntries((current) => {
             const last = current[current.length - 1];
@@ -270,7 +306,7 @@ export const JavaConsole = forwardRef<PythonConsoleHandle, PythonConsoleProps>(f
       },
     });
     return sessionRef.current;
-  }, []);
+  }, [runtime]);
 
   useEffect(() => () => sessionRef.current?.dispose(), []);
   useEffect(() => latest.current.onErrorLine(null), [code]);
@@ -285,8 +321,8 @@ export const JavaConsole = forwardRef<PythonConsoleHandle, PythonConsoleProps>(f
   const running = phase !== 'idle';
 
   const start = (skipNotice = false) => {
-    // A Java program can do everything the user can (files, network): the first run says so once.
-    if (!skipNotice && !readFlag(JAVA_NOTICE_KEY)) {
+    // A Java or C# program can do everything the user can (files, network): the first run says so once.
+    if (!skipNotice && !readFlag(RUNTIMES[runtime].noticeKey)) {
       setNeedsNotice(true);
       return;
     }
@@ -344,7 +380,7 @@ export const JavaConsole = forwardRef<PythonConsoleHandle, PythonConsoleProps>(f
           </button>
           <button
             type="button"
-            data-testid="java-run"
+            data-testid={`${runtime}-run`}
             disabled={running}
             onClick={() => start()}
             className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-md text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer disabled:opacity-40 disabled:cursor-default"
@@ -356,7 +392,7 @@ export const JavaConsole = forwardRef<PythonConsoleHandle, PythonConsoleProps>(f
       </div>
       <div
         ref={outputRef}
-        data-testid="java-console"
+        data-testid={`${runtime}-console`}
         onClick={() => {
           if (!window.getSelection()?.toString()) inputRef.current?.focus();
         }}
@@ -366,15 +402,15 @@ export const JavaConsole = forwardRef<PythonConsoleHandle, PythonConsoleProps>(f
           <div role="alert" className={`mb-2 rounded-lg border p-3 font-sans text-xs leading-relaxed ${isDark ? 'border-amber-700/60 bg-amber-950/30 text-amber-100' : 'border-amber-300 bg-amber-50 text-amber-900'}`}>
             <p>
               {isDe
-                ? 'Ein Java-Programm läuft direkt auf deinem Rechner und darf dort alles, was du darfst (Dateien lesen, ins Netz gehen). Führe deshalb nur Code aus, den du selbst geschrieben oder verstanden hast – nie Code aus einem fremden Link oder einer fremden Datei, den du nicht kennst.'
-                : 'A Java program runs directly on your computer and may do everything you may (read files, use the network). Only run code you wrote or understand – never code from an unknown link or file.'}
+                ? `Ein ${RUNTIMES[runtime].name}-Programm läuft direkt auf deinem Rechner und darf dort alles, was du darfst (Dateien lesen, ins Netz gehen). Führe deshalb nur Code aus, den du selbst geschrieben oder verstanden hast – nie Code aus einem fremden Link oder einer fremden Datei, den du nicht kennst.`
+                : `A ${RUNTIMES[runtime].name} program runs directly on your computer and may do everything you may (read files, use the network). Only run code you wrote or understand – never code from an unknown link or file.`}
             </p>
             <button
               type="button"
-              data-testid="java-notice-ok"
+              data-testid={`${runtime}-notice-ok`}
               className="mt-2 cursor-pointer rounded-md bg-amber-600 px-3 py-1 font-semibold text-white hover:bg-amber-700"
               onClick={() => {
-                writeFlag(JAVA_NOTICE_KEY, true);
+                writeFlag(RUNTIMES[runtime].noticeKey, true);
                 start(true);
               }}
             >
@@ -416,6 +452,7 @@ export const JavaConsole = forwardRef<PythonConsoleHandle, PythonConsoleProps>(f
         </div>
         {noJdk && (
           <JavaSetupPanel
+            runtime={runtime}
             isDe={isDe}
             isDark={isDark}
             tooOld={noJdk.tooOld}

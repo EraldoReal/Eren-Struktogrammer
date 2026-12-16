@@ -10,6 +10,7 @@ export type JavaRunEvent =
   | { kind: 'started'; id: number }
   | { kind: 'out'; id: number; stream: 'stdout' | 'stderr'; text: string }
   | { kind: 'compile-error'; id: number; text: string }
+  /** no JDK (Java) or no .NET SDK (C#) found */
   | { kind: 'no-jdk'; id: number; tooOld: number | null }
   | { kind: 'failed'; id: number; message: string }
   | { kind: 'done'; id: number; outcome: 'ok' | 'exit' | 'stopped' | 'timeout' | 'output-limit'; exitCode: number | null; durationMs: number };
@@ -60,15 +61,18 @@ export interface JavaSessionOptions {
   onOutcome(outcome: JavaOutcome): void;
 }
 
-/** `Main.java:12: error: …` -> 12 */
+/** Which desktop toolchain a console talks to: the commands and events are named after it. */
+export type Runtime = 'java' | 'csharp';
+
+/** `Main.java:12: error: …` or `Program.cs:12: error CS1002: …` -> 12 */
 export function compileErrorLine(text: string): number | null {
-  const match = /^Main\.java:(\d+):/m.exec(text);
+  const match = /^(?:Main\.java|Program\.cs):(\d+):/m.exec(text);
   return match ? Number(match[1]) : null;
 }
 
-/** `at Main.main(Main.java:7)` -> 7 (the innermost frame that belongs to the program) */
+/** `at Main.main(Main.java:7)` or `in …/Program.cs:line 7` -> 7 (the innermost frame that belongs to the program) */
 export function exceptionLine(stderr: string): number | null {
-  const match = /\(Main\.java:(\d+)\)/.exec(stderr);
+  const match = /\(Main\.java:(\d+)\)/.exec(stderr) ?? /Program\.cs:line (\d+)/.exec(stderr);
   return match ? Number(match[1]) : null;
 }
 
@@ -190,20 +194,20 @@ export class JavaRunSession {
 }
 
 /** The real bridge: Tauri commands and events of the desktop app. */
-export function tauriJavaBridge(): JavaBridge {
+export function tauriJavaBridge(runtime: Runtime = 'java'): JavaBridge {
   const core = () => import('@tauri-apps/api/core');
   return {
-    run: async (id, code) => (await core()).invoke('java_run', { id, code }),
-    sendInput: async (id, text) => (await core()).invoke('java_send_input', { id, text }),
-    stop: async (id) => (await core()).invoke('java_stop', { id }),
+    run: async (id, code) => (await core()).invoke(`${runtime}_run`, { id, code }),
+    sendInput: async (id, text) => (await core()).invoke(`${runtime}_send_input`, { id, text }),
+    stop: async (id) => (await core()).invoke(`${runtime}_stop`, { id }),
     listen: async (handler) => {
       const { listen } = await import('@tauri-apps/api/event');
-      return listen<JavaRunEvent>('java-run', ({ payload }) => handler(payload));
+      return listen<JavaRunEvent>(`${runtime}-run`, ({ payload }) => handler(payload));
     },
   };
 }
 
-export async function detectJava(): Promise<DetectResult> {
+export async function detectJava(runtime: Runtime = 'java'): Promise<DetectResult> {
   const { invoke } = await import('@tauri-apps/api/core');
-  return invoke<DetectResult>('java_detect');
+  return invoke<DetectResult>(`${runtime}_detect`);
 }

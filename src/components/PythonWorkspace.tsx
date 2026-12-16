@@ -6,7 +6,7 @@ import { getPlatformAdapter } from '../platform/adapter.ts';
 import { confirmAction } from '../utils/confirm.ts';
 import { PythonConsole, type PythonConsoleHandle } from './PythonConsole.tsx';
 import { JavaConsole } from './JavaConsole.tsx';
-import { JAVA_FILE_NAME, languageInfo } from '../engine/javaRun/availability.ts';
+import { CSHARP_FILE_NAME, JAVA_FILE_NAME, languageInfo } from '../engine/javaRun/availability.ts';
 
 const PythonCodeEditor = lazy(() => import('./PythonCodeEditor.tsx'));
 
@@ -49,6 +49,7 @@ export const PythonWorkspace: React.FC<PythonWorkspaceProps> = (props) => {
   const isDesktop = getPlatformAdapter().isDesktop;
   const lang = doc.codeLanguage ?? 'python';
   const isJava = lang === 'java';
+  const isCSharp = lang === 'csharp';
   const info = languageInfo(lang);
 
   useEffect(() => setErrorLine(null), [doc.key]);
@@ -91,6 +92,15 @@ export const PythonWorkspace: React.FC<PythonWorkspaceProps> = (props) => {
         defaultName: JAVA_FILE_NAME,
         filters: [{ name: 'Java', extensions: ['java'] }],
         mimeType: 'text/x-java-source;charset=utf-8',
+      });
+      return;
+    }
+    if (isCSharp) {
+      await getPlatformAdapter().saveFileDialog(doc.code, {
+        title: isDe ? 'Als C#-Datei speichern' : 'Save as C# file',
+        defaultName: CSHARP_FILE_NAME,
+        filters: [{ name: 'C#', extensions: ['cs'] }],
+        mimeType: 'text/plain;charset=utf-8',
       });
       return;
     }
@@ -184,6 +194,8 @@ export const PythonWorkspace: React.FC<PythonWorkspaceProps> = (props) => {
                 placeholderText={
                   isJava
                     ? isDe ? '// Hier Java schreiben: public class Main { … } (Datei Main.java)' : '// Write Java here: public class Main { … } (file Main.java)'
+                    : isCSharp
+                      ? isDe ? '// Hier C# schreiben: class Program { static void Main() { … } } (Datei Program.cs)' : '// Write C# here: class Program { static void Main() { … } } (file Program.cs)'
                     : lang === 'javascript'
                       ? isDe ? '// Hier JavaScript schreiben, z. B. console.log("Hallo")' : '// Write JavaScript here, e.g. console.log("Hello")'
                       : isDe ? '# Hier Python schreiben, z. B. print("Hallo")' : '# Write Python here, e.g. print("Hello")'
@@ -203,8 +215,8 @@ export const PythonWorkspace: React.FC<PythonWorkspaceProps> = (props) => {
           />
           <div className="shrink-0 flex flex-col p-2 max-h-[75%]" style={{ height: props.consoleHeight }}>
             {/* one console per document: no program or output survives a switch of project, tab or exam */}
-            {isJava ? (
-              <JavaConsole key={doc.key} ref={consoleRef} code={doc.code} isDe={isDe} isDark={isDark} onErrorLine={setErrorLine} className="flex-1 min-h-0" />
+            {isJava || isCSharp ? (
+              <JavaConsole key={doc.key} ref={consoleRef} runtime={isCSharp ? 'csharp' : 'java'} code={doc.code} isDe={isDe} isDark={isDark} onErrorLine={setErrorLine} className="flex-1 min-h-0" />
             ) : (
               <PythonConsole
                 key={doc.key}

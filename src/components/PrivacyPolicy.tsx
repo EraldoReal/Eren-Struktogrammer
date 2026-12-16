@@ -72,9 +72,10 @@ function sectionsDe(): Section[] {
       ],
     },
     {
-      title: '8a. Java herunterladen (Desktop-App, nur mit Einwilligung)',
+      title: '8a. Java und .NET herunterladen (Desktop-App, nur mit Einwilligung)',
       body: [
         'Wenn Sie in der Desktop-App ein Java-Programm ausführen möchten und auf Ihrem Gerät kein Java (JDK ab Version 11) gefunden wird, bieten wir Ihnen an, Java herunterzuladen. Erst nach Ihrer ausdrücklichen Zustimmung lädt die App die Prüfsumme und das Java-Paket (Eclipse Temurin 21, ca. 200 MB) über die Schnittstelle von Adoptium (adoptium.net, Eclipse Foundation) und von GitHub herunter. Dabei werden Ihre IP-Adresse und technische Verbindungsdaten an diese Dienste übermittelt. Ihre Programme, Eingaben und Struktogramme werden nicht übertragen. Die App prüft die Datei mit einer SHA-256-Prüfsumme, bevor sie sie entpackt, und legt Java nur im eigenen Datenordner der App ab. Sie können es jederzeit in den Einstellungen wieder entfernen. In der Prüfungsversion gibt es diesen Download nicht. Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO. Temurin ist ein eigenständiges Open-Source-Projekt (GPLv2 mit Classpath-Ausnahme); für Inhalt und Verfügbarkeit der Dateien sind wir nicht verantwortlich.',
+        'Entsprechend gilt für C#: Wird in der Desktop-App kein .NET SDK (ab Version 6) gefunden, bieten wir an, es herunterzuladen (ca. 230 MB, entpackt etwa das Doppelte). Erst nach Ihrer ausdrücklichen Zustimmung lädt die App die Prüfsumme und das Paket von Microsoft (dotnet.microsoft.com bzw. builds.dotnet.microsoft.com) herunter; Ihre IP-Adresse und technische Verbindungsdaten werden dabei an Microsoft übermittelt, Ihre Programme, Eingaben und Struktogramme nicht. Die App prüft die Datei mit der veröffentlichten SHA-512-Prüfsumme und legt das SDK nur im eigenen Datenordner ab; in den Einstellungen können Sie es wieder entfernen. In der Prüfungsversion gibt es diesen Download nicht. Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO. .NET ist ein Produkt von Microsoft bzw. der .NET Foundation; für Inhalt und Verfügbarkeit der Dateien sind wir nicht verantwortlich.',
       ],
     },
     {
@@ -167,9 +168,10 @@ function sectionsEn(): Section[] {
       ],
     },
     {
-      title: '8a. Downloading Java (desktop app, only with consent)',
+      title: '8a. Downloading Java and .NET (desktop app, only with consent)',
       body: [
         'If you want to run a Java program in the desktop app and no Java (JDK 11 or newer) is found on your device, we offer to download Java. Only after your explicit consent does the app fetch the checksum and the Java package (Eclipse Temurin 21, about 200 MB) through the Adoptium API (adoptium.net, Eclipse Foundation) and GitHub. Your IP address and technical connection data are sent to these services. Your programs, input and diagrams are not transmitted. The app verifies the file with a SHA-256 checksum before unpacking it and stores Java only in the app’s own data folder. You can remove it again in the settings at any time. The exam edition has no such download. Legal basis: Art. 6(1)(a) GDPR. Temurin is an independent open-source project (GPLv2 with Classpath exception); we are not responsible for the content or availability of the files.',
+        'The same applies to C#: if no .NET SDK (version 6 or newer) is found in the desktop app, we offer to download it (about 230 MB, roughly twice that unpacked). Only after your explicit consent does the app fetch the checksum and the package from Microsoft (dotnet.microsoft.com and builds.dotnet.microsoft.com); your IP address and technical connection data are sent to Microsoft, your programs, input and diagrams are not. The app verifies the file with the published SHA-512 checksum and stores the SDK only in its own data folder; you can remove it in the settings. The exam edition has no such download. Legal basis: Art. 6(1)(a) GDPR. .NET is a product of Microsoft and the .NET Foundation; we are not responsible for the content or availability of the files.',
       ],
     },
     {

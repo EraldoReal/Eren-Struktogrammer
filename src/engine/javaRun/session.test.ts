@@ -136,6 +136,8 @@ describe('java run session', () => {
   it('extracts lines', () => {
     expect(compileErrorLine('Main.java:12: error: x')).toBe(12);
     expect(compileErrorLine('nothing')).toBeNull();
+    expect(compileErrorLine('Program.cs:7: error CS1002: ; expected')).toBe(7);
+    expect(exceptionLine('Unhandled exception. System.X\n   at Program.F() in /tmp/x/Program.cs:line 4\n   at Program.Main() in /tmp/x/Program.cs:line 9')).toBe(4);
     expect(exceptionLine('java.lang.X\n\tat Main.f(Main.java:3)\n\tat Main.main(Main.java:9)')).toBe(3);
     expect(exceptionLine('')).toBeNull();
   });

@@ -7,6 +7,7 @@ export function isPristineProject(project: ProjectDocument): boolean {
     !project.filePath &&
     !project.pythonCode &&
     !project.javaCode &&
+    !project.csharpCode &&
     !project.javascriptCode &&
     !project.taskText &&
     !project.testCases?.length &&

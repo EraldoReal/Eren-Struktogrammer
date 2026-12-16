@@ -24,7 +24,9 @@ Abhakliste zu `docs/09-plan-version-4-1.md`. Nichts deployen oder veröffentlich
 - [x] Browser-Test (`e2e/smoke.mjs`): JavaScript mit Eingabe läuft im Browser
 - [ ] Wiki-Artikel zu JavaScript (optional)
 - [ ] Mac-App: JavaScript-Editor ansehen (WebKit: Zeilennummer bei Fehlern kann fehlen)
-- [x] C# und PHP: Konzept in `docs/09` §10
+- [x] PHP: Konzept in `docs/09` §10
+- [x] C# (in 4.1 vorgezogen): `csharpExport.ts` mit Tests gegen echtes .NET, `dotnet.rs` (Suche, Build, Lauf, Download), Editor, Konsole, Sprachwahl, Landingpage, Datenschutz
+- [ ] C#: Mac-App mit echtem .NET-Download testen (Eren), Windows und Linux ungetestet
 
 ## C · Java ausführen (Desktop)
 - [x] JDK-Suche (≥ 11), `javac` + `java`, Konsole mit Eingaben, Stopp, Zeit- und Ausgabegrenze

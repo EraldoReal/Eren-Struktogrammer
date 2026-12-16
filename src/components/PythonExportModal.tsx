@@ -3,8 +3,9 @@ import { AlertTriangle, Bug, Check, CheckCircle2, Code2, Copy, Download, X } fro
 import { PythonConsole } from './PythonConsole.tsx';
 import { JavaConsole } from './JavaConsole.tsx';
 import { convertDiagramToJavaScriptDetailed, convertProjectToJavaScriptDetailed } from '../engine/javascriptExport.ts';
+import { convertDiagramToCSharpDetailed, convertProjectToCSharpDetailed } from '../engine/csharpExport.ts';
 import { convertDiagramToJavaDetailed, convertProjectToJavaDetailed } from '../engine/javaExport.ts';
-import { JAVA_FILE_NAME, effectiveCodeLanguage, languageInfo } from '../engine/javaRun/availability.ts';
+import { CSHARP_FILE_NAME, JAVA_FILE_NAME, effectiveCodeLanguage, languageInfo } from '../engine/javaRun/availability.ts';
 import { TranslationReportDialog } from './TranslationReportDialog.tsx';
 import {
   convertDiagramToPythonDetailed,
@@ -110,8 +111,10 @@ const JAVA_KEYWORDS = new Set([
   'public', 'private', 'static', 'void', 'class', 'new', 'return', 'if', 'else', 'for', 'while', 'do', 'switch', 'case',
   'default', 'break', 'continue', 'import', 'true', 'false', 'null', 'int', 'long', 'double', 'boolean', 'String', 'char',
   'final', 'try', 'catch', 'throws', 'throw',
+  // C#
+  'using', 'string', 'bool', 'foreach', 'in', 'var', 'namespace',
 ]);
-const JAVA_BUILTINS = new Set(['System', 'Math', 'Scanner', 'ArrayList', 'Arrays', 'List', 'Random', 'Integer', 'Double']);
+const JAVA_BUILTINS = new Set(['System', 'Math', 'Scanner', 'ArrayList', 'Arrays', 'List', 'Random', 'Integer', 'Double', 'Console', 'Convert', 'Helpers']);
 
 /** Tiny Python highlighter (comments, strings, numbers, keywords) – display only. */
 function highlightLine(line: string, isDark: boolean, java = false): React.ReactNode[] {
@@ -153,9 +156,10 @@ interface CodePanelProps {
   onJumpLine: (line: number) => void;
   isDe: boolean;
   java: boolean;
+  label: string;
 }
 
-const CodePanel: React.FC<CodePanelProps> = ({ code, fileName, isDark, errorLine, todos, onJumpLine, isDe, java }) => {
+const CodePanel: React.FC<CodePanelProps> = ({ code, fileName, isDark, errorLine, todos, onJumpLine, isDe, java, label }) => {
   const todoLines = new Set(todos.map((t) => t.line));
   const lines = code.split('\n');
   return (
@@ -170,7 +174,7 @@ const CodePanel: React.FC<CodePanelProps> = ({ code, fileName, isDark, errorLine
         }`}
       >
         <span>{fileName}</span>
-        <span>{java ? 'Java' : 'Python 3'} · {lines.length}</span>
+        <span>{label} · {lines.length}</span>
       </div>
       <pre className="flex-1 min-h-0 py-3 text-[0.9375rem] leading-[1.65] font-mono overflow-auto select-text">
         <code className="block min-w-max">
@@ -230,9 +234,10 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
   const codeLanguage = useEditorStore((s) => effectiveCodeLanguage(s.appSettings, getPlatformAdapter().isDesktop));
   const isJava = codeLanguage === 'java';
   const isJs = codeLanguage === 'javascript';
+  const isCSharp = codeLanguage === 'csharp';
   const info = languageInfo(codeLanguage);
   /** Java and JavaScript: the Python-only options and the translation report do not apply */
-  const otherLanguage = isJava || isJs;
+  const otherLanguage = isJava || isJs || isCSharp;
   const selectedDiagramId = useEditorStore((s) => s.selectedDiagramId);
   const project = useEditorStore((s) => s.getActiveProject());
 
@@ -294,6 +299,14 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
           : convertDiagramToJavaScriptDetailed(activeDiagram, jsOptions);
       return js as unknown as PythonExportResult;
     }
+    if (isCSharp) {
+      const csOptions = { includeMainCall: true, lang: language } as const;
+      const cs =
+        scope === 'project' && hasMultipleDiagrams
+          ? convertProjectToCSharpDetailed(project, activeDiagram.id, csOptions)
+          : convertDiagramToCSharpDetailed(activeDiagram, csOptions);
+      return cs as unknown as PythonExportResult;
+    }
     if (isJava) {
       const javaOptions = { includeMainCall: true, lang: language } as const;
       const java =
@@ -325,6 +338,7 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
     language,
     isJava,
     isJs,
+    isCSharp,
   ]);
   const pythonCode = result.code;
   const warnings = result.warnings;
@@ -365,6 +379,8 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
       .replace(/^_+|_+$/g, '') || fallback;
   const exportBaseName = isJava
     ? 'Main'
+    : isCSharp
+      ? 'Program'
     : scope === 'project' && hasMultipleDiagrams
       ? fileBaseName(project.name, 'projekt')
       : fileBaseName(activeDiagram?.name ?? '', 'struktogramm');
@@ -376,6 +392,15 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
         defaultName: `${exportBaseName}.js`,
         filters: [{ name: 'JavaScript', extensions: ['js'] }],
         mimeType: 'text/javascript;charset=utf-8',
+      });
+      return;
+    }
+    if (isCSharp) {
+      await getPlatformAdapter().saveFileDialog(pythonCode, {
+        title: isDe ? 'Als C#-Datei speichern' : 'Save as C# file',
+        defaultName: CSHARP_FILE_NAME,
+        filters: [{ name: 'C#', extensions: ['cs'] }],
+        mimeType: 'text/plain;charset=utf-8',
       });
       return;
     }
@@ -429,6 +454,10 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
                   ? isDe
                     ? 'Übersetzt DIN-66261-Struktogramme & Schul-Operatoren in einfaches JavaScript (läuft direkt hier, ohne Installation)'
                     : 'Converts DIN 66261 structograms & operators into plain JavaScript (runs right here, nothing to install)'
+                  : isCSharp
+                  ? isDe
+                    ? 'Übersetzt DIN-66261-Struktogramme & Schul-Operatoren in einfaches C# (Datei Program.cs, .NET SDK 6 oder neuer)'
+                    : 'Converts DIN 66261 structograms & operators into plain C# (file Program.cs, .NET SDK 6 or newer)'
                   : isJava
                   ? isDe
                     ? 'Übersetzt DIN-66261-Struktogramme & Schul-Operatoren in einfaches Java (Datei Main.java, JDK 11 oder neuer)'
@@ -530,17 +559,18 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
         <div className="flex-1 min-h-0 overflow-y-auto p-5 flex flex-col gap-3">
           <CodePanel
             code={pythonCode}
-            fileName={isJava ? JAVA_FILE_NAME : `${exportBaseName}${info.ext}`}
+            fileName={isJava ? JAVA_FILE_NAME : isCSharp ? CSHARP_FILE_NAME : `${exportBaseName}${info.ext}`}
             isDark={isDark}
             errorLine={errorLine}
             todos={result.todos ?? []}
             onJumpLine={jumpToLine}
             isDe={isDe}
             java={otherLanguage}
+            label={info.label}
           />
           <ConversionStatus warnings={warnings} commentMark={info.comment} isDe={isDe} isDark={isDark} onJump={jumpTo} />
-          {isJava ? (
-            <JavaConsole code={pythonCode} isDe={isDe} isDark={isDark} onErrorLine={setErrorLine} />
+          {isJava || isCSharp ? (
+            <JavaConsole runtime={isCSharp ? 'csharp' : 'java'} code={pythonCode} isDe={isDe} isDark={isDark} onErrorLine={setErrorLine} />
           ) : (
             <PythonConsole code={pythonCode} language={isJs ? 'javascript' : 'python'} isDe={isDe} isDark={isDark} onErrorLine={setErrorLine} />
           )}
@@ -585,7 +615,7 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
-              {isJava ? (isDe ? 'Als Main.java speichern' : 'Save as Main.java') : isDe ? `Als ${info.ext} speichern` : `Save as ${info.ext}`}
+              {isJava ? (isDe ? 'Als Main.java speichern' : 'Save as Main.java') : isCSharp ? (isDe ? 'Als Program.cs speichern' : 'Save as Program.cs') : isDe ? `Als ${info.ext} speichern` : `Save as ${info.ext}`}
             </button>
           </div>
         </div>

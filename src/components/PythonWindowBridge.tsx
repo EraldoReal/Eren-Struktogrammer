@@ -44,6 +44,7 @@ export const PythonWindowBridge: React.FC<{ isDark: boolean; onClosed(): void }>
               const language = latest.current.state.codeLanguage;
               if (language === 'java') editor.setJavaCode(payload.code);
               else if (language === 'javascript') editor.setJavaScriptCode(payload.code);
+              else if (language === 'csharp') editor.setCSharpCode(payload.code);
               else editor.setPythonCode(payload.code);
             }
           } else if (payload.type === 'view') {

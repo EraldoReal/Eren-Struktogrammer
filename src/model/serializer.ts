@@ -313,6 +313,7 @@ export function parseProject(raw: string | Uint8Array): ProjectDocument {
     ...(projCandidate.testCasesStrict === true ? { testCasesStrict: true } : {}),
     ...(typeof projCandidate.javaCode === 'string' ? { javaCode: projCandidate.javaCode } : {}),
     ...(typeof projCandidate.javascriptCode === 'string' ? { javascriptCode: projCandidate.javascriptCode } : {}),
+    ...(typeof projCandidate.csharpCode === 'string' ? { csharpCode: projCandidate.csharpCode } : {}),
     ...(typeof projCandidate.examPythonCode === 'string' ? { examPythonCode: projCandidate.examPythonCode } : {}),
     dirty: false,
   };

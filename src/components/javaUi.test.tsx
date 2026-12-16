@@ -49,12 +49,12 @@ describe('language choice', () => {
   it('in the browser Java is not selectable and says why', () => {
     const html = renderToString(<CodeLanguageControl name="t" value="java" onChange={() => undefined} isDe />);
     expect(html).toMatch(/data-code-language="java"[^>]*disabled|disabled[^>]*data-code-language="java"/);
-    expect(html).toContain('Java gibt es in der Desktop-App');
+    expect(html).toContain('Java und C# gibt es in der Desktop-App');
     // Python is the one that is selected, even though the saved setting says Java
     expect(html).toMatch(/aria-checked="true"[^>]*data-code-language="python"/);
   });
   it('English text', () => {
-    expect(renderToString(<CodeLanguageControl name="t" value="python" onChange={() => undefined} isDe={false} />)).toContain('Java is part of the desktop app');
+    expect(renderToString(<CodeLanguageControl name="t" value="python" onChange={() => undefined} isDe={false} />)).toContain('Java and C# are part of the desktop app');
   });
 });
 
@@ -80,7 +80,30 @@ describe('language choice with JavaScript', () => {
     expect(html).toMatch(/aria-checked="true"[^>]*data-code-language="javascript"/);
     expect(html).not.toMatch(/disabled[^>]*data-code-language="javascript"/);
     expect(html).toMatch(/disabled[^>]*data-code-language="java"/);
-    expect((html.match(/<svg/g) ?? []).length).toBe(3);
+    expect(html).toMatch(/disabled[^>]*data-code-language="csharp"/);
+    expect((html.match(/<svg/g) ?? []).length).toBe(4);
     expect(html).toContain('ohne Installation');
+  });
+});
+
+describe('C# in the UI', () => {
+  it('has a disabled card with logo in the browser', () => {
+    const html = renderToString(<CodeLanguageControl name="t" value="python" onChange={() => undefined} isDe />);
+    expect(html).toMatch(/disabled[^>]*data-code-language="csharp"/);
+    expect(html).toContain('>C#<');
+  });
+  it('the setup panel speaks about the .NET SDK, with Microsoft as third party', () => {
+    const panel = (isDe: boolean, tooOld: number | null) =>
+      renderToString(<JavaSetupPanel runtime="csharp" isDe={isDe} isDark={false} tooOld={tooOld} onInstalled={() => undefined} />);
+    expect(panel(true, null)).toContain('.NET SDK gebraucht');
+    expect(panel(true, null)).toContain('dotnet.microsoft.com');
+    expect(panel(false, null)).toContain('The .NET SDK is needed');
+    expect(panel(false, null)).toContain('Download the .NET SDK');
+    expect(panel(true, 5)).toContain('.NET SDK ist zu alt (Version 5)');
+    expect(panel(true, null)).not.toContain('Java');
+  });
+  it('outcome texts name .NET, not Java', () => {
+    expect(describeJavaOutcome({ kind: 'failed', message: 'x' }, true, 'csharp')?.text).toContain('.NET konnte nicht gestartet');
+    expect(describeJavaOutcome({ kind: 'failed', message: 'x' }, false, 'csharp')?.text).toContain('.NET could not be started');
   });
 });

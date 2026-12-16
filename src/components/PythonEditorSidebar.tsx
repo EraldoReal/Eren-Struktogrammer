@@ -22,6 +22,7 @@ const OpenSidebar: React.FC<PythonEditorSidebarProps> = ({ onClose, onPopOut, ca
   const setPythonCode = useEditorStore((s) => s.setPythonCode);
   const setJavaCode = useEditorStore((s) => s.setJavaCode);
   const setJavaScriptCode = useEditorStore((s) => s.setJavaScriptCode);
+  const setCSharpCode = useEditorStore((s) => s.setCSharpCode);
   const saveProjectFile = useEditorStore((s) => s.saveProjectFile);
   const width = usePythonEditorStore((s) => s.width);
   const consoleHeight = usePythonEditorStore((s) => s.consoleHeight);
@@ -58,7 +59,7 @@ const OpenSidebar: React.FC<PythonEditorSidebarProps> = ({ onClose, onPopOut, ca
         isDark={isDark}
         consoleHeight={consoleHeight}
         onConsoleHeight={setConsoleHeight}
-        onChange={doc.codeLanguage === 'java' ? setJavaCode : doc.codeLanguage === 'javascript' ? setJavaScriptCode : setPythonCode}
+        onChange={doc.codeLanguage === 'java' ? setJavaCode : doc.codeLanguage === 'javascript' ? setJavaScriptCode : doc.codeLanguage === 'csharp' ? setCSharpCode : setPythonCode}
         onShowExamWork={doc.setShowExamWork}
         onSaveProject={() => void saveProjectFile(false)}
         actions={

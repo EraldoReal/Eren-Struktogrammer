@@ -61,6 +61,8 @@ describe('java availability', () => {
     expect(effectiveCodeLanguage({ codeLanguage: 'python' }, true)).toBe('python');
     expect(effectiveCodeLanguage({ codeLanguage: 'java' }, true)).toBe('java');
     expect(effectiveCodeLanguage({ codeLanguage: 'java' }, false)).toBe('python');
+    expect(effectiveCodeLanguage({ codeLanguage: 'csharp' }, true)).toBe('csharp');
+    expect(effectiveCodeLanguage({ codeLanguage: 'csharp' }, false)).toBe('python');
   });
 
   it('follows the Python rules for exam mode and exam edition', () => {

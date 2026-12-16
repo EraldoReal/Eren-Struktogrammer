@@ -2,6 +2,7 @@
 #[cfg(not(feature = "exam-edition"))]
 mod java_download;
 mod java_run;
+mod dotnet;
 
 use tauri::Emitter;
 #[cfg(not(target_os = "macos"))]
@@ -124,12 +125,20 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
 
     #[cfg(not(feature = "exam-edition"))]
-    let builder = builder.manage(java_download::DownloadState::default()).invoke_handler(tauri::generate_handler![
+    let builder = builder.manage(java_download::DownloadState::default()).manage(dotnet::download::DotnetDownloadState::default()).invoke_handler(tauri::generate_handler![
         read_file_by_path,
         java_run::java_detect,
         java_run::java_run,
         java_run::java_send_input,
         java_run::java_stop,
+        dotnet::csharp_detect,
+        dotnet::csharp_run,
+        dotnet::csharp_send_input,
+        dotnet::csharp_stop,
+        dotnet::download::csharp_download_info,
+        dotnet::download::csharp_download,
+        dotnet::download::csharp_download_cancel,
+        dotnet::download::csharp_remove_download,
         java_download::java_download_info,
         java_download::java_download,
         java_download::java_download_cancel,
@@ -142,7 +151,11 @@ pub fn run() {
         java_run::java_detect,
         java_run::java_run,
         java_run::java_send_input,
-        java_run::java_stop
+        java_run::java_stop,
+        dotnet::csharp_detect,
+        dotnet::csharp_run,
+        dotnet::csharp_send_input,
+        dotnet::csharp_stop
     ]);
 
     builder

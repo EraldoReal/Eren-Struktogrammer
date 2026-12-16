@@ -3,14 +3,15 @@ import type { AppSettings, CodeLanguage } from '../../model/types.ts';
 import { pythonFeatureState, type PythonFeatureState } from '../pythonRun/availability.ts';
 
 /**
- * The language of the export, the editor and the run. Java needs a JDK and therefore only exists in the
- * desktop app: in the browser the setting is ignored and everything stays Python.
+ * The language of the export, the editor and the run. Java and C# need a JDK or .NET SDK and therefore only exist
+ * in the desktop app: in the browser the setting is ignored and everything stays Python.
  */
 export function effectiveCodeLanguage(
   settings: Pick<AppSettings, 'codeLanguage'>,
   isDesktop: boolean,
 ): CodeLanguage {
   if (settings.codeLanguage === 'java') return isDesktop ? 'java' : 'python';
+  if (settings.codeLanguage === 'csharp') return isDesktop ? 'csharp' : 'python';
   if (settings.codeLanguage === 'javascript') return 'javascript';
   return 'python';
 }
@@ -24,10 +25,11 @@ export function javaFeatureState(examMode: boolean, examEdition: boolean = IS_EX
 export const JAVA_FILE_NAME = 'Main.java';
 
 export function languageLabel(language: CodeLanguage): string {
-  return language === 'java' ? 'Java' : language === 'javascript' ? 'JavaScript' : 'Python';
+  return language === 'java' ? 'Java' : language === 'javascript' ? 'JavaScript' : language === 'csharp' ? 'C#' : 'Python';
 }
 
 export const JAVASCRIPT_FILE_NAME = 'main.js';
+export const CSHARP_FILE_NAME = 'Program.cs';
 
 export interface LanguageInfo {
   label: string;
@@ -45,6 +47,8 @@ export function languageInfo(language: CodeLanguage): LanguageInfo {
   switch (language) {
     case 'java':
       return { label: 'Java', ext: '.java', fileName: JAVA_FILE_NAME, openExtensions: ['java', 'txt'], comment: '//' };
+    case 'csharp':
+      return { label: 'C#', ext: '.cs', fileName: CSHARP_FILE_NAME, openExtensions: ['cs', 'txt'], comment: '//' };
     case 'javascript':
       return { label: 'JavaScript', ext: '.js', fileName: null, openExtensions: ['js', 'mjs', 'txt'], comment: '//' };
     default:

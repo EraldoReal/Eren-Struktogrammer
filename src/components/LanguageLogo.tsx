@@ -2,7 +2,7 @@
 import React from 'react';
 import type { CodeLanguage } from '../model/types.ts';
 
-export const LanguageLogo: React.FC<{ language: CodeLanguage | 'csharp'; size?: number }> = ({ language, size = 28 }) => {
+export const LanguageLogo: React.FC<{ language: CodeLanguage; size?: number }> = ({ language, size = 28 }) => {
   const common = { width: size, height: size, viewBox: '0 0 32 32', 'aria-hidden': true, focusable: false } as const;
   if (language === 'python') {
     const snake = 'M15.9 2C9 2 9.4 5 9.4 5v3.1H16v1H7s-4.5-.5-4.5 6.6 3.9 6.8 3.9 6.8h2.3v-3.3s-.2-3.9 3.8-3.9h6.5s3.7.1 3.7-3.6V6.1S23.2 2 15.9 2z';

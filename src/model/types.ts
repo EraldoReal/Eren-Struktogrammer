@@ -133,6 +133,8 @@ export interface ProjectDocument {
   javaCode?: string;
   /** Code of the free JavaScript editor (kept with the project, like javaCode) */
   javascriptCode?: string;
+  /** Code of the C# editor (Program.cs), kept with the project like javaCode */
+  csharpCode?: string;
   /** The task a teacher gave (shown when the project is opened). Not part of the undo history. */
   taskText?: string;
   /** Who gave the task (free text, e.g. "Frau Meier, 10b"). */
@@ -179,7 +181,7 @@ export interface CustomOperatorEntry {
 export type StructogramCheckMode = 'on' | 'check' | 'off';
 
 /** Language of the code export, the editor and the run: Python (default) or Java (desktop app). */
-export type CodeLanguage = 'python' | 'java' | 'javascript';
+export type CodeLanguage = 'python' | 'java' | 'javascript' | 'csharp';
 
 export interface AppSettings {
   language: 'de' | 'en';

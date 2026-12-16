@@ -220,7 +220,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   const isDe = appSettings.language === 'de';
   const pythonState = pythonFeatureState(appSettings.examMode ?? false);
   const codeLang = languageLabel(effectiveCodeLanguage(appSettings, getPlatformAdapter().isDesktop));
-  const exportLabel = codeLang === 'Java' ? (isDe ? 'In Java-Code umwandeln…' : 'Convert to Java code…') : t.menu.exportPython;
+  const exportLabel = codeLang !== 'Python' ? (isDe ? `In ${codeLang}-Code umwandeln…` : `Convert to ${codeLang} code…`) : t.menu.exportPython;
 
   const activeDiagram =
     project.diagrams.find((d) => d.id === (selectedDiagramId ?? project.activeDiagramId)) ??
