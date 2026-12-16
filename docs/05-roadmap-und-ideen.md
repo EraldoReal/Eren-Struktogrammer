@@ -24,7 +24,7 @@ Vor dem Release: Desktop-Apps (Mac, Windows, Linux) gegen die echte Cloud testen
 
 - Schreibtischtest: Bei vielen Variablen läuft die Tabelle aus dem Bild – waagrecht scrollbar bzw. passend machen.
 - (erledigt, Test steht aus) Prüfen-Bereich ziehbar/vergrößerbar, Schreibtischtest in eigenem Fenster (Desktop-App).
-- Java-Unterstützung: Plan siehe Chat vom 2026-12-12 (Export zuerst, Auswahl im Onboarding/Einstellungen).
+- Java-Unterstützung (Export direkt aus dem Struktogramm, Java-Editor, Ausführen mit JDK, Java-Download-Knopf), Übungsaufgaben mit Testfällen, Aufgabentext mit Share-Link: umgesetzt auf `feature/v4.1-java`, Stand und offene Punkte in `docs/10-todo-v4-1.md`.
 
 ## Danach (Ideen, nicht beauftragt)
 

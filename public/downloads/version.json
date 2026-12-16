@@ -1,8 +1,8 @@
 {
-  "version": "4.0.0",
+  "version": "4.1.0",
   "macUrl": "https://github.com/EraldoReal/Eren-Struktogrammer/releases/latest/download/Eren-Struktogrammer-macOS.dmg",
   "winUrl": "https://github.com/EraldoReal/Eren-Struktogrammer/releases/latest/download/Eren-Struktogrammer-Windows.exe",
-  "notes": "Release v4.0.0: Python im Browser, Schreibtischtest Schritt für Schritt, Prüfen-Menü, Best-Tools Cloud, neue Startseite und Wiki mit 40 Anleitungen.",
+  "notes": "Release v4.1.0: Struktogramme in Python, Java, JavaScript und C# umwandeln und ausführen, Übungsaufgaben mit Testfällen, Schreibtischtest-Tabelle.",
   "linuxAppImageUrl": "https://github.com/EraldoReal/Eren-Struktogrammer/releases/latest/download/Eren-Struktogrammer-Linux.AppImage",
   "linuxDebUrl": "https://github.com/EraldoReal/Eren-Struktogrammer/releases/latest/download/Eren-Struktogrammer-Linux.deb",
   "linuxRpmUrl": "https://github.com/EraldoReal/Eren-Struktogrammer/releases/latest/download/Eren-Struktogrammer-Linux.rpm"

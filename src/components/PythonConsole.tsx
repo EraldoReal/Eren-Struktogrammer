@@ -13,6 +13,8 @@ export interface PythonConsoleProps {
   onErrorLine(line: number | null): void;
   /** Sizing inside the surrounding layout. */
   className?: string;
+  /** JavaScript runs in a plain worker of its own: no download, no consent, also in the browser. */
+  language?: 'python' | 'javascript';
 }
 
 export interface PythonConsoleHandle {
@@ -124,7 +126,7 @@ export const DownloadHint: React.FC<{ isDe: boolean; isDark: boolean; text?: str
 };
 
 const DesktopConsole = forwardRef<PythonConsoleHandle, PythonConsoleProps>(function DesktopConsole(
-  { code, isDe, isDark, onErrorLine, className = 'flex-[2] min-h-[13rem]' },
+  { code, isDe, isDark, onErrorLine, className = 'flex-[2] min-h-[13rem]', language = 'python' },
   ref,
 ) {
   const [phase, setPhase] = useState<RunPhase>('idle');
@@ -140,10 +142,12 @@ const DesktopConsole = forwardRef<PythonConsoleHandle, PythonConsoleProps>(funct
   const getSession = useCallback((): PythonRunSession => {
     sessionRef.current ??= new PythonRunSession({
       createWorker: () =>
-        new Worker(new URL('../engine/pythonRun/pythonWorker.ts', import.meta.url), {
-          type: 'module',
-        }) as unknown as WorkerLike,
-      baseUrl: pyodideBaseUrl(),
+        (language === 'javascript'
+          ? new Worker(new URL('../engine/jsRun/jsWorker.ts', import.meta.url), { type: 'module' })
+          : new Worker(new URL('../engine/pythonRun/pythonWorker.ts', import.meta.url), {
+              type: 'module',
+            })) as unknown as WorkerLike,
+      baseUrl: language === 'javascript' ? '' : pyodideBaseUrl(),
       onPhase: setPhase,
       onChunks: (chunks) => setEntries((current) => append(current, chunks)),
       onOutcome: (outcome) => {
@@ -158,7 +162,7 @@ const DesktopConsole = forwardRef<PythonConsoleHandle, PythonConsoleProps>(funct
       },
     });
     return sessionRef.current;
-  }, []);
+  }, [language]);
 
   // Closing the dialog ends a running program.
   useEffect(() => () => sessionRef.current?.dispose(), []);
@@ -189,7 +193,7 @@ const DesktopConsole = forwardRef<PythonConsoleHandle, PythonConsoleProps>(funct
 
   const status: Record<RunPhase, string> = {
     idle: '',
-    loading: isDe ? 'Python wird gestartet…' : 'Starting Python…',
+    loading: language === 'javascript' ? (isDe ? 'wird gestartet…' : 'starting…') : isDe ? 'Python wird gestartet…' : 'Starting Python…',
     running: isDe ? 'läuft…' : 'running…',
     input: isDe ? 'wartet auf Eingabe' : 'waiting for input',
   };
@@ -292,7 +296,7 @@ const DesktopConsole = forwardRef<PythonConsoleHandle, PythonConsoleProps>(funct
 /** Runs the program: offline in the desktop app, on the website after consent to load Python from jsDelivr. */
 export const PythonConsole = forwardRef<PythonConsoleHandle, PythonConsoleProps>(function PythonConsole(props, ref) {
   const consent = usePyodideConsent();
-  if (getPlatformAdapter().isDesktop || consent) return <DesktopConsole {...props} ref={ref} />;
+  if (props.language === 'javascript' || getPlatformAdapter().isDesktop || consent) return <DesktopConsole {...props} ref={ref} />;
   return (
     <div className={`${props.className ?? 'flex-[2] min-h-[13rem]'} flex items-center justify-center p-3`}>
       <PyodideConsent isDe={props.isDe} isDark={props.isDark} />

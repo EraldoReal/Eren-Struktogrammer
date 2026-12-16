@@ -17,6 +17,8 @@ export interface PythonDocState {
   /** The project carries code written during an exam. */
   hasExamWork: boolean;
   viewingExamWork: boolean;
+  /** Language of the editor (missing = Python). */
+  codeLanguage?: import('../../model/types.ts').CodeLanguage;
 }
 
 export interface WindowState extends PythonDocState {

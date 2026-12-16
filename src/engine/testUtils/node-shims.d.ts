@@ -4,6 +4,8 @@ declare module 'node:child_process' {
     command: string,
     args: string[],
     options?: {
+      cwd?: string;
+      env?: Record<string, string | undefined>;
       input?: string;
       encoding?: 'utf8';
       timeout?: number;
@@ -17,6 +19,12 @@ declare module 'node:fs' {
   export function writeFileSync(path: URL | string, data: string): void;
   export function existsSync(path: URL | string): boolean;
   export function mkdirSync(path: string, options?: { recursive?: boolean }): void;
+  export function mkdtempSync(prefix: string): string;
+  export function rmSync(path: string, options?: { recursive?: boolean; force?: boolean }): void;
+}
+
+declare module 'node:os' {
+  export function tmpdir(): string;
 }
 
 declare module 'node:crypto' {

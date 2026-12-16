@@ -145,9 +145,9 @@ Lines that cannot be translated become a **TODO** comment with a hint that jumps
     category: 'programmieren',
     date: '2026-12-11',
     example: 'java',
-    related: ['struktogramm-in-python-java-umwandeln', 'ihk-fachinformatiker-ap1-ap2-struktogramm', 'unterprogramme-und-funktionen-mit-parametern'],
+    related: ['struktogramm-in-csharp-uebersetzen', 'struktogramm-in-python-java-umwandeln', 'ihk-fachinformatiker-ap1-ap2-struktogramm', 'unterprogramme-und-funktionen-mit-parametern'],
     diagrams: {
-      java: sg('java', 'zaehleGerade(werte als Array)', [
+      java: sg('java', 'zaehleGerade(werte als Array von Ganzzahlen)', [
         anw('Deklaration und Initialisierung: anzahl als Ganzzahl = 0'),
         anw('Deklaration und Initialisierung: n = Anzahl der Elemente des Arrays werte'),
         zaehle('Zähle i von 0 bis n - 1, Schrittweite 1', [
@@ -221,6 +221,14 @@ static int zaehleGerade(int[] werte) {
 
 Die Struktur ist identisch: Jeder Kasten wird zu einer Zeile oder einem Block in geschweiften Klammern. Die Einrückung im Struktogramm entspricht der Einrückung im Code.
 
+## Automatisch im Editor
+
+Du musst das nicht von Hand übersetzen: Der Editor erzeugt aus jedem Struktogramm direkt ein vollständiges Java-Programm. In der Desktop-App stellst du unter **Einstellungen → Programmiersprache** (oder beim ersten Start) **Java** ein. Danach heißt der Menüpunkt **Java → In Java umwandeln**. Der Code steht in einer Datei **Main.java**, mit \`Scanner\` für Eingaben und einer \`main\`-Methode, die das Ergebnis ausgibt. Aus dem Beispiel oben wird:
+
+[[java:java]]
+
+Die Übersetzung geht direkt vom Struktogramm aus und nicht über Python. Deshalb funktionieren die deutschen und englischen Operatoren und deine eigenen Operatoren genauso. Stellen, die sich nicht übersetzen lassen, erscheinen als \`// TODO\`-Kommentar mit einem Hinweis, der zum Kasten springt. Mit **Ausführen** wird das Programm übersetzt (\`javac\`) und gestartet; dafür braucht die App ein JDK ab Version 11. Findet sie keins, bietet sie **Java herunterladen** an (Temurin von Adoptium, nur nach deiner Zustimmung, mit Prüfsumme). Im Browser gibt es die Java-Umwandlung nicht, dort bleibt es bei Python. Im Prüfungsmodus sind Umwandlung und Ausführung gesperrt.
+
 ## Eingaben mit Scanner
 
 Für Eingaben von der Tastatur braucht Java einen \`Scanner\`, der einmal am Anfang angelegt wird:
@@ -237,7 +245,7 @@ public class Main {
 }
 \`\`\`
 
-In C# heißt das Gegenstück \`int.Parse(Console.ReadLine())\`, in JavaScript im Browser \`prompt()\`.
+In C# heißt das Gegenstück \`int.Parse(Console.ReadLine())\` (mehr dazu in [Struktogramm in C# übersetzen](/blog/struktogramm-in-csharp-uebersetzen)), in JavaScript im Browser \`prompt()\`.
 
 ## Unterschiede zu Python
 
@@ -257,6 +265,207 @@ Der Editor erzeugt aus jedem Struktogramm automatisch Python-Code (siehe [Strukt
         { q: 'Wie übersetze ich eine Zählschleife nach Java?', a: 'Als for-Schleife: for (int i = 0; i < n; i++). Der Endwert im Struktogramm ist eingeschlossen.' },
         { q: 'Wie lese ich in Java eine Zahl ein?', a: 'Mit einem Scanner: int x = scanner.nextInt();' },
         { q: 'Was wird aus „mod“ in Java?', a: 'Der Operator %, zum Beispiel a % b.' },
+        { q: 'Kann der Editor ein Struktogramm automatisch in Java umwandeln?', a: 'Ja, in der Desktop-App: Einstellungen → Programmiersprache → Java, dann Java → In Java umwandeln. Der Code kann direkt ausgeführt werden (JDK ab Version 11 nötig).' },
+      ],
+    },
+    en: {
+      title: 'Convert a Structogram to Java (and Run It)',
+      metaTitle: 'Structogram to Java Converter – Main.java in One Click',
+      description:
+        'Turn a structogram (Nassi-Shneiderman diagram) into a complete Java program, Main.java with Scanner input, and run it in the desktop app. Data types, loops, arrays.',
+      excerpt: 'The desktop app turns any structogram into a Java program and runs it, with input and error messages.',
+      keywords: ['structogram to Java', 'Nassi-Shneiderman to Java', 'struktogramm java converter'],
+      body: `
+Many courses and apprenticeships program in **Java**. A structogram maps onto it almost one to one, because both know the same basic structures. The desktop app does the translation for you.
+
+## How to use it
+
+1. In the desktop app choose **Settings → Programming language → Java** (the app also asks on first start).
+2. Open a structogram and choose **Java → Convert to Java**.
+3. The code appears in a file called **Main.java**. Press **Run**; input is typed straight into the console.
+
+Running needs a JDK, version 11 or newer. If the app finds none, it offers **Download Java** (Temurin from Adoptium, only after you agree, checked with a checksum). The browser version only converts to Python.
+
+## An example
+
+[[diagram:java]]
+
+[[java:java]]
+
+## Data types
+
+| Structogram | Java |
+| --- | --- |
+| Integer | \`int\` |
+| Real | \`double\` |
+| String | \`String\` |
+| Character | \`char\` |
+| Boolean | \`boolean\` |
+| Array of integers | \`int[]\` |
+
+## Good to know
+
+- The translation goes straight from the structogram, not through Python, so German, English and your own operators all work.
+- Lines that cannot be translated become a \`// TODO\` comment with a hint that jumps to the box.
+- Compile errors are shown with the line number; the line is marked in the code.
+- Exam mode locks conversion and running.
+`,
+      faq: [
+        { q: 'Can the editor convert a structogram to Java automatically?', a: 'Yes, in the desktop app: Settings → Programming language → Java, then Java → Convert to Java.' },
+        { q: 'Do I need Java installed to run the code?', a: 'You need a JDK 11 or newer. If there is none, the app offers to download one after you agree.' },
+      ],
+    },
+  },
+
+  {
+    slug: 'struktogramm-in-csharp-uebersetzen',
+    category: 'programmieren',
+    date: '2026-12-16',
+    example: 'csharp',
+    related: ['struktogramm-in-java-uebersetzen', 'struktogramm-in-python-java-umwandeln', 'unterprogramme-und-funktionen-mit-parametern'],
+    diagrams: {
+      csharp: sg('csharp', 'zaehleGerade(werte als Array von Ganzzahlen)', [
+        anw('Deklaration und Initialisierung: anzahl als Ganzzahl = 0'),
+        anw('Deklaration und Initialisierung: n = Anzahl der Elemente des Arrays werte'),
+        zaehle('Zähle i von 0 bis n - 1, Schrittweite 1', [
+          wenn('werte[i] mod 2 == 0', [anw('Zuweisung: anzahl = anzahl + 1')]),
+        ]),
+        anw('Rückgabe: anzahl'),
+      ]),
+    },
+    de: {
+      title: 'Struktogramm in C# übersetzen und ausführen',
+      metaTitle: 'Struktogramm in C# übersetzen – Program.cs in einem Klick',
+      description:
+        'Struktogramme in C# umwandeln: Datentypen, Schleifen, Verzweigungen, Arrays, Ein- und Ausgabe. Die Desktop-App erzeugt Program.cs und führt es mit dem .NET SDK aus.',
+      excerpt:
+        'Aus jedem Struktogramm wird per Klick ein vollständiges C#-Programm, das sich direkt ausführen lässt.',
+      keywords: ['Struktogramm in C#', 'Struktogramm C# übersetzen', 'Nassi-Shneiderman C#', 'Struktogramm .NET'],
+      body: `
+C# ist in Ausbildung, Studium und Spieleentwicklung (zum Beispiel mit Unity) weit verbreitet. Es kennt dieselben Grundstrukturen wie ein Struktogramm: Folge, Verzweigung, Schleife und Unterprogramm. Die Desktop-App wandelt jedes Struktogramm deshalb direkt in ein vollständiges C#-Programm um und führt es auf Wunsch aus.
+
+## So gehst du vor
+
+1. Wähle in der Desktop-App **Einstellungen → Programmiersprache → C#** (die App fragt auch beim ersten Start).
+2. Öffne ein Struktogramm und wähle **C# → In C# umwandeln**.
+3. Der Code steht in einer Datei **Program.cs**. Mit **Ausführen** wird er übersetzt und gestartet; Eingaben tippst du direkt in die Konsole.
+
+Auch der **C#-Editor** neben dem Struktogramm funktioniert wie bei den anderen Sprachen. Dein Code wird mit dem Projekt gespeichert.
+
+## Ein Beispiel
+
+[[diagram:csharp]]
+
+Daraus erzeugt der Editor:
+
+[[csharp:csharp]]
+
+Die Übersetzung geht direkt vom Struktogramm aus. Deshalb funktionieren die deutschen und englischen Operatoren und deine eigenen Operatoren genauso. Stellen, die sich nicht übersetzen lassen, erscheinen als \`// TODO\`-Kommentar mit einem Hinweis, der zum Kasten springt.
+
+## Datentypen und Elemente
+
+| Struktogramm | C# |
+| --- | --- |
+| Ganzzahl | \`int\` |
+| Dezimalzahl | \`double\` |
+| Zeichenkette | \`string\` |
+| Zeichen | \`char\` |
+| Wahrheitswert | \`bool\` |
+| Array von Ganzzahlen | \`int[]\` |
+| \`Ausgabe: x\` | \`Console.WriteLine(x);\` |
+| \`Einlesen: x als Ganzzahl\` | \`int x = int.Parse(Console.ReadLine());\` |
+| Zählschleife \`von 0 bis n - 1\` | \`for (int i = 0; i <= n - 1; i++) { … }\` |
+| Verzweigung | \`if (bedingung) { … } else { … }\` |
+| \`a mod b\` | \`a % b\` |
+| \`Anzahl der Elemente des Arrays a\` | \`a.Length\` (bei Listen \`.Count\`) |
+| Unterprogramm mit Rückgabe | \`static int Name(int p) { … return …; }\` |
+
+## .NET SDK und Ausführen
+
+Zum Ausführen braucht die App das **.NET SDK ab Version 6**. Findet sie keins auf deinem Rechner, bietet sie **.NET SDK herunterladen** an. Das passiert nur nach deiner Zustimmung: Die App lädt das Paket von Microsoft (rund 230 MB), prüft die Prüfsumme und legt es nur in ihrem eigenen Datenordner ab. Dein Programm und deine Eingaben werden nicht übertragen. In den Einstellungen kannst du das heruntergeladene .NET wieder entfernen.
+
+Das erste Übersetzen dauert ein paar Sekunden, weil das SDK ein ganzes Projekt baut. Compilerfehler erscheinen mit Zeilennummer, die Zeile wird im Code markiert.
+
+Im Browser gibt es die C#-Umwandlung nicht, dort stehen Python und JavaScript zur Verfügung. Die Prüfungsversion lädt nichts herunter; im Prüfungsmodus sind Umwandlung und Ausführung gesperrt, genau wie bei Python.
+
+## Unterschiede zu Java und Python
+
+- C# schreibt Methodennamen und Eigenschaften üblicherweise groß: \`Console.WriteLine\`, \`Math.Sqrt\`, \`.Length\`.
+- Texte heißen \`string\` und Wahrheitswerte \`bool\`, beides klein geschrieben.
+- Die Division zweier \`int\`-Werte schneidet auch in C# ab, wie in Java und in der Operatorenliste.
+- Zahlen werden mit Punkt als Dezimaltrenner ausgegeben, unabhängig von der Sprache deines Rechners.
+- Listen heißen \`List<int>\`, der Zugriff läuft über \`liste[i]\`.
+
+## Typische Fehler beim Übertragen
+
+- **\`=\` statt \`==\` in Bedingungen:** In C# ein Compilerfehler oder ein Logikfehler.
+- **Text mit Zahl vergleichen:** Eingaben kommen immer als Text und müssen mit \`int.Parse\` umgewandelt werden.
+- **Fehlendes \`using\`:** Für Listen und \`Select\` braucht C# \`using System.Collections.Generic;\` und \`using System.Linq;\`. Der Editor setzt sie für dich.
+`,
+      faq: [
+        { q: 'Kann der Editor ein Struktogramm automatisch in C# umwandeln?', a: 'Ja, in der Desktop-App: Einstellungen → Programmiersprache → C#, dann C# → In C# umwandeln. Der Code liegt in Program.cs und lässt sich direkt ausführen.' },
+        { q: 'Was brauche ich, um das C#-Programm auszuführen?', a: 'Das .NET SDK ab Version 6. Findet die App keins, bietet sie nach deiner Zustimmung den Download von Microsoft an.' },
+        { q: 'Wie lese ich in C# eine Zahl ein?', a: 'Mit int x = int.Parse(Console.ReadLine());' },
+        { q: 'Gibt es die C#-Umwandlung im Browser?', a: 'Nein, nur in der Desktop-App. Im Browser stehen Python und JavaScript zur Verfügung.' },
+      ],
+    },
+    en: {
+      title: 'Convert a Structogram to C# (and Run It)',
+      metaTitle: 'Structogram to C# Converter – Program.cs in One Click',
+      description:
+        'Turn a structogram (Nassi-Shneiderman diagram) into a complete C# program, Program.cs with Console input, and run it in the desktop app with the .NET SDK.',
+      excerpt: 'The desktop app turns any structogram into a C# program and runs it, with input and error messages.',
+      keywords: ['structogram to C#', 'Nassi-Shneiderman to C#', 'structogram dotnet'],
+      body: `
+C# is widely used in apprenticeships, university courses and game development (for example with Unity). It knows the same basic structures as a structogram: sequence, branch, loop and subroutine. The desktop app therefore converts every structogram straight into a complete C# program and can run it.
+
+## How to use it
+
+1. In the desktop app choose **Settings → Programming language → C#** (the app also asks on first start).
+2. Open a structogram and choose **C# → Convert to C#**.
+3. The code appears in a file called **Program.cs**. Press **Run**; input is typed straight into the console.
+
+The **C# editor** next to the structogram works like the other languages, and your code is saved with the project.
+
+## An example
+
+[[diagram:csharp]]
+
+The editor produces:
+
+[[csharp:csharp]]
+
+## Data types and elements
+
+| Structogram | C# |
+| --- | --- |
+| Integer | \`int\` |
+| Real | \`double\` |
+| String | \`string\` |
+| Character | \`char\` |
+| Boolean | \`bool\` |
+| Array of integers | \`int[]\` |
+| Output | \`Console.WriteLine(x);\` |
+| Input | \`int x = int.Parse(Console.ReadLine());\` |
+
+## The .NET SDK
+
+Running needs the **.NET SDK, version 6 or newer**. If the app finds none, it offers **Download the .NET SDK**. That only happens after you agree: the app fetches the package from Microsoft (about 230 MB), verifies the checksum and stores it in its own data folder. Your program and input are not sent anywhere. You can remove the downloaded .NET in the settings.
+
+The first build takes a few seconds because the SDK builds a whole project. Compiler errors are shown with the line number and the line is marked in the code.
+
+The browser version does not convert to C#; Python and JavaScript are available there. The exam edition downloads nothing, and exam mode locks conversion and running just like Python.
+
+## Good to know
+
+- The translation goes straight from the structogram, so German, English and your own operators all work.
+- Lines that cannot be translated become a \`// TODO\` comment with a hint that jumps to the box.
+- Dividing two \`int\` values truncates in C#, as in Java.
+- Numbers always print with a decimal point, whatever the language of your computer.
+`,
+      faq: [
+        { q: 'Can the editor convert a structogram to C# automatically?', a: 'Yes, in the desktop app: Settings → Programming language → C#, then C# → Convert to C#.' },
+        { q: 'What do I need to run the C# code?', a: 'The .NET SDK, version 6 or newer. If there is none, the app offers to download it from Microsoft after you agree.' },
       ],
     },
   },

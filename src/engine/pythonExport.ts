@@ -10,6 +10,7 @@
 //    becomes a `# TODO:` comment plus an entry in `warnings` (shown in the UI).
 //  * String literals are never touched (apart from normalising German quotes).
 //  * Exam mode / UI gating happens outside this file (pure engine, no store access).
+import { normalizeAnweisung } from './anweisung.ts';
 import { applyCustomOperators } from './customOperators.ts';
 import type { DiagramNode, ProjectDocument, StruktogrammDocument } from '../model/types.ts';
 import { extractDiagramFunctionName, parseDiagramParameters } from './variableContext.ts';
@@ -1302,7 +1303,7 @@ function translateCall(text: string, ctx: Ctx, allowBare: boolean): StmtResult {
 }
 
 function translateStatement(rawStmt: string, ctx: Ctx, inSubroutine = false): StmtResult {
-  const line = rawStmt.trim().replace(/;+\s*$/, '').trim();
+  const line = normalizeAnweisung(rawStmt.trim().replace(/;+\s*$/, '').trim());
   if (!line) return [];
 
   // placeholders for "nothing happens here"

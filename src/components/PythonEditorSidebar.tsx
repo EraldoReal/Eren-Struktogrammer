@@ -1,3 +1,4 @@
+import { languageLabel } from '../engine/javaRun/availability.ts';
 import React, { useState } from 'react';
 import { ArrowLeftRight, ExternalLink, Maximize2, Minimize2, X } from 'lucide-react';
 import { getPlatformAdapter } from '../platform/adapter.ts';
@@ -19,6 +20,9 @@ export interface PythonEditorSidebarProps {
 const OpenSidebar: React.FC<PythonEditorSidebarProps> = ({ onClose, onPopOut, canSwap, isDark }) => {
   const isDe = useEditorStore((s) => s.appSettings.language === 'de');
   const setPythonCode = useEditorStore((s) => s.setPythonCode);
+  const setJavaCode = useEditorStore((s) => s.setJavaCode);
+  const setJavaScriptCode = useEditorStore((s) => s.setJavaScriptCode);
+  const setCSharpCode = useEditorStore((s) => s.setCSharpCode);
   const saveProjectFile = useEditorStore((s) => s.saveProjectFile);
   const width = usePythonEditorStore((s) => s.width);
   const consoleHeight = usePythonEditorStore((s) => s.consoleHeight);
@@ -31,7 +35,7 @@ const OpenSidebar: React.FC<PythonEditorSidebarProps> = ({ onClose, onPopOut, ca
 
   return (
     <aside
-      aria-label={isDe ? 'Python-Editor' : 'Python editor'}
+      aria-label={isDe ? `${languageLabel(doc.codeLanguage ?? 'python')}-Editor` : `${languageLabel(doc.codeLanguage ?? 'python')} editor`}
       data-testid="python-editor"
       style={maximized ? undefined : { width, order: pythonFirst ? 1 : 3 }}
       className={`no-print flex flex-col border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 ${
@@ -55,7 +59,7 @@ const OpenSidebar: React.FC<PythonEditorSidebarProps> = ({ onClose, onPopOut, ca
         isDark={isDark}
         consoleHeight={consoleHeight}
         onConsoleHeight={setConsoleHeight}
-        onChange={setPythonCode}
+        onChange={doc.codeLanguage === 'java' ? setJavaCode : doc.codeLanguage === 'javascript' ? setJavaScriptCode : doc.codeLanguage === 'csharp' ? setCSharpCode : setPythonCode}
         onShowExamWork={doc.setShowExamWork}
         onSaveProject={() => void saveProjectFile(false)}
         actions={
@@ -73,7 +77,7 @@ const OpenSidebar: React.FC<PythonEditorSidebarProps> = ({ onClose, onPopOut, ca
                 <ExternalLink className="w-3.5 h-3.5" />
               </button>
             )}
-            <button type="button" className={iconButton} onClick={onClose} {...label('Python-Editor schließen', 'Close Python editor')}>
+            <button type="button" className={iconButton} onClick={onClose} {...label(`${languageLabel(doc.codeLanguage ?? 'python')}-Editor schließen`, `Close ${languageLabel(doc.codeLanguage ?? 'python')} editor`)}>
               <X className="w-3.5 h-3.5" />
             </button>
           </>

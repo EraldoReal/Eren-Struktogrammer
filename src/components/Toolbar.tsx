@@ -14,6 +14,8 @@ import {
   Plus,
 } from 'lucide-react';
 import { pythonFeatureState } from '../engine/pythonRun/availability';
+import { effectiveCodeLanguage, languageLabel } from '../engine/javaRun/availability';
+import { getPlatformAdapter } from '../platform/adapter';
 import { collectProjectHints } from '../engine/structogramCheck';
 import { FavoritesBar } from './FavoritesBar';
 import type { Command } from '../utils/commands';
@@ -37,7 +39,7 @@ export interface ToolbarProps {
   /** "Struktogramm prüfen" (greyed out in Exam Mode). */
   onToggleCheck?: () => void;
   /** which part of "Prüfen" is open */
-  checkTab?: 'hints' | 'desk';
+  checkTab?: 'hints' | 'desk' | 'tests';
   /** opens the desk check (absent when it is not available) */
   onOpenDeskCheck?: () => void;
   onCreateShareLink?: () => void;
@@ -237,6 +239,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   const isDe = appSettings.language === 'de';
   const examMode = appSettings.examMode ?? false;
   const pythonState = pythonFeatureState(examMode);
+  const codeLang = languageLabel(effectiveCodeLanguage(appSettings, getPlatformAdapter().isDesktop));
   // the website shows the Python button greyed out; clicking it offers the desktop app
   const isDark =
     appSettings.theme === 'dark' ||
@@ -313,14 +316,14 @@ export const Toolbar: React.FC<ToolbarProps> = ({
     ...(onOpenPython && pythonState !== 'absent'
       ? [{
           id: 'convert',
-          label: isDe ? 'In Python umwandeln' : 'Convert to Python',
+          label: isDe ? `In ${codeLang} umwandeln` : `Convert to ${codeLang}`,
           disabled: !activeDiagram || pythonState === 'locked',
           title: pythonState === 'locked' ? (isDe ? 'Im Prüfungsmodus gesperrt' : 'Locked in Exam Mode') : undefined,
           run: onOpenPython,
         }]
       : []),
     ...(onTogglePythonEditor
-      ? [{ id: 'editor', label: isDe ? 'Python-Editor' : 'Python editor', checked: pythonEditorOpen, run: onTogglePythonEditor }]
+      ? [{ id: 'editor', label: isDe ? `${codeLang}-Editor` : `${codeLang} editor`, checked: pythonEditorOpen, run: onTogglePythonEditor }]
       : []),
   ];
 
@@ -431,7 +434,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
               trigger={(open, toggle) => (
                 <button type="button" onClick={toggle} aria-haspopup="menu" aria-expanded={open} data-tool="python" className={`${TOOL} ${open || pythonEditorOpen ? ACTIVE : IDLE}`}>
                   <Code2 className="w-4 h-4" />
-                  <span className="hidden @min-[66.25rem]:inline">Python</span>
+                  <span className="hidden @min-[66.25rem]:inline">{codeLang}</span>
                   <ChevronDown className="w-3.5 h-3.5 opacity-60" />
                 </button>
               )}

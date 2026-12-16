@@ -11,7 +11,7 @@ import { DEMO_DIAGRAM_DE, DEMO_DIAGRAM_EN } from '../data/examples';
 import { useEditorStore } from '../store/editorStore';
 import { DownloadNoticeModal, type DownloadPlatform } from './DownloadNoticeModal';
 import { Icon3D } from './Icon3D';
-import { AllFeaturesSection, CompareSection, DeskCheckSection, ExamSection, HeroShot, ShareCloudSection, StepsSection, SwitchSection } from './LandingSections';
+import { AllFeaturesSection, CompareSection, DeskCheckSection, ExamSection, HeroShot, LanguagesSection, ShareCloudSection, StepsSection, SwitchSection } from './LandingSections';
 import { WIKI_ARTICLES, categoryLabel, getArticle } from '../data/wiki';
 
 const GITHUB_REPO_URL = 'https://github.com/EraldoReal/Eren-Struktogrammer';
@@ -123,7 +123,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         },
         {
           q: 'Kann ich das Struktogramm als Programm laufen lassen?',
-          a: 'Ja. Jedes Struktogramm lässt sich per Klick in Python umwandeln und direkt ausführen, auch mit Eingaben über input(). In der Desktop-App komplett offline, im Browser nach einmaliger Zustimmung zum Laden von Python.',
+          a: 'Ja. Jedes Struktogramm lässt sich per Klick in Python, Java (Desktop-App), JavaScript oder C# (Desktop-App) umwandeln und direkt ausführen, auch mit Eingaben. JavaScript läuft ohne Installation, Python im Browser nach einmaliger Zustimmung zum Laden. Der Code wird mit dem Projekt gespeichert.',
         },
         {
           q: 'Kann ich eigene Operatoren ergänzen?',
@@ -149,7 +149,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         },
         {
           q: 'Can I run my structogram as a program?',
-          a: 'Yes. Every structogram converts to Python in one click and runs directly, including input(). Fully offline in the desktop app, in the browser after a one-time consent to load Python.',
+          a: 'Yes. Every structogram converts to Python, Java (desktop app), JavaScript or C# (desktop app) in one click and runs directly, including input. JavaScript needs no installation, Python in the browser needs a one-time consent to load. The code is saved with the project.',
         },
         {
           q: 'Can I add my own custom operators?',
@@ -225,8 +225,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
             <p className="mt-4 max-w-2xl text-[0.95rem] leading-relaxed text-neutral-600 sm:text-lg">
               {t(
-                'Der Editor für Nassi-Shneiderman-Diagramme, die Alternative zum HuS Struktogrammer. Für Browser, iPad, Mac, Windows und Linux. Kostenlos, ohne Java und ohne Konto.',
-                'The editor for Nassi-Shneiderman diagrams, the alternative to HuS Struktogrammer. For browser, iPad, Mac, Windows and Linux. Free, no Java, no account.',
+                'Der Editor für Nassi-Shneiderman-Diagramme, die Alternative zum HuS Struktogrammer. Wandelt Struktogramme in Python, Java, JavaScript und C# um. Für Browser, iPad, Mac, Windows und Linux. Kostenlos, ohne Java und ohne Konto.',
+                'The editor for Nassi-Shneiderman diagrams, the alternative to HuS Struktogrammer. Converts structograms into Python, Java, JavaScript and C#. For browser, iPad, Mac, Windows and Linux. Free, no Java, no account.',
               )}
             </p>
             <div className="mt-6 grid grid-cols-1 gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
@@ -241,6 +241,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <ul className="mt-5 flex flex-wrap gap-1.5 text-xs text-neutral-600 sm:gap-2 sm:text-sm">
               {[
                 t('Kostenlos', 'Free'),
+                t('4 Programmiersprachen', '4 programming languages'),
                 t('Ohne Java', 'No Java'),
                 t('Ohne Konto', 'No account'),
                 t('Deutsch & Englisch', 'English & German'),
@@ -291,8 +292,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <div className={`${CARD} flex flex-col lg:col-span-5`}>
               <CardHead
                 icon="python"
-                title={t('Wird zu Python', 'Turns into Python')}
-                text={t('Dasselbe Struktogramm, per Klick umgewandelt und direkt ausgeführt, auch mit Eingaben. Im Browser oder offline in der Desktop-App.', 'The same diagram, converted in one click and run right away, with input. In the browser or offline in the desktop app.')}
+                title={t('Wird zu Python, Java, JavaScript oder C#', 'Turns into Python, Java, JavaScript or C#')}
+                text={t('Dasselbe Struktogramm, per Klick in eine von vier Programmiersprachen umgewandelt und direkt ausgeführt, auch mit Eingaben (hier Python). Python und JavaScript auch im Browser, Java und C# in der Desktop-App.', 'The same diagram, converted in one click into one of four programming languages and run right away, with input (Python shown). Python and JavaScript also in the browser, Java and C# in the desktop app.')}
               />
               <pre className="flex-1 overflow-x-auto rounded-t-xl bg-neutral-900 p-4 font-mono text-[0.8125rem] leading-6 text-neutral-100">
                 <code>{demoPython}</code>
@@ -396,6 +397,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </section>
 
+        <LanguagesSection t={t} isDe={isDe} />
         <DeskCheckSection t={t} isDe={isDe} onNavigate={(p) => (onNavigate ? onNavigate(p) : window.location.assign(p))} />
         <ExamSection t={t} onDownload={setDownloadModal} />
         <SwitchSection t={t} isDe={isDe} />

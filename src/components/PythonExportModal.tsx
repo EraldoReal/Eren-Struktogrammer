@@ -1,6 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Bug, Check, CheckCircle2, Code2, Copy, Download, X } from 'lucide-react';
 import { PythonConsole } from './PythonConsole.tsx';
+import { JavaConsole } from './JavaConsole.tsx';
+import { convertDiagramToJavaScriptDetailed, convertProjectToJavaScriptDetailed } from '../engine/javascriptExport.ts';
+import { convertDiagramToCSharpDetailed, convertProjectToCSharpDetailed } from '../engine/csharpExport.ts';
+import { convertDiagramToJavaDetailed, convertProjectToJavaDetailed } from '../engine/javaExport.ts';
+import { CSHARP_FILE_NAME, JAVA_FILE_NAME, effectiveCodeLanguage, languageInfo } from '../engine/javaRun/availability.ts';
 import { TranslationReportDialog } from './TranslationReportDialog.tsx';
 import {
   convertDiagramToPythonDetailed,
@@ -23,6 +28,7 @@ export interface PythonExportModalProps {
 
 interface ConversionStatusProps {
   warnings: PythonExportResult['warnings'];
+  commentMark: '#' | '//';
   isDe: boolean;
   isDark: boolean;
   onJump: (warning: PythonExportWarning) => void;
@@ -34,6 +40,7 @@ const KIND_LABEL_DE: Record<string, string> = {
   loop: 'Schleifenkopf',
   switch: 'Fallunterscheidung',
   flow: 'Ablaufsteuerung',
+  type: 'Datentyp',
 };
 const KIND_LABEL_EN: Record<string, string> = {
   statement: 'Statement',
@@ -41,9 +48,10 @@ const KIND_LABEL_EN: Record<string, string> = {
   loop: 'Loop header',
   switch: 'Switch',
   flow: 'Flow control',
+  type: 'Data type',
 };
 
-const ConversionStatus: React.FC<ConversionStatusProps> = ({ warnings, isDe, isDark, onJump }) => {
+const ConversionStatus: React.FC<ConversionStatusProps> = ({ warnings, commentMark, isDe, isDark, onJump }) => {
   if (warnings.length === 0) {
     return (
       <div className="flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400">
@@ -67,8 +75,8 @@ const ConversionStatus: React.FC<ConversionStatusProps> = ({ warnings, isDe, isD
       </div>
       <p className="opacity-80">
         {isDe
-          ? 'Der Code ist trotzdem lauffähig – diese Stellen sind im Code mit „# TODO“ markiert. Ein Klick springt zum Kasten im Struktogramm:'
-          : 'The code still runs – these spots are marked with “# TODO” in the code. Click one to jump to its element:'}
+          ? `Der Code ist trotzdem lauffähig – diese Stellen sind im Code mit „${commentMark} TODO“ markiert. Ein Klick springt zum Kasten im Struktogramm:`
+          : `The code still runs – these spots are marked with “${commentMark} TODO” in the code. Click one to jump to its element:`}
       </p>
       <ul className="space-y-1 max-h-32 overflow-y-auto font-mono text-[0.6875rem]">
         {warnings.slice(0, 50).map((w, i) => (
@@ -84,6 +92,7 @@ const ConversionStatus: React.FC<ConversionStatusProps> = ({ warnings, isDe, isD
                 {w.diagram ? ` · ${w.diagram}` : ''}:
               </span>{' '}
               {w.text.replace(/\s+/g, ' ').slice(0, 160)}
+              {isDe && (w as { reason?: string }).reason ? <span className="block opacity-70">Grund: {(w as { reason?: string }).reason}</span> : null}
             </button>
           </li>
         ))}
@@ -98,14 +107,26 @@ const PY_KEYWORDS = new Set([
   'continue', 'pass', 'import', 'from', 'match', 'case', 'True', 'False', 'None',
 ]);
 const PY_BUILTINS = new Set(['print', 'input', 'int', 'float', 'str', 'len', 'range', 'bool']);
+const JAVA_KEYWORDS = new Set([
+  'public', 'private', 'static', 'void', 'class', 'new', 'return', 'if', 'else', 'for', 'while', 'do', 'switch', 'case',
+  'default', 'break', 'continue', 'import', 'true', 'false', 'null', 'int', 'long', 'double', 'boolean', 'String', 'char',
+  'final', 'try', 'catch', 'throws', 'throw',
+  // C#
+  'using', 'string', 'bool', 'foreach', 'in', 'var', 'namespace',
+]);
+const JAVA_BUILTINS = new Set(['System', 'Math', 'Scanner', 'ArrayList', 'Arrays', 'List', 'Random', 'Integer', 'Double', 'Console', 'Convert', 'Helpers']);
 
 /** Tiny Python highlighter (comments, strings, numbers, keywords) – display only. */
-function highlightLine(line: string, isDark: boolean): React.ReactNode[] {
+function highlightLine(line: string, isDark: boolean, java = false): React.ReactNode[] {
+  const KW = java ? JAVA_KEYWORDS : PY_KEYWORDS;
+  const BI = java ? JAVA_BUILTINS : PY_BUILTINS;
   const c = isDark
     ? { kw: 'text-violet-400', str: 'text-emerald-400', num: 'text-amber-400', com: 'text-slate-500 italic', fn: 'text-sky-400' }
     : { kw: 'text-violet-700', str: 'text-emerald-700', num: 'text-amber-700', com: 'text-slate-400 italic', fn: 'text-sky-700' };
   const out: React.ReactNode[] = [];
-  const re = /(#.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\b\d+(?:\.\d+)?\b)|([\p{L}_][\p{L}\p{Nd}_]*)/giu;
+  const re = java
+    ? /(\/\/.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\b\d+(?:\.\d+)?\b)|([\p{L}_][\p{L}\p{Nd}_]*)/giu
+    : /(#.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\b\d+(?:\.\d+)?\b)|([\p{L}_][\p{L}\p{Nd}_]*)/giu;
   let last = 0;
   let m: RegExpExecArray | null;
   let k = 0;
@@ -115,8 +136,8 @@ function highlightLine(line: string, isDark: boolean): React.ReactNode[] {
     if (com) out.push(<span key={k++} className={c.com}>{text}</span>);
     else if (str) out.push(<span key={k++} className={c.str}>{text}</span>);
     else if (num) out.push(<span key={k++} className={c.num}>{text}</span>);
-    else if (word && PY_KEYWORDS.has(word)) out.push(<span key={k++} className={c.kw}>{text}</span>);
-    else if (word && PY_BUILTINS.has(word)) out.push(<span key={k++} className={c.fn}>{text}</span>);
+    else if (word && KW.has(word)) out.push(<span key={k++} className={c.kw}>{text}</span>);
+    else if (word && BI.has(word)) out.push(<span key={k++} className={c.fn}>{text}</span>);
     else out.push(text);
     last = m.index + text.length;
   }
@@ -134,9 +155,11 @@ interface CodePanelProps {
   todos: NonNullable<PythonExportResult['todos']>;
   onJumpLine: (line: number) => void;
   isDe: boolean;
+  java: boolean;
+  label: string;
 }
 
-const CodePanel: React.FC<CodePanelProps> = ({ code, fileName, isDark, errorLine, todos, onJumpLine, isDe }) => {
+const CodePanel: React.FC<CodePanelProps> = ({ code, fileName, isDark, errorLine, todos, onJumpLine, isDe, java, label }) => {
   const todoLines = new Set(todos.map((t) => t.line));
   const lines = code.split('\n');
   return (
@@ -151,7 +174,7 @@ const CodePanel: React.FC<CodePanelProps> = ({ code, fileName, isDark, errorLine
         }`}
       >
         <span>{fileName}</span>
-        <span>Python 3 · {lines.length}</span>
+        <span>{label} · {lines.length}</span>
       </div>
       <pre className="flex-1 min-h-0 py-3 text-[0.9375rem] leading-[1.65] font-mono overflow-auto select-text">
         <code className="block min-w-max">
@@ -186,7 +209,7 @@ const CodePanel: React.FC<CodePanelProps> = ({ code, fileName, isDark, errorLine
               >
                 {i + 1}
               </span>
-              <span className="whitespace-pre pr-6">{highlightLine(line, isDark) || ' '}</span>
+              <span className="whitespace-pre pr-6">{highlightLine(line, isDark, java) || ' '}</span>
               {todoLines.has(i + 1) && (
                 <span
                   className={`sticky right-2 ml-auto self-center shrink-0 rounded px-1.5 text-[0.6875rem] font-sans font-semibold select-none ${
@@ -208,6 +231,13 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
   const theme = useEditorStore((s) => s.appSettings.theme);
   const language = useEditorStore((s) => s.appSettings.language);
   const examMode = useEditorStore((s) => s.appSettings.examMode ?? false);
+  const codeLanguage = useEditorStore((s) => effectiveCodeLanguage(s.appSettings, getPlatformAdapter().isDesktop));
+  const isJava = codeLanguage === 'java';
+  const isJs = codeLanguage === 'javascript';
+  const isCSharp = codeLanguage === 'csharp';
+  const info = languageInfo(codeLanguage);
+  /** Java and JavaScript: the Python-only options and the translation report do not apply */
+  const otherLanguage = isJava || isJs || isCSharp;
   const selectedDiagramId = useEditorStore((s) => s.selectedDiagramId);
   const project = useEditorStore((s) => s.getActiveProject());
 
@@ -260,7 +290,31 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
 
   const result = useMemo<PythonExportResult>(() => {
     if (!isOpen || examMode) return { code: '', warnings: [] };
-    if (!activeDiagram) return { code: '# Kein Struktogramm ausgewählt', warnings: [] };
+    if (!activeDiagram) return { code: otherLanguage ? '// Kein Struktogramm ausgewählt' : '# Kein Struktogramm ausgewählt', warnings: [] };
+    if (isJs) {
+      const jsOptions = { includeMainCall: true, lang: language } as const;
+      const js =
+        scope === 'project' && hasMultipleDiagrams
+          ? convertProjectToJavaScriptDetailed(project, activeDiagram.id, jsOptions)
+          : convertDiagramToJavaScriptDetailed(activeDiagram, jsOptions);
+      return js as unknown as PythonExportResult;
+    }
+    if (isCSharp) {
+      const csOptions = { includeMainCall: true, lang: language } as const;
+      const cs =
+        scope === 'project' && hasMultipleDiagrams
+          ? convertProjectToCSharpDetailed(project, activeDiagram.id, csOptions)
+          : convertDiagramToCSharpDetailed(activeDiagram, csOptions);
+      return cs as unknown as PythonExportResult;
+    }
+    if (isJava) {
+      const javaOptions = { includeMainCall: true, lang: language } as const;
+      const java =
+        scope === 'project' && hasMultipleDiagrams
+          ? convertProjectToJavaDetailed(project, activeDiagram.id, javaOptions)
+          : convertDiagramToJavaDetailed(activeDiagram, javaOptions);
+      return java as unknown as PythonExportResult;
+    }
     const options = {
       asFunction: asFunction || needsFunction,
       includeMainCall: true,
@@ -282,6 +336,9 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
     needsFunction,
     switchStyle,
     language,
+    isJava,
+    isJs,
+    isCSharp,
   ]);
   const pythonCode = result.code;
   const warnings = result.warnings;
@@ -320,12 +377,42 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
     extractDiagramFunctionName(name)
       .replace(/[^\p{L}\p{Nd}_-]+/gu, '_')
       .replace(/^_+|_+$/g, '') || fallback;
-  const exportBaseName =
-    scope === 'project' && hasMultipleDiagrams
+  const exportBaseName = isJava
+    ? 'Main'
+    : isCSharp
+      ? 'Program'
+    : scope === 'project' && hasMultipleDiagrams
       ? fileBaseName(project.name, 'projekt')
       : fileBaseName(activeDiagram?.name ?? '', 'struktogramm');
 
   const handleSavePy = async () => {
+    if (isJs) {
+      await getPlatformAdapter().saveFileDialog(pythonCode, {
+        title: isDe ? 'Als JavaScript-Datei speichern' : 'Save as JavaScript file',
+        defaultName: `${exportBaseName}.js`,
+        filters: [{ name: 'JavaScript', extensions: ['js'] }],
+        mimeType: 'text/javascript;charset=utf-8',
+      });
+      return;
+    }
+    if (isCSharp) {
+      await getPlatformAdapter().saveFileDialog(pythonCode, {
+        title: isDe ? 'Als C#-Datei speichern' : 'Save as C# file',
+        defaultName: CSHARP_FILE_NAME,
+        filters: [{ name: 'C#', extensions: ['cs'] }],
+        mimeType: 'text/plain;charset=utf-8',
+      });
+      return;
+    }
+    if (isJava) {
+      await getPlatformAdapter().saveFileDialog(pythonCode, {
+        title: isDe ? 'Als Java-Datei speichern' : 'Save as Java file',
+        defaultName: JAVA_FILE_NAME,
+        filters: [{ name: 'Java', extensions: ['java'] }],
+        mimeType: 'text/x-java-source;charset=utf-8',
+      });
+      return;
+    }
     await getPlatformAdapter().saveFileDialog(pythonCode, {
       title: isDe ? 'Als Python-Datei speichern' : 'Save as Python file',
       defaultName: `${exportBaseName}.py`,
@@ -351,7 +438,7 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={isDe ? 'In Python-Code umwandeln' : 'Convert to Python Code'}
+        aria-label={isDe ? `In ${info.label}-Code umwandeln` : `Convert to ${info.label} code`}
         className={`w-[96vw] max-w-[1500px] h-[94vh] rounded-xl border shadow-2xl overflow-hidden flex flex-col ${shellCls}`}
       >
         {/* Header */}
@@ -360,12 +447,24 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
             <Code2 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             <div>
               <h2 className="text-sm font-semibold leading-tight">
-                {isDe ? 'In Python-Code umwandeln' : 'Convert to Python Code'}
+                {isDe ? `In ${info.label}-Code umwandeln` : `Convert to ${info.label} code`}
               </h2>
               <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400">
-                {isDe
-                  ? 'Übersetzt DIN-66261-Struktogramme & Schul-Operatoren 1:1 in einfaches Python'
-                  : 'Converts DIN 66261 structograms & operators into clean Python code'}
+                {isJs
+                  ? isDe
+                    ? 'Übersetzt DIN-66261-Struktogramme & Schul-Operatoren in einfaches JavaScript (läuft direkt hier, ohne Installation)'
+                    : 'Converts DIN 66261 structograms & operators into plain JavaScript (runs right here, nothing to install)'
+                  : isCSharp
+                  ? isDe
+                    ? 'Übersetzt DIN-66261-Struktogramme & Schul-Operatoren in einfaches C# (Datei Program.cs, .NET SDK 6 oder neuer)'
+                    : 'Converts DIN 66261 structograms & operators into plain C# (file Program.cs, .NET SDK 6 or newer)'
+                  : isJava
+                  ? isDe
+                    ? 'Übersetzt DIN-66261-Struktogramme & Schul-Operatoren in einfaches Java (Datei Main.java, JDK 11 oder neuer)'
+                    : 'Converts DIN 66261 structograms & operators into plain Java (file Main.java, JDK 11 or newer)'
+                  : isDe
+                    ? 'Übersetzt DIN-66261-Struktogramme & Schul-Operatoren 1:1 in einfaches Python'
+                    : 'Converts DIN 66261 structograms & operators into clean Python code'}
               </p>
             </div>
           </div>
@@ -422,6 +521,7 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
               </div>
             )}
 
+            {!otherLanguage && (<>
             <label
               className={`inline-flex items-center gap-1.5 select-none ${needsFunction ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'}`}
               title={
@@ -451,6 +551,7 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
               />
               <span>match / case (3.10+)</span>
             </label>
+            </>)}
           </div>
         </div>
 
@@ -458,20 +559,26 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
         <div className="flex-1 min-h-0 overflow-y-auto p-5 flex flex-col gap-3">
           <CodePanel
             code={pythonCode}
-            fileName={`${exportBaseName}.py`}
+            fileName={isJava ? JAVA_FILE_NAME : isCSharp ? CSHARP_FILE_NAME : `${exportBaseName}${info.ext}`}
             isDark={isDark}
             errorLine={errorLine}
             todos={result.todos ?? []}
             onJumpLine={jumpToLine}
             isDe={isDe}
+            java={otherLanguage}
+            label={info.label}
           />
-          <ConversionStatus warnings={warnings} isDe={isDe} isDark={isDark} onJump={jumpTo} />
-          <PythonConsole code={pythonCode} isDe={isDe} isDark={isDark} onErrorLine={setErrorLine} />
+          <ConversionStatus warnings={warnings} commentMark={info.comment} isDe={isDe} isDark={isDark} onJump={jumpTo} />
+          {isJava || isCSharp ? (
+            <JavaConsole runtime={isCSharp ? 'csharp' : 'java'} code={pythonCode} isDe={isDe} isDark={isDark} onErrorLine={setErrorLine} />
+          ) : (
+            <PythonConsole code={pythonCode} language={isJs ? 'javascript' : 'python'} isDe={isDe} isDark={isDark} onErrorLine={setErrorLine} />
+          )}
         </div>
 
         {/* Footer */}
         <div className={`flex items-center justify-between gap-2.5 px-5 py-3.5 border-t ${subBarCls}`}>
-          <button
+          {otherLanguage ? <span /> : <button
             type="button"
             disabled={!activeDiagram}
             onClick={() => setReporting(true)}
@@ -479,7 +586,7 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
           >
             <Bug className="w-3.5 h-3.5" />
             {isDe ? 'Falsche Übersetzung melden' : 'Report a wrong translation'}
-          </button>
+          </button>}
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -508,7 +615,7 @@ export const PythonExportModal: React.FC<PythonExportModalProps> = ({ isOpen, on
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
-              {isDe ? 'Als .py speichern' : 'Save as .py'}
+              {isJava ? (isDe ? 'Als Main.java speichern' : 'Save as Main.java') : isCSharp ? (isDe ? 'Als Program.cs speichern' : 'Save as Program.cs') : isDe ? `Als ${info.ext} speichern` : `Save as ${info.ext}`}
             </button>
           </div>
         </div>

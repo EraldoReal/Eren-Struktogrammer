@@ -1,3 +1,9 @@
+// the download of a JDK needs the internet: the exam edition is offline-only and does not contain it
+#[cfg(not(feature = "exam-edition"))]
+mod java_download;
+mod java_run;
+mod dotnet;
+
 use tauri::Emitter;
 #[cfg(not(target_os = "macos"))]
 use tauri::Manager;
@@ -118,8 +124,44 @@ pub fn run() {
     #[cfg(not(feature = "exam-edition"))]
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
 
+    #[cfg(not(feature = "exam-edition"))]
+    let builder = builder.manage(java_download::DownloadState::default()).manage(dotnet::download::DotnetDownloadState::default()).invoke_handler(tauri::generate_handler![
+        read_file_by_path,
+        java_run::java_detect,
+        java_run::java_run,
+        java_run::java_send_input,
+        java_run::java_stop,
+        dotnet::csharp_detect,
+        dotnet::csharp_run,
+        dotnet::csharp_send_input,
+        dotnet::csharp_stop,
+        dotnet::download::csharp_download_info,
+        dotnet::download::csharp_download,
+        dotnet::download::csharp_download_cancel,
+        dotnet::download::csharp_remove_download,
+        java_download::java_download_info,
+        java_download::java_download,
+        java_download::java_download_cancel,
+        java_download::java_remove_download
+    ]);
+
+    #[cfg(feature = "exam-edition")]
+    let builder = builder.invoke_handler(tauri::generate_handler![
+        read_file_by_path,
+        java_run::java_detect,
+        java_run::java_run,
+        java_run::java_send_input,
+        java_run::java_stop,
+        dotnet::csharp_detect,
+        dotnet::csharp_run,
+        dotnet::csharp_send_input,
+        dotnet::csharp_stop
+    ]);
+
     builder
+        .manage(java_run::JavaState::default())
         .setup(|app| {
+            std::thread::spawn(java_run::cleanup_stale);
             #[cfg(target_os = "macos")]
             {
                 if let Ok(menu) = build_macos_menu(app.handle()) {
@@ -137,7 +179,6 @@ pub fn run() {
         .on_menu_event(|app, event| {
             let _ = app.emit("menu-action", event.id().0.clone());
         })
-        .invoke_handler(tauri::generate_handler![read_file_by_path])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

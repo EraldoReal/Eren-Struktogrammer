@@ -43,7 +43,7 @@ export const BLOG_REDIRECTS: Record<string, string> = {
   'unterprogramme-und-arrays-im-struktogramm': 'unterprogramme-und-funktionen-mit-parametern',
   'fibonacci-folge-iterativ-rekursiv-struktogramm': 'rekursion-im-struktogramm-erklaert',
   'geldautomat-pin-pruefung-struktogramm': 'taschenrechner-menue-struktogramm',
-  'struktogramm-in-c-cpp-csharp-uebersetzen': 'struktogramm-in-java-uebersetzen',
+  'struktogramm-in-c-cpp-csharp-uebersetzen': 'struktogramm-in-csharp-uebersetzen',
   'struktogramm-in-javascript-typescript-umwandeln': 'struktogramm-in-java-uebersetzen',
   'struktogramm-in-php-uebersetzen': 'struktogramm-in-java-uebersetzen',
   'struktogramm-ipad-chromebook-ohne-installation': 'struktogramm-auf-dem-ipad-und-tablet',

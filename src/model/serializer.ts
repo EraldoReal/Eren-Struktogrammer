@@ -3,6 +3,7 @@ import {
   createDefaultStyle,
   generateId,
 } from './defaults';
+import { normalizeTestCases } from '../engine/testCases.ts';
 import type {
   DiagramNode,
   DoWhileNode,
@@ -306,6 +307,13 @@ export function parseProject(raw: string | Uint8Array): ProjectDocument {
     },
     ...(typeof projCandidate.filePath === 'string' ? { filePath: projCandidate.filePath } : {}),
     ...(typeof projCandidate.pythonCode === 'string' ? { pythonCode: projCandidate.pythonCode } : {}),
+    ...(typeof projCandidate.taskText === 'string' && projCandidate.taskText ? { taskText: projCandidate.taskText } : {}),
+    ...(typeof projCandidate.taskAuthor === 'string' && projCandidate.taskAuthor ? { taskAuthor: projCandidate.taskAuthor } : {}),
+    ...(normalizeTestCases(projCandidate.testCases).length > 0 ? { testCases: normalizeTestCases(projCandidate.testCases) } : {}),
+    ...(projCandidate.testCasesStrict === true ? { testCasesStrict: true } : {}),
+    ...(typeof projCandidate.javaCode === 'string' ? { javaCode: projCandidate.javaCode } : {}),
+    ...(typeof projCandidate.javascriptCode === 'string' ? { javascriptCode: projCandidate.javascriptCode } : {}),
+    ...(typeof projCandidate.csharpCode === 'string' ? { csharpCode: projCandidate.csharpCode } : {}),
     ...(typeof projCandidate.examPythonCode === 'string' ? { examPythonCode: projCandidate.examPythonCode } : {}),
     dirty: false,
   };

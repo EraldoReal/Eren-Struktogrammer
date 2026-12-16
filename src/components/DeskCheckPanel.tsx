@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Download, Pause, Play, RotateCcw, Square, TriangleAlert } from 'lucide-react';
+import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Columns3, Download, Pause, Play, RotateCcw, Square, TriangleAlert } from 'lucide-react';
 import { buildDeskCheckProgram, buildDeskCheckTable, deskCheckToCsv, indexNodes, type DeskCheckTable } from '../engine/deskCheck.ts';
+import { MANY_COLUMNS, deskHint, loadDeskPrefs, saveDeskPrefs, toggleHidden, visibleColumns } from '../engine/deskView.ts';
 import type { TraceStep } from '../engine/pythonRun/protocol.ts';
 import { pyodideBaseUrl } from '../engine/pythonRun/pyodideSource.ts';
 import { PythonRunSession, type RunOutcome, type RunPhase, type WorkerLike } from '../engine/pythonRun/runSession.ts';
@@ -90,9 +91,19 @@ export const DeskCheckPanel: React.FC<{
   const labelOf = (d?: { name: string; parameterList?: string }) =>
     d ? (d.parameterList && !d.name.includes('(') ? `${d.name}(${d.parameterList})` : d.name) : '';
   const activeLabel = labelOf(activeDiagram);
-  const edited = steps !== null && runContent !== null && runContent !== currentContent;
-  const otherSelected = steps !== null && !edited && runDiagramId !== null && activeDiagram?.id !== runDiagramId;
-  const stale = edited;
+  const hint = deskHint({
+    hasResult: steps !== null,
+    runContent,
+    currentContent,
+    runDiagramId,
+    activeDiagramId: activeDiagram?.id,
+  });
+  const stale = hint === 'edited';
+  const otherSelected = hint === 'other';
+  const [hidden, setHidden] = useState<string[]>(() => loadDeskPrefs().hidden);
+  const [columnMenu, setColumnMenu] = useState(false);
+  const shownColumns = table ? visibleColumns(table.columns, hidden) : [];
+  const flipColumn = (c: string) => setHidden((h) => saveDeskPrefs({ hidden: toggleHidden(h, c) }).hidden);
   const row = rows[current];
 
   const start = () => {
@@ -346,6 +357,31 @@ export const DeskCheckPanel: React.FC<{
             <span className="ml-auto tabular-nums text-slate-500 dark:text-slate-400" data-testid="desk-check-position">
               {current + 1} / {rows.length}
             </span>
+            {table.columns.length > 0 && (
+              <div className="relative">
+                <button
+                  type="button"
+                  className={BTN}
+                  onClick={() => setColumnMenu((o) => !o)}
+                  title={isDe ? 'Variablenspalten ein- oder ausblenden' : 'Show or hide variable columns'}
+                  aria-expanded={columnMenu}
+                  data-testid="desk-check-columns"
+                >
+                  <Columns3 className="h-3.5 w-3.5" />
+                  {hidden.some((h) => table.columns.includes(h)) && <span className="tabular-nums">{shownColumns.length}/{table.columns.length}</span>}
+                </button>
+                {columnMenu && (
+                  <div className="absolute right-0 top-8 z-20 max-h-64 w-44 overflow-auto rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1 shadow-lg" data-testid="desk-check-column-menu">
+                    {table.columns.map((c) => (
+                      <label key={c} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 font-mono hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <input type="checkbox" checked={!hidden.includes(c)} onChange={() => flipColumn(c)} />
+                        <span className="truncate">{c}</span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
             <button type="button" className={BTN} onClick={exportCsv} title={isDe ? 'Als Tabelle (CSV) speichern' : 'Save as table (CSV)'}>
               <Download className="h-3.5 w-3.5" />
             </button>
@@ -361,14 +397,21 @@ export const DeskCheckPanel: React.FC<{
             </div>
           )}
 
+          {table.columns.length > MANY_COLUMNS && (
+            <p className="border-b border-slate-200 dark:border-slate-800 px-2.5 py-1 text-[0.625rem] text-slate-500 dark:text-slate-400" data-testid="desk-check-scroll-note">
+              {isDe
+                ? `${table.columns.length} Variablen: Die Tabelle scrollt seitlich, „#“ und „Element“ bleiben stehen. Mit dem Spaltensymbol blendest du Variablen aus.`
+                : `${table.columns.length} variables: the table scrolls sideways, "#" and "Element" stay in place. Use the columns icon to hide variables.`}
+            </p>
+          )}
           <div ref={tableRef} className="flex-1 min-h-0 overflow-auto">
             <table className="w-max min-w-full border-collapse font-mono text-[0.6875rem]">
               <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-slate-900">
                 <tr className="text-left text-slate-500 dark:text-slate-400">
-                  <th className="border-b border-slate-200 dark:border-slate-700 px-2 py-1 font-medium">#</th>
-                  <th className="border-b border-slate-200 dark:border-slate-700 px-2 py-1 font-sans font-medium">{isDe ? 'Element' : 'Element'}</th>
-                  {table.columns.map((c) => (
-                    <th key={c} className="border-b border-l border-slate-200 dark:border-slate-700 px-2 py-1 font-semibold text-slate-700 dark:text-slate-200">
+                  <th className="sticky left-0 z-20 w-8 min-w-8 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 px-2 py-1 font-medium">#</th>
+                  <th className="sticky left-8 z-20 w-44 min-w-44 max-w-44 bg-slate-50 dark:bg-slate-900 border-b border-r border-slate-200 dark:border-slate-700 px-2 py-1 font-sans font-medium">{isDe ? 'Element' : 'Element'}</th>
+                  {shownColumns.map((c) => (
+                    <th key={c} title={c} className="max-w-[9rem] truncate border-b border-l border-slate-200 dark:border-slate-700 px-2 py-1 font-semibold text-slate-700 dark:text-slate-200">
                       {c}
                     </th>
                   ))}
@@ -386,15 +429,15 @@ export const DeskCheckPanel: React.FC<{
                       onClick={() => go(index)}
                       className={`cursor-pointer ${isCurrent ? 'bg-blue-100 dark:bg-blue-900/50' : 'hover:bg-slate-100 dark:hover:bg-slate-800'} ${future ? 'opacity-35' : ''}`}
                     >
-                      <td className="border-b border-slate-100 dark:border-slate-800 px-2 py-0.5 text-slate-400 tabular-nums">{index + 1}</td>
+                      <td className={`sticky left-0 z-10 w-8 min-w-8 border-b border-slate-100 dark:border-slate-800 px-2 py-0.5 text-slate-400 tabular-nums ${isCurrent ? 'bg-blue-100 dark:bg-blue-950' : 'bg-white dark:bg-slate-900'}`}>{index + 1}</td>
                       <td
-                        className="max-w-[11rem] truncate border-b border-slate-100 dark:border-slate-800 px-2 py-0.5 font-sans"
+                        className={`sticky left-8 z-10 w-44 min-w-44 max-w-44 truncate border-b border-r border-slate-100 dark:border-slate-800 px-2 py-0.5 font-sans ${isCurrent ? 'bg-blue-100 dark:bg-blue-950' : 'bg-white dark:bg-slate-900'}`}
                         style={{ paddingLeft: `${0.5 + Math.max(0, r.depth - 1) * 0.6}rem` }}
                         title={r.label}
                       >
                         {r.label}
                       </td>
-                      {table.columns.map((c) => (
+                      {shownColumns.map((c) => (
                         <td
                           key={c}
                           className={`max-w-[9rem] truncate border-b border-l border-slate-100 dark:border-slate-800 px-2 py-0.5 ${

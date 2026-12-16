@@ -11,6 +11,7 @@ import { renderDiagramToSvgString } from '../engine/svgExport';
 import { exportPngFile, exportSvgFile } from '../export/exporter';
 import { getPlatformAdapter } from '../platform/adapter';
 import { IS_EXAM_EDITION } from '../config/edition';
+import { effectiveCodeLanguage, languageLabel } from '../engine/javaRun/availability';
 import { pythonFeatureState } from '../engine/pythonRun/availability';
 import { DinNodeIcon, NODE_TOOL_ORDER } from './Toolbar';
 
@@ -218,6 +219,8 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   const t = getTranslations(appSettings.language);
   const isDe = appSettings.language === 'de';
   const pythonState = pythonFeatureState(appSettings.examMode ?? false);
+  const codeLang = languageLabel(effectiveCodeLanguage(appSettings, getPlatformAdapter().isDesktop));
+  const exportLabel = codeLang !== 'Python' ? (isDe ? `In ${codeLang}-Code umwandeln…` : `Convert to ${codeLang} code…`) : t.menu.exportPython;
 
   const activeDiagram =
     project.diagrams.find((d) => d.id === (selectedDiagramId ?? project.activeDiagramId)) ??
@@ -542,8 +545,8 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                       <MenuItem
                         label={
                           pythonState === 'locked'
-                            ? `${t.menu.exportPython} (${isDe ? 'Prüfungsmodus' : 'Exam Mode'})`
-                            : t.menu.exportPython
+                            ? `${exportLabel} (${isDe ? 'Prüfungsmodus' : 'Exam Mode'})`
+                            : exportLabel
                         }
                         disabled={!activeDiagram || pythonState === 'locked'}
                         onClick={() => closeAndRun(onOpenPythonExport)}
@@ -752,7 +755,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                     )}
                     {onTogglePythonEditor && (
                       <MenuItem
-                        label={isDe ? 'Python-Editor' : 'Python editor'}
+                        label={isDe ? `${codeLang}-Editor` : `${codeLang} editor`}
                         checked={pythonEditorOpen}
                         onClick={() => closeAndRun(onTogglePythonEditor)}
                       />

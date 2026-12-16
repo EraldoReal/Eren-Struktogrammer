@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { convertDiagramToPythonDetailed } from '../../engine/pythonExport';
+import { convertDiagramToCSharpDetailed } from '../../engine/csharpExport';
+import { convertDiagramToJavaDetailed } from '../../engine/javaExport';
 import { parseWiki, wikiWordCount } from '../../components/wiki/WikiMarkdown';
 import { BLOG_REDIRECTS, WIKI_ARTICLES, articleDiagrams, blogRedirectTarget, getArticle } from './index';
 import type { DiagramNode } from '../../model/types';
@@ -31,7 +33,7 @@ describe('wiki articles', () => {
     // at least one picture: a structogram or a screenshot
     expect(blocks.some((b) => b.kind === 'diagram' || b.kind === 'shot'), 'image').toBe(true);
     for (const b of blocks) {
-      if (b.kind === 'diagram' || b.kind === 'python') expect(a.diagrams[b.key], b.key).toBeDefined();
+      if (b.kind === 'diagram' || b.kind === 'python' || b.kind === 'java' || b.kind === 'csharp') expect(a.diagrams[b.key], b.key).toBeDefined();
     }
     // internal links point to existing articles
     for (const [, href] of t.body.matchAll(/\]\((\/[^)]+)\)/g)) {
@@ -51,9 +53,32 @@ describe('wiki articles', () => {
     }
   });
 
+  it('have structograms that convert to Java that compiles without gaps (articles that embed Java)', () => {
+    for (const a of WIKI_ARTICLES) {
+      const embedsJava = [a.de, a.en].some((t) => t && /\[\[java:/.test(t.body));
+      if (!embedsJava) continue;
+      for (const [key, doc] of Object.entries(a.diagrams)) {
+        const { warnings } = convertDiagramToJavaDetailed(doc);
+        expect(warnings.map((w) => w.text), `${a.slug}/${key}`).toEqual([]);
+      }
+    }
+  });
+
+  it('have structograms that convert to C# without gaps (articles that embed C#)', () => {
+    let seen = 0;
+    for (const a of WIKI_ARTICLES) {
+      if (![a.de, a.en].some((t) => t && /\[\[csharp:/.test(t.body))) continue;
+      seen++;
+      for (const [key, doc] of Object.entries(a.diagrams)) {
+        expect(convertDiagramToCSharpDetailed(doc).warnings.map((w) => w.text), `${a.slug}/${key}`).toEqual([]);
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
   it('show English structograms on English pages, and they convert to Python', () => {
     for (const a of WIKI_ARTICLES.filter((x) => x.en)) {
-      const used = [...a.en!.body.matchAll(/\[\[(?:diagram|python):([^\]]+)\]\]/g)].map((m) => m[1]);
+      const used = [...a.en!.body.matchAll(/\[\[(?:diagram|python|java|csharp):([^\]]+)\]\]/g)].map((m) => m[1]);
       const docs = articleDiagrams(a, 'en');
       for (const key of [...used, ...(a.example ? [a.example] : [])]) {
         const doc = docs[key];

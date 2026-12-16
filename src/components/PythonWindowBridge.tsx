@@ -40,7 +40,13 @@ export const PythonWindowBridge: React.FC<{ isDark: boolean; onClosed(): void }>
             void send.current();
           } else if (payload.type === 'change') {
             ack.current = payload.seq;
-            if (acceptsChange(latest.current.state, payload)) editor.setPythonCode(payload.code);
+            if (acceptsChange(latest.current.state, payload)) {
+              const language = latest.current.state.codeLanguage;
+              if (language === 'java') editor.setJavaCode(payload.code);
+              else if (language === 'javascript') editor.setJavaScriptCode(payload.code);
+              else if (language === 'csharp') editor.setCSharpCode(payload.code);
+              else editor.setPythonCode(payload.code);
+            }
           } else if (payload.type === 'view') {
             latest.current.setShowExamWork(payload.showExamWork);
           } else {

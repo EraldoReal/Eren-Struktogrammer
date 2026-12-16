@@ -1,6 +1,7 @@
 import { operatorsOf } from '../engine/operatorLists';
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, Footprints, ListChecks, ExternalLink, Maximize2, Minimize2, X } from 'lucide-react';
+import { CheckCircle2, ClipboardList, Footprints, ListChecks, ExternalLink, Maximize2, Minimize2, X } from 'lucide-react';
+import { TestCasesPanel } from './TestCasesPanel.tsx';
 import { DeskCheckPanel } from './DeskCheckPanel.tsx';
 import { collectProjectHints } from '../engine/structogramCheck.ts';
 import { checkModePatch, structogramCheckMode } from '../store/checkMode.ts';
@@ -33,7 +34,7 @@ export interface StructogramCheckSidebarProps {
   onPopOutDesk?: () => void;
 }
 
-export type CheckTab = 'hints' | 'desk';
+export type CheckTab = 'hints' | 'desk' | 'tests';
 
 /** "Struktogramm prüfen": all hints of the project as a list; a click jumps to the element. */
 export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = ({ isOpen, onClose, onSwitchedOff, tab = 'hints', onTabChange, isDark = false, onPopOutDesk }) => {
@@ -70,7 +71,7 @@ export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = (
       className={`no-print flex flex-col border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 ${
         maximized
           ? 'absolute inset-0 z-40'
-          : `relative shrink-0 h-full max-w-[85%] order-1 border-l z-30 ${customWidth ? '' : tab === 'desk' ? 'w-[26rem] max-w-[60vw]' : 'w-[18.75rem]'}`
+          : `relative shrink-0 h-full max-w-[85%] order-1 border-l z-30 ${customWidth ? '' : tab !== 'hints' ? 'w-[26rem] max-w-[60vw]' : 'w-[18.75rem]'}`
       }`}
     >
       {!maximized && (
@@ -124,6 +125,7 @@ export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = (
         {([
           ['hints', ListChecks, isDe ? 'Hinweise' : 'Hints'],
           ['desk', Footprints, isDe ? 'Schreibtischtest' : 'Desk check'],
+          ['tests', ClipboardList, isDe ? 'Aufgabe' : 'Task'],
         ] as const).map(([key, Icon, label]) => (
           <button
             key={key}
@@ -146,7 +148,8 @@ export const StructogramCheckSidebar: React.FC<StructogramCheckSidebarProps> = (
 
       {/* stays mounted while the hints are shown, so a finished desk check is not lost */}
       <DeskCheckPanel isDe={isDe} isDark={isDark} active={tab === 'desk'} />
-      {tab !== 'desk' && (
+      {tab === 'tests' && <TestCasesPanel isDe={isDe} isDark={isDark} />}
+      {tab === 'hints' && (
       <>
 
       <div className="px-2.5 py-2 border-b border-slate-200 dark:border-slate-800 space-y-1">

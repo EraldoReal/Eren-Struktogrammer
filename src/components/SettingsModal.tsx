@@ -5,6 +5,7 @@ import type { AppSettings, DiagramStyle } from '../model/types';
 import { checkModePatch, structogramCheckMode } from '../store/checkMode';
 import { useEditorStore } from '../store/editorStore';
 import { CheckModeControl } from './HintViews';
+import { CodeLanguageControl } from './CodeLanguageControl';
 import { getTranslations } from '../store/i18n';
 import { IS_EXAM_EDITION } from '../config/edition';
 import { setPyodideConsent } from '../engine/pythonRun/pyodideSource';
@@ -221,6 +222,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
                   </select>
                 </div>
               </div>
+
+              {!IS_EXAM_EDITION && (
+                <div>
+                  <div className="mb-1.5 text-xs font-medium">{draftApp.language === 'de' ? 'Programmiersprache' : 'Programming language'}</div>
+                  <CodeLanguageControl
+                    name="settings"
+                    value={draftApp.codeLanguage}
+                    onChange={(codeLanguage) => setDraftApp((prev) => ({ ...prev, codeLanguage }))}
+                    isDe={draftApp.language === 'de'}
+                  />
+                </div>
+              )}
 
               {getPlatformAdapter().isDesktop && (
                 <div>

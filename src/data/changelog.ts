@@ -9,6 +9,38 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: '4.1.0',
+    date: '2026-12-16',
+    titleDe: 'Vier Programmiersprachen: Python, Java, JavaScript, C#, Übungsaufgaben mit Testfällen & Schreibtischtest-Tabelle',
+    titleEn: 'Four programming languages: Python, Java, JavaScript, C#, exercises with test cases & desk check table',
+    changesDe: [
+      'Neu: Struktogramme lassen sich jetzt in vier Programmiersprachen umwandeln und ausführen: Python, Java, JavaScript und C#.',
+      'Java: Jedes Struktogramm lässt sich direkt in ein vollständiges Java-Programm (Main.java) umwandeln, auch mit deinen eigenen und englischen Operatoren. In der Desktop-App gibt es dazu einen Java-Editor und „Ausführen“ mit Eingaben in der Konsole.',
+      'JavaScript: Struktogramme lassen sich auch in JavaScript umwandeln und direkt ausführen, mit Editor und Eingaben (prompt) – ohne Installation, auch auf der Website.',
+      'Programmiersprache wählbar (Python, Java, JavaScript oder C#) mit Logos, beim ersten Start und in den Einstellungen gleich neben der Sprache. Java und C# gibt es nur in der Desktop-App.',
+      'C#: Struktogramme lassen sich auch in C# umwandeln (Program.cs), mit Editor und „Ausführen“ samt Eingaben in der Desktop-App. Der Code wird gegen den echten C#-Compiler getestet und liefert dieselbe Ausgabe wie die Java-Umwandlung.',
+      'C# ausführen braucht das .NET SDK ab Version 6. Findet die App keins, kann sie es nach deiner Zustimmung von Microsoft herunterladen (mit Prüfsumme) und in den Einstellungen wieder entfernen. Die Prüfungsversion lädt nichts herunter.',
+      'Java ausführen braucht ein JDK ab Version 11. Findet die App keins, kann sie Java nach deiner Zustimmung herunterladen (Temurin von Adoptium, mit Prüfsumme) und in den Einstellungen wieder entfernen. Die Prüfungsversion lädt nichts herunter.',
+      'Neu im Bereich „Prüfen“: Reiter „Aufgabe“. Lehrkräfte hinterlegen Aufgabentext und Testfälle (Eingaben und erwartete Ausgabe); „Alle Testfälle prüfen“ zeigt, welche bestanden sind und wo die Ausgabe abweicht. Wer das Projekt öffnet, sieht die Aufgabe, auch über einen Share-Link.',
+      'Schreibtischtest-Tabelle mit festen Spalten, Spaltenmenü und gemerkter Fenstergröße.',
+      'Neuer Wiki-Artikel zur Java-Umwandlung; Datenschutzerklärung um den Java-Download ergänzt.',
+      'Im Prüfungsmodus und in der Prüfungsversion sind Java-Umwandlung, -Ausführung und Testfälle gesperrt wie bei Python.',
+    ],
+    changesEn: [
+      'New: structograms now convert to and run in four programming languages: Python, Java, JavaScript and C#.',
+      'Java: every structogram converts straight into a complete Java program (Main.java), also with your own and English operators. The desktop app adds a Java editor and “Run” with input in the console.',
+      'JavaScript: structograms also convert to JavaScript and run right away, with an editor and input (prompt) – nothing to install, also on the website.',
+      'Choose the programming language (Python, Java, JavaScript or C#) with logos, on first start and in the settings right next to the language. Java and C# are part of the desktop app only.',
+      'C#: structograms also convert to C# (Program.cs), with an editor and “Run” including input in the desktop app. The code is tested against the real C# compiler and prints the same as the Java conversion.',
+      'Running C# needs the .NET SDK, version 6 or newer. If the app finds none, it can download it from Microsoft after you agree (checked with a checksum) and remove it again in the settings. The exam edition downloads nothing.',
+      'Running Java needs a JDK, version 11 or newer. If the app finds none, it can download Java after you agree (Temurin from Adoptium, checked with a checksum) and remove it again in the settings. The exam edition downloads nothing.',
+      'New in “Check”: a “Task” tab. Teachers store a task text and test cases (input and expected output); “Check all test cases” shows which pass and where the output differs. Whoever opens the project sees the task, also through a share link.',
+      'Desk check table with fixed columns, a column menu and a remembered window size.',
+      'A new wiki article on converting to Java; the privacy policy now covers the Java download.',
+      'In exam mode and in the exam edition, Java conversion, running and test cases are locked just like Python.',
+    ],
+  },
+  {
     version: '4.0.0',
     date: '2026-12-11',
     titleDe: 'Python im Browser, Schreibtischtest, Cloud & neues Wiki',

@@ -8,6 +8,7 @@ import {
   type DeskToMain,
   type DeskWindowState,
 } from '../engine/pythonRun/windowSync.ts';
+import { saveDeskPrefs } from '../engine/deskView.ts';
 import { DeskCheckPanel } from './DeskCheckPanel.tsx';
 import type { DeskResult } from './deskHandoff.ts';
 import { iconButton } from './PythonWorkspace.tsx';
@@ -48,6 +49,20 @@ export const DeskWindowApp: React.FC = () => {
       cancelled = true;
       window.clearTimeout(retry);
       cleanups.forEach((stop) => stop());
+    };
+  }, []);
+
+  // remember the size of the window for the next time
+  useEffect(() => {
+    let timer: number | undefined;
+    const onResize = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => saveDeskPrefs({ window: { width: window.innerWidth, height: window.innerHeight } }), 400);
+    };
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('resize', onResize);
     };
   }, []);
 

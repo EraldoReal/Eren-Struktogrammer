@@ -1,5 +1,11 @@
 /** Extra sections of the landing page: exam edition, switching over, sharing & cloud, all features. */
-import React from 'react';
+import React, { useMemo, useState } from 'react';
+import { LanguageLogo } from './LanguageLogo';
+import { convertDiagramToPython } from '../engine/pythonExport';
+import { convertDiagramToCSharp } from '../engine/csharpExport';
+import { convertDiagramToJava } from '../engine/javaExport';
+import { convertDiagramToJavaScript } from '../engine/javascriptExport';
+import { DEMO_DIAGRAM_DE, DEMO_DIAGRAM_EN } from '../data/examples';
 import { Icon3D } from './Icon3D';
 import {
   Check,
@@ -219,11 +225,11 @@ const groups = (t: T, isDe: boolean) => [
   },
   {
     icon: Code2,
-    title: 'Python',
+    title: t('Programmiersprachen', 'Programming languages'),
     items: [
-      t('Struktogramm per Klick in Python umwandeln', 'Convert a structogram to Python in one click'),
-      t('Direkt ausführen, auch mit Eingaben, im Browser oder offline in der App', 'Run it right away, with input, in the browser or offline in the app'),
-      t('Freier Python-Editor neben dem Struktogramm', 'Plain Python editor next to the diagram'),
+      t('Python, Java, JavaScript und C# per Klick, Java und C# in der Desktop-App', 'Python, Java, JavaScript and C# in one click, Java and C# in the desktop app'),
+      t('Direkt ausführen, auch mit Eingaben', 'Run it right away, with input'),
+      t('Code-Editor neben dem Struktogramm, im Projekt gespeichert', 'Code editor next to the diagram, saved in the project'),
     ],
   },
   {
@@ -495,6 +501,98 @@ export const DeskCheckSection: React.FC<{ t: T; isDe: boolean; onNavigate: (path
             <div className="border-t border-neutral-200 bg-neutral-950 px-4 py-2.5 font-mono text-xs text-neutral-300">
               <span className="text-neutral-500">{t('Rückgabe', 'Returns')}: </span>13
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+
+type LangKey = 'python' | 'java' | 'javascript' | 'csharp';
+
+/** The languages a structogram turns into, with the converters' real output for the demo diagram. */
+export const LanguagesSection: React.FC<{ t: T; isDe: boolean }> = ({ t, isDe }) => {
+  const [lang, setLang] = useState<LangKey>('python');
+  const doc = isDe ? DEMO_DIAGRAM_DE : DEMO_DIAGRAM_EN;
+  const code = useMemo<Record<LangKey, string>>(
+    () => ({
+      python: convertDiagramToPython(doc).split('\n\n\nif __name__')[0].trim(),
+      java: convertDiagramToJava(doc).trim(),
+      javascript: convertDiagramToJavaScript(doc).replace(/\n{3,}/g, '\n\n').trim(),
+      csharp: convertDiagramToCSharp(doc).trim(),
+    }),
+    [doc],
+  );
+  const langs: { key: LangKey; name: string; where: string; file: string }[] = [
+    { key: 'python', name: 'Python', where: t('Browser und App', 'Browser and app'), file: 'main.py' },
+    { key: 'java', name: 'Java', where: t('Desktop-App', 'Desktop app'), file: 'Main.java' },
+    { key: 'javascript', name: 'JavaScript', where: t('Browser und App', 'Browser and app'), file: 'main.js' },
+    { key: 'csharp', name: 'C#', where: t('Desktop-App', 'Desktop app'), file: 'Program.cs' },
+  ];
+  const current = langs.find((l) => l.key === lang)!;
+  return (
+    <section id="programmiersprachen" aria-label={t('Programmiersprachen', 'Programming languages')} className={`${WRAP} scroll-mt-14 py-8 sm:py-10`}>
+      <h2 className={SECTION_TITLE}>{t('Ein Struktogramm, vier Programmiersprachen', 'One structogram, four programming languages')}</h2>
+      <p className={LEAD}>
+        {t(
+          'Ein Klick wandelt das Struktogramm in Python, Java, JavaScript oder C# um. Der Code läuft direkt im Programm, auch mit Eingaben.',
+          'One click turns the structogram into Python, Java, JavaScript or C#. The code runs right in the app, including input.',
+        )}
+      </p>
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12">
+        <div className={`${CARD} lg:col-span-7`}>
+          <div role="tablist" aria-label={t('Programmiersprache', 'Programming language')} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {langs.map((l) => (
+              <button
+                key={l.key}
+                type="button"
+                role="tab"
+                aria-selected={lang === l.key}
+                onClick={() => setLang(l.key)}
+                className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-sm transition-colors ${
+                  lang === l.key ? 'border-blue-500 bg-blue-50 font-semibold ring-1 ring-blue-500' : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300'
+                }`}
+              >
+                <LanguageLogo language={l.key} size={36} />
+                {l.name}
+                <span className="text-[0.6875rem] font-normal text-neutral-500">{l.where}</span>
+              </button>
+            ))}
+          </div>
+          <div className="mt-3 overflow-hidden rounded-xl bg-neutral-900">
+            <div className="flex items-center justify-between border-b border-neutral-700 px-4 py-2 font-sans text-xs text-neutral-400">
+              <span>{current.file}</span>
+              <span className="rounded bg-emerald-600 px-1.5 py-0.5 font-semibold text-white">▶ {t('Ausführen', 'Run')}</span>
+            </div>
+            <pre className="max-h-80 overflow-auto p-4 font-mono text-[0.8125rem] leading-6 text-neutral-100" data-testid="landing-code">
+              <code>{code[lang]}</code>
+            </pre>
+          </div>
+          <p className="mt-2 text-xs text-neutral-500">
+            {t('Echte Ausgabe des Umwandlers für das Beispiel-Struktogramm.', 'Real output of the converter for the example structogram.')}
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-3 sm:gap-4 lg:col-span-5">
+          <div className={`${CARD} border-blue-200 bg-blue-50/60`}>
+            <h3 className="flex items-center gap-2 text-base font-semibold text-neutral-900">
+              <Code2 className="h-4 w-4 text-blue-600" />
+              {t('Der Code bleibt bei deiner Projektmappe', 'The code stays with your project')}
+            </h3>
+            <ul className="mt-3 space-y-2 text-sm text-neutral-700">
+              {[
+                t('Der Code wird automatisch mit dem Projekt gespeichert: ein Projekt, eine Datei, alles beisammen.', 'The code is saved with the project automatically: one project, one file, everything together.'),
+                t('Struktogramm und Code liegen nebeneinander, du wechselst nie zwischen Programmen.', 'Diagram and code sit side by side, you never switch between programs.'),
+                t('Jede Sprache hat ihren eigenen Code im Projekt, die Auswahl ändert nichts am Struktogramm.', 'Each language keeps its own code in the project, switching changes nothing in the diagram.'),
+                t('Auch der Teilen-Link nimmt den Code mit.', 'The share link carries the code too.'),
+              ].map((text) => (
+                <li key={text} className="flex items-start gap-2">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+                  {text}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>
