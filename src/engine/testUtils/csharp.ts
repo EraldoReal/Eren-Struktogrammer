@@ -7,12 +7,17 @@ import { tmpdir } from 'node:os';
 
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
 
+let sdkMajor = 8;
+
 function findDotnet(): string | null {
   const candidates = [env.DOTNET_ROOT ? `${env.DOTNET_ROOT}/dotnet` : null, 'dotnet', `${env.HOME ?? ''}/.dotnet/dotnet`].filter((c): c is string => !!c);
   for (const bin of candidates) {
     const r = spawnSync(bin, ['--version'], { encoding: 'utf8' });
     const m = `${r.stdout}`.match(/^(\d+)\./);
-    if (r.status === 0 && m && Number(m[1]) >= 8) return bin;
+    if (r.status === 0 && m && Number(m[1]) >= 8) {
+      sdkMajor = Number(m[1]); // the program targets the installed SDK (as the app does), so it runs without a second runtime
+      return bin;
+    }
   }
   return null;
 }
@@ -43,7 +48,7 @@ const toolEnv = (home: string) => ({
 const CSPROJ = `<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net${sdkMajor}.0</TargetFramework>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <StartupObject>Driver</StartupObject>

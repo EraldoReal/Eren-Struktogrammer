@@ -10,7 +10,7 @@ export interface ChangelogRelease {
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
     version: '4.1.0',
-    date: '2026-12-15',
+    date: '2026-12-16',
     titleDe: 'Vier Programmiersprachen: Python, Java, JavaScript, C#, Übungsaufgaben mit Testfällen & Schreibtischtest-Tabelle',
     titleEn: 'Four programming languages: Python, Java, JavaScript, C#, exercises with test cases & desk check table',
     changesDe: [
