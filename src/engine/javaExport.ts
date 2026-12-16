@@ -1123,6 +1123,7 @@ function declaredType(d: DeclInfo): JT {
 function makeEnv(plan: FnPlan, fns: Map<string, FnSig>): ExprEnv {
   return {
     vars: plan.vars,
+    hints: plan.hints,
     fns,
     needs: new Set(),
     pre: [],

@@ -481,6 +481,8 @@ export interface ExprEnv {
   pre: string[];
   /** A variable of unknown type was used next to a known type. */
   hint(name: string, t: JT): void;
+  /** What the hints say so far: a variable that is still unknown takes its hinted type (so `a % b` also types a once b is known). */
+  hints?: Map<string, JT>;
 }
 
 export interface JExpr {
@@ -550,7 +552,10 @@ export function typeOfExpr(e: Expr, env: ExprEnv): JT {
 }
 
 function nameType(env: ExprEnv, v: string): JT {
-  return env.vars.get(v) ?? T.unknown;
+  const known = env.vars.get(v);
+  if (known && known.k !== 'unknown') return known;
+  const hinted = env.hints?.get(v);
+  return hinted && hinted.k !== 'unknown' ? hinted : known ?? T.unknown;
 }
 
 function numeric(l: JExpr, r: JExpr, env: ExprEnv, lE: Expr, rE: Expr): JT {
