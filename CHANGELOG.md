@@ -4,6 +4,7 @@ Alle Änderungen an **Eren Struktogrammer** (Deutsch & English).
 
 ## [4.1.0] - 2026-12-15
 ### Deutsch
+- **Neu: Struktogramme lassen sich jetzt in vier Programmiersprachen umwandeln und ausführen: Python, Java, JavaScript und C#.**
 - Java: Jedes Struktogramm lässt sich direkt in ein vollständiges Java-Programm (Main.java) umwandeln, auch mit deinen eigenen und englischen Operatoren. In der Desktop-App gibt es dazu einen Java-Editor und „Ausführen“ mit Eingaben in der Konsole.
 - JavaScript: Struktogramme lassen sich auch in JavaScript umwandeln und direkt ausführen, mit Editor und Eingaben (prompt) – ohne Installation, auch auf der Website.
 - Programmiersprache wählbar (Python, Java, JavaScript oder C#) mit Logos, beim ersten Start und in den Einstellungen gleich neben der Sprache. Java und C# gibt es nur in der Desktop-App.
@@ -16,6 +17,7 @@ Alle Änderungen an **Eren Struktogrammer** (Deutsch & English).
 - Im Prüfungsmodus und in der Prüfungsversion sind Java-Umwandlung, -Ausführung und Testfälle gesperrt wie bei Python.
 
 ### English
+- **New: structograms now convert to and run in four programming languages: Python, Java, JavaScript and C#.**
 - Java: every structogram converts straight into a complete Java program (Main.java), also with your own and English operators. The desktop app adds a Java editor and “Run” with input in the console.
 - JavaScript: structograms also convert to JavaScript and run right away, with an editor and input (prompt) – nothing to install, also on the website.
 - Choose the programming language (Python, Java, JavaScript or C#) with logos, on first start and in the settings right next to the language. Java and C# are part of the desktop app only.
